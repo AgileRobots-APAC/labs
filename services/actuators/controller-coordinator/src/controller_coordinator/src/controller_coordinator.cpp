@@ -134,21 +134,21 @@ void FrankaControllerCoordinator::initialize_service_clients() {
   RCLCPP_INFO(this->get_logger(), "Waiting for list controllers service: %s", list_controllers_service.c_str());
 
   switch_controller_client_ = this->create_client<controller_manager_msgs::srv::SwitchController>(
-      switch_controller_service, rmw_qos_profile_services_default,
+      switch_controller_service, rclcpp::ServicesQoS(),
       client_callback_group_);
 
   list_controllers_client_ = this->create_client<controller_manager_msgs::srv::ListControllers>(
-      list_controllers_service, rmw_qos_profile_services_default,
+      list_controllers_service, rclcpp::ServicesQoS(),
       client_callback_group_);
 
   list_hardware_components_client_ =
       this->create_client<controller_manager_msgs::srv::ListHardwareComponents>(
-          list_hardware_components_service, rmw_qos_profile_services_default,
+          list_hardware_components_service, rclcpp::ServicesQoS(),
           client_callback_group_);
 
   set_hardware_component_state_client_ =
       this->create_client<controller_manager_msgs::srv::SetHardwareComponentState>(
-          set_hardware_component_state_service, rmw_qos_profile_services_default,
+          set_hardware_component_state_service, rclcpp::ServicesQoS(),
           client_callback_group_);
 
   std::string error_recovery_action = "action_server/error_recovery";
@@ -170,22 +170,22 @@ void FrankaControllerCoordinator::initialize_service_servers() {
   get_ready_service_ = this->create_service<std_srvs::srv::Trigger>(
       "~/get_ready", std::bind(&FrankaControllerCoordinator::handle_get_ready, this,
                                std::placeholders::_1, std::placeholders::_2),
-      rmw_qos_profile_services_default, service_callback_group_);
+      rclcpp::ServicesQoS(), service_callback_group_);
 
   start_operating_service_ = this->create_service<std_srvs::srv::Trigger>(
       "~/start_operating", std::bind(&FrankaControllerCoordinator::handle_start_operating, this,
                                      std::placeholders::_1, std::placeholders::_2),
-      rmw_qos_profile_services_default, service_callback_group_);
+      rclcpp::ServicesQoS(), service_callback_group_);
 
   stop_service_ = this->create_service<std_srvs::srv::Trigger>(
       "~/stop", std::bind(&FrankaControllerCoordinator::handle_stop, this, std::placeholders::_1,
                           std::placeholders::_2),
-      rmw_qos_profile_services_default, service_callback_group_);
+      rclcpp::ServicesQoS(), service_callback_group_);
 
   autorecover_service_ = this->create_service<std_srvs::srv::Trigger>(
       "~/start_autorecovery", std::bind(&FrankaControllerCoordinator::handle_start_autorecovery, this,
                                  std::placeholders::_1, std::placeholders::_2),
-      rmw_qos_profile_services_default, service_callback_group_);
+      rclcpp::ServicesQoS(), service_callback_group_);
 }
 
 void FrankaControllerCoordinator::initialize_controller_state_subscriber() {

@@ -209,6 +209,18 @@ task pre-commit-check  # run all checks before committing
 
 ### Using the UI
 
+To run the pipeline directly on a host with ROS 2 Jazzy, Python 3.12, `uv`, Node.js 22+, and FFmpeg installed:
+
+```bash
+./scripts/run-local.sh
+```
+
+The script builds the UI and starts data collection, recording, and processing. It creates local configuration
+copies and logs in `.local-run/`, stores episodes in `data/`, and stops all four services on Ctrl+C. Hardware drivers
+must be started separately; disconnected devices appear offline. Override `STATION_DIR`, `DATA_ROOT`, `RUN_DIR`, or
+`ROS_SETUP` to use another station, data directory, log directory, or ROS installation. Python dependencies are
+installed from the lockfiles when a service has no virtual environment; the first run requires network access.
+
 The data collection UI currently allows you to record data by teleoperating the robot(s) and review those recorded
 episodes.
 

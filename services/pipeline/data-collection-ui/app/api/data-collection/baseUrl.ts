@@ -1,10 +1,8 @@
-import { readFileSync } from 'fs'
-
 import type { Request as ExpressRequest } from 'express'
+import { readFileSync } from 'fs'
 import yaml from 'js-yaml'
 
-const CONFIG_FILE =
-  process.env.DATA_COLLECTION_CONFIG_FILE ?? '/workspace/config_data_collection.yml'
+const CONFIG_FILE = process.env.DATA_COLLECTION_CONFIG_FILE ?? '/workspace/config_data_collection.yml'
 
 function loadDataCollectionPort(): string {
   try {
