@@ -17,6 +17,8 @@
 #include <chrono>
 #include <lifecycle_msgs/msg/state.hpp>
 #include <thread>
+#include <stdexcept>
+#include <string_view>
 
 namespace controller_coordinator {
 
@@ -93,6 +95,7 @@ CoordinatorState FrankaControllerCoordinator::get_state() const {
 }
 
 void FrankaControllerCoordinator::declare_parameters() {
+  this->declare_parameter("robot_family", "franka");
   this->declare_parameter("ready_controller", "ready_controller");
   this->declare_parameter("operating_controller", "operating_controller");
   this->declare_parameter("controller_manager_namespace", "/controller_manager");
@@ -103,6 +106,11 @@ void FrankaControllerCoordinator::declare_parameters() {
                            static_cast<int>(kDefaultAutorecoveryTimeout.count()));
   this->declare_parameter("robot_state_stale_timeout_ms",
                            static_cast<int>(kDefaultRobotStateStaleTimeout.count()));
+
+  robot_family_ = this->get_parameter("robot_family").as_string();
+  if (robot_family_ != "franka" && robot_family_ != "diana3") {
+    throw std::invalid_argument("Unsupported robot_family: " + robot_family_);
+  }
 
   ready_controller_name_ = this->get_parameter("ready_controller").as_string();
   operating_controller_name_ = this->get_parameter("operating_controller").as_string();
@@ -152,9 +160,16 @@ void FrankaControllerCoordinator::initialize_service_clients() {
           client_callback_group_);
 
   std::string error_recovery_action = "action_server/error_recovery";
-  error_recovery_client_ =
-      rclcpp_action::create_client<franka_msgs::action::ErrorRecovery>(
-          this, error_recovery_action, client_callback_group_);
+
+  if (robot_family_ == "diana3") {
+    diana_error_recovery_client_ =
+        rclcpp_action::create_client<diana_msgs::action::ErrorRecovery>(
+            this, error_recovery_action, client_callback_group_);
+  } else {
+    error_recovery_client_ =
+        rclcpp_action::create_client<franka_msgs::action::ErrorRecovery>(
+            this, error_recovery_action, client_callback_group_);
+  }
   RCLCPP_INFO(this->get_logger(), "Error recovery action: %s", error_recovery_action.c_str());
 
   if (!switch_controller_client_->wait_for_service(service_timeout_)) {
@@ -200,25 +215,50 @@ void FrankaControllerCoordinator::initialize_controller_state_subscriber() {
 }
 
 void FrankaControllerCoordinator::initialize_robot_state_subscriber() {
-  std::string robot_state_topic = "franka_robot_state_broadcaster/robot_state";
-
   rclcpp::SubscriptionOptions opts;
   opts.callback_group = robot_state_callback_group_;
-  robot_state_subscriber_ = this->create_subscription<franka_msgs::msg::FrankaRobotState>(
-      robot_state_topic, rclcpp::SystemDefaultsQoS(),
-      std::bind(&FrankaControllerCoordinator::on_robot_state_received, this,
-                std::placeholders::_1),
-      opts);
 
-  RCLCPP_INFO(this->get_logger(), "Subscribed to robot state topic: %s", robot_state_topic.c_str());
+  std::string robot_state_topic;
+
+  if (robot_family_ == "diana3") {
+    robot_state_topic = "diana_robot_state_broadcaster/robot_state";
+    diana_robot_state_subscriber_ =
+        this->create_subscription<diana_msgs::msg::DianaRobotState>(
+            robot_state_topic, rclcpp::SystemDefaultsQoS(),
+            std::bind(&FrankaControllerCoordinator::on_diana_robot_state_received,
+                      this, std::placeholders::_1),
+            opts);
+  } else {
+    robot_state_topic = "franka_robot_state_broadcaster/robot_state";
+    robot_state_subscriber_ =
+        this->create_subscription<franka_msgs::msg::FrankaRobotState>(
+            robot_state_topic, rclcpp::SystemDefaultsQoS(),
+            std::bind(&FrankaControllerCoordinator::on_robot_state_received,
+                      this, std::placeholders::_1),
+            opts);
+  }
+
+  RCLCPP_INFO(this->get_logger(), "Subscribed to robot state topic: %s",
+              robot_state_topic.c_str());
 }
 
 void FrankaControllerCoordinator::on_robot_state_received(
     const franka_msgs::msg::FrankaRobotState& msg) {
+  on_robot_mode_received(
+      msg.robot_mode == franka_msgs::msg::FrankaRobotState::ROBOT_MODE_REFLEX);
+}
+
+void FrankaControllerCoordinator::on_diana_robot_state_received(
+    const diana_msgs::msg::DianaRobotState& msg) {
+  on_robot_mode_received(
+      msg.robot_mode == diana_msgs::msg::DianaRobotState::ROBOT_MODE_REFLEX);
+}
+
+void FrankaControllerCoordinator::on_robot_mode_received(bool is_reflex) {
   last_robot_state_ns_.store(std::chrono::steady_clock::now().time_since_epoch().count(),
                              std::memory_order_relaxed);
 
-  if (msg.robot_mode != franka_msgs::msg::FrankaRobotState::ROBOT_MODE_REFLEX) {
+  if (!is_reflex) {
     return;
   }
 
@@ -631,52 +671,70 @@ void FrankaControllerCoordinator::monitor_autorecovery_cycle() {
   }
 }
 
-static bool ends_with_franka_hardware_interface(const std::string& name) {
-  static constexpr std::string_view kSuffix = "FrankaHardwareInterface";
-  return name.size() >= kSuffix.size() &&
-         name.compare(name.size() - kSuffix.size(), kSuffix.size(), kSuffix) == 0;
+static bool matches_hardware_interface(
+    const std::string& name, const std::string& robot_family) {
+  const std::string_view suffix =
+      robot_family == "diana3" ? "DianaHardwareInterface"
+                               : "FrankaHardwareInterface";
+
+  return name.size() >= suffix.size() &&
+         name.compare(name.size() - suffix.size(), suffix.size(), suffix) == 0;
 }
 
 bool FrankaControllerCoordinator::clear_robot_error() {
-  if (!error_recovery_client_->wait_for_action_server(service_timeout_)) {
-    RCLCPP_ERROR(this->get_logger(),
-                 "clear_robot_error: error recovery action server not available");
-    return false;
+  auto execute_recovery = [this](const auto& client, const auto& goal) -> bool {
+    if (!client || !client->wait_for_action_server(service_timeout_)) {
+      RCLCPP_ERROR(this->get_logger(),
+                   "clear_robot_error: action server not available");
+      return false;
+    }
+
+    auto goal_future = client->async_send_goal(goal);
+
+    if (goal_future.wait_for(service_timeout_) != std::future_status::ready) {
+      RCLCPP_ERROR(this->get_logger(),
+                   "clear_robot_error: goal acceptance timeout");
+      return false;
+    }
+
+    auto goal_handle = goal_future.get();
+
+    if (!goal_handle) {
+      RCLCPP_ERROR(this->get_logger(),
+                   "clear_robot_error: goal rejected");
+      return false;
+    }
+
+    auto result_future = client->async_get_result(goal_handle);
+
+    if (result_future.wait_for(service_timeout_) != std::future_status::ready) {
+      RCLCPP_ERROR(this->get_logger(),
+                   "clear_robot_error: result timeout");
+      return false;
+    }
+
+    const auto result = result_future.get();
+
+    if (result.code != rclcpp_action::ResultCode::SUCCEEDED) {
+      RCLCPP_ERROR(this->get_logger(),
+                   "clear_robot_error: action failed");
+      return false;
+    }
+
+    RCLCPP_INFO(this->get_logger(),
+                "clear_robot_error: robot error cleared");
+    return true;
+  };
+
+  if (robot_family_ == "diana3") {
+    return execute_recovery(
+        diana_error_recovery_client_,
+        diana_msgs::action::ErrorRecovery::Goal{});
   }
 
-  auto goal = franka_msgs::action::ErrorRecovery::Goal();
-  auto goal_future = error_recovery_client_->async_send_goal(goal);
-
-  if (goal_future.wait_for(service_timeout_) != std::future_status::ready) {
-    RCLCPP_ERROR(this->get_logger(),
-                 "clear_robot_error: timed out waiting for goal acceptance");
-    return false;
-  }
-
-  auto goal_handle = goal_future.get();
-  if (!goal_handle) {
-    RCLCPP_ERROR(this->get_logger(),
-                 "clear_robot_error: goal was rejected by the action server");
-    return false;
-  }
-
-  auto result_future = error_recovery_client_->async_get_result(goal_handle);
-  if (result_future.wait_for(service_timeout_) != std::future_status::ready) {
-    RCLCPP_ERROR(this->get_logger(),
-                 "clear_robot_error: timed out waiting for result");
-    return false;
-  }
-
-  auto wrapped_result = result_future.get();
-  if (wrapped_result.code != rclcpp_action::ResultCode::SUCCEEDED) {
-    RCLCPP_ERROR(this->get_logger(),
-                 "clear_robot_error: action did not succeed (code: %d)",
-                 static_cast<int>(wrapped_result.code));
-    return false;
-  }
-
-  RCLCPP_INFO(this->get_logger(), "clear_robot_error: robot error cleared successfully");
-  return true;
+  return execute_recovery(
+      error_recovery_client_,
+      franka_msgs::action::ErrorRecovery::Goal{});
 }
 
 bool FrankaControllerCoordinator::is_hardware_interface_active(std::chrono::milliseconds probe_timeout) {
@@ -691,15 +749,30 @@ bool FrankaControllerCoordinator::is_hardware_interface_active(std::chrono::mill
   }
 
   auto result = future.get();
+  bool matched = false;
+
   for (const auto& component : result->component) {
-    if (ends_with_franka_hardware_interface(component.name) &&
-        component.state.id != lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE) {
-      RCLCPP_DEBUG(this->get_logger(), "Hardware component '%s' is not active (state id: %u)",
+    if (!matches_hardware_interface(component.name, robot_family_)) {
+      continue;
+    }
+
+    matched = true;
+
+    if (component.state.id != lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE) {
+      RCLCPP_DEBUG(this->get_logger(),
+                   "Hardware component '%s' is not active (state id: %u)",
                    component.name.c_str(), component.state.id);
       return false;
     }
   }
-  return true;
+
+  if (!matched) {
+    RCLCPP_ERROR(this->get_logger(),
+                 "No matching hardware interface found for '%s'",
+                 robot_family_.c_str());
+  }
+
+  return matched;
 }
 
 bool FrankaControllerCoordinator::reactivate_hardware_interface(std::chrono::milliseconds probe_timeout) {
@@ -714,10 +787,18 @@ bool FrankaControllerCoordinator::reactivate_hardware_interface(std::chrono::mil
   }
 
   bool all_ok = true;
+  bool matched = false;
+
   auto list_result = list_future.get();
+
   for (const auto& component : list_result->component) {
-    if (!ends_with_franka_hardware_interface(component.name) ||
-        component.state.id == lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE) {
+    if (!matches_hardware_interface(component.name, robot_family_)) {
+      continue;
+    }
+
+    matched = true;
+
+    if (component.state.id == lifecycle_msgs::msg::State::PRIMARY_STATE_ACTIVE) {
       continue;
     }
 
@@ -751,6 +832,13 @@ bool FrankaControllerCoordinator::reactivate_hardware_interface(std::chrono::mil
     RCLCPP_INFO(this->get_logger(), "Hardware component '%s' successfully reactivated",
                 component.name.c_str());
   }
+  if (!matched) {
+    RCLCPP_ERROR(this->get_logger(),
+                 "No matching hardware interface found for '%s'",
+                 robot_family_.c_str());
+    return false;
+  }
+
   return all_ok;
 }
 

@@ -1,0 +1,94 @@
+#  Copyright (c) 2026 Franka Robotics GmbH	
+#	
+#  Licensed under the Apache License, Version 2.0 (the "License");	
+#  you may not use this file except in compliance with the License.	
+#  You may obtain a copy of the License at	
+#	
+#      http://www.apache.org/licenses/LICENSE-2.0	
+#	
+#  Unless required by applicable law or agreed to in writing, software	
+#  distributed under the License is distributed on an "AS IS" BASIS,	
+#  WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.	
+#  See the License for the specific language governing permissions and	
+#  limitations under the License.
+
+/**:
+  controller_manager:
+    ros__parameters:
+      update_rate: 1000
+      thread_priority: 98
+      overruns:
+        manage: false
+        print_warnings: false
+
+      joint_follower_controller:
+        type: diana_follower_controllers/JointFollowerController
+
+      diana_robot_state_broadcaster:
+        type: diana_robot_state_broadcaster/DianaRobotStateBroadcaster
+        state_interfaces:
+          robot_state
+
+      joint_state_broadcaster:
+        type: joint_state_broadcaster/JointStateBroadcaster
+
+      move_to_position_controller:
+        type: diana_example_controllers/MoveToStartExampleController
+
+      gravity_compensation_controller:
+        type: diana_example_controllers/GravityCompensationExampleController
+
+  joint_follower_controller:
+    ros__parameters:
+      robot_type: "diana3"
+      k_alpha: 0.99
+      k_gains:
+        - 240.0
+        - 240.0
+        - 240.0
+        - 240.0
+        - 100.0
+        - 60.0
+        - 20.0
+      d_gains:
+        - 20.0
+        - 20.0
+        - 20.0
+        - 10.0
+        - 10.0
+        - 10.0
+        - 5.0
+
+  move_to_position_controller:
+    ros__parameters:
+      k_gains:
+        - 600.0
+        - 600.0
+        - 600.0
+        - 600.0
+        - 250.0
+        - 150.0
+        - 50.0
+      d_gains:
+        - 30.0
+        - 30.0
+        - 30.0
+        - 30.0
+        - 10.0
+        - 10.0
+        - 5.0
+
+  gravity_compensation_controller:
+    ros__parameters:
+      robot_type: "diana3"
+
+  diana_robot_state_broadcaster:
+    ros__parameters:
+      lock_try_count: 5 # Number of attempts to acquire the lock in a single on_update()
+      lock_sleep_interval: 5 # microseconds sleep between attempts
+      lock_log_error: false #  Log error if lock acquisition fails - false == do not log  
+      lock_update_success: false # return update OK, although lock fails (no update occurs)
+
+  joint_state_broadcaster:
+    ros__parameters:
+      robot_type: "diana3"

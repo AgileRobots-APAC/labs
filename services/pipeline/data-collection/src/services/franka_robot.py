@@ -46,7 +46,7 @@ class FrankaRobotService(BaseRobotService):
             return
 
         for teleop_robot in self.station_config.embodiment.teleop_robots or []:
-            if teleop_robot.config.follower_device == "franka_fr3":
+            if teleop_robot.config.follower_device in ("franka_fr3", "diana3"):
                 namespace = teleop_robot.config.namespace or ""
                 prefix = f"/{namespace}" if namespace else ""
 

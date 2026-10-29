@@ -3,6 +3,10 @@ services:
     image: ${DOCKER_REGISTRY:-registry.localhost}/labs/controller-coordinator:${DOCKER_TAG:-latest}
     build:
       context: .
+      network: host
+      additional_contexts:
+        franka_msgs_source: ../../../../franka_ros2_ws/src/franka_msgs
+        diana_msgs_source: ../../../../diana_ros2/diana_msgs
       dockerfile: controller-coordinator.dockerfile
       target: ${BUILD_TARGET:-dev}
       args:

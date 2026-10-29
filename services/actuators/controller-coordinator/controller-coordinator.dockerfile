@@ -16,16 +16,13 @@ WORKDIR /workspace
 
 SHELL ["/bin/bash", "-c"]
 
-RUN mkdir -p /workspace/src/third_party && \
-    cd /workspace/src/third_party && \
-    git clone --depth 1 --filter=blob:none --sparse \
-        https://github.com/frankarobotics/franka_ros2.git -b v3.5.3 && \
-    cd franka_ros2 && \
-    git sparse-checkout set franka_msgs
+COPY --from=franka_msgs_source / /workspace/src/third_party/franka_ros2/franka_msgs/
+
+COPY --from=diana_msgs_source / /workspace/src/third_party/diana_ros2/diana_msgs/
 
 RUN source /opt/ros/jazzy/setup.bash && \
     cd /workspace/src && \
-    colcon build --packages-select franka_msgs --cmake-args -DCMAKE_BUILD_TYPE=Release
+    colcon build --packages-select franka_msgs diana_msgs --cmake-args -DCMAKE_BUILD_TYPE=Release
 
 ####################################################################################################
 # Stage: dev
@@ -47,8 +44,14 @@ COPY src/controller_coordinator/package.xml src/controller_coordinator/package.x
 
 # Install dependencies and build
 RUN apt-get update && \
-    rosdep update && \
-    rosdep install --from-paths src --ignore-src -r -y && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ros-jazzy-ament-cmake \
+        ros-jazzy-rclcpp \
+        ros-jazzy-rclcpp-action \
+        ros-jazzy-controller-manager-msgs \
+        ros-jazzy-lifecycle-msgs \
+        ros-jazzy-std-srvs \
+        ros-jazzy-std-msgs && \
     rm -rf /var/lib/apt/lists/* 
 
 COPY src src
@@ -56,7 +59,7 @@ COPY src src
 RUN cd /workspace/src && \
     source /opt/ros/jazzy/setup.bash && \
     source /workspace/src/install/setup.bash && \
-    colcon build --packages-select controller_coordinator
+    colcon build --packages-select controller_coordinator --cmake-args -DBUILD_TESTING=OFF
 
 COPY entrypoint.sh entrypoint.sh
 
@@ -89,13 +92,19 @@ COPY src src
 
 # Install dependencies and build
 RUN apt-get update && \
-    rosdep update && \
-    rosdep install --from-paths src --ignore-src -r -y && \
+    DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+        ros-jazzy-ament-cmake \
+        ros-jazzy-rclcpp \
+        ros-jazzy-rclcpp-action \
+        ros-jazzy-controller-manager-msgs \
+        ros-jazzy-lifecycle-msgs \
+        ros-jazzy-std-srvs \
+        ros-jazzy-std-msgs && \
     rm -rf /var/lib/apt/lists/* && \
     cd /workspace/src && \
     source /opt/ros/jazzy/setup.bash && \
     source /workspace/src/install/setup.bash && \
-    colcon build --packages-select controller_coordinator
+    colcon build --packages-select controller_coordinator --cmake-args -DBUILD_TESTING=OFF
 
 COPY entrypoint.sh entrypoint.sh
 

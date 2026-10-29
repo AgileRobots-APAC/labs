@@ -1,0 +1,1 @@
+/home/xzz/Gitspace/labs/build/diana_sdk020/diana_hardware/ament_cmake_core/diana_hardwareConfig-version.cmake

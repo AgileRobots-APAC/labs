@@ -21,6 +21,8 @@
 #include <controller_manager_msgs/srv/switch_controller.hpp>
 #include <franka_msgs/action/error_recovery.hpp>
 #include <franka_msgs/msg/franka_robot_state.hpp>
+#include <diana_msgs/msg/diana_robot_state.hpp>
+#include <diana_msgs/action/error_recovery.hpp>
 #include <lifecycle_msgs/msg/state.hpp>
 #include <memory>
 #include <mutex>
@@ -150,9 +152,12 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   void initialize_controller_state_subscriber();
   void initialize_robot_state_subscriber();
   void on_robot_state_received(const franka_msgs::msg::FrankaRobotState& msg);
+  void on_diana_robot_state_received(const diana_msgs::msg::DianaRobotState& msg);
+  void on_robot_mode_received(bool is_reflex);
   void publish_state();
 
   CoordinatorState current_state_;
+  std::string robot_family_;
   std::string ready_controller_name_;
   std::string operating_controller_name_;
   std::string controller_manager_namespace_;
@@ -169,6 +174,8 @@ class FrankaControllerCoordinator : public rclcpp::Node {
       set_hardware_component_state_client_;
   rclcpp_action::Client<franka_msgs::action::ErrorRecovery>::SharedPtr
       error_recovery_client_;
+  rclcpp_action::Client<diana_msgs::action::ErrorRecovery>::SharedPtr
+      diana_error_recovery_client_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr get_ready_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr start_operating_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr stop_service_;
@@ -179,6 +186,7 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   rclcpp::TimerBase::SharedPtr robot_state_monitor_timer_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr controller_state_subscriber_;
   rclcpp::Subscription<franka_msgs::msg::FrankaRobotState>::SharedPtr robot_state_subscriber_;
+  rclcpp::Subscription<diana_msgs::msg::DianaRobotState>::SharedPtr diana_robot_state_subscriber_;
   std::string last_controller_state_;
   // 0 if no robot_state message has been received since the last (re)activation.
   std::atomic<int64_t> last_robot_state_ns_{0};

@@ -46,6 +46,7 @@ def generate_robot_nodes(context):
                 namespace=namespace,
                 parameters=[
                     {
+                        "robot_family": config.get("robot_family", "franka"),
                         "ready_controller": config["ready_controller"],
                         "operating_controller": config["operating_controller"],
                         "controller_manager_namespace": f"{coordinator_namespace}/controller_manager",

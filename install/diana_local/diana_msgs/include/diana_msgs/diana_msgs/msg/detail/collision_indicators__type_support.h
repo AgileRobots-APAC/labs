@@ -1,0 +1,1 @@
+/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_generator_c/diana_msgs/msg/detail/collision_indicators__type_support.h

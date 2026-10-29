@@ -1,0 +1,1 @@
+/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_typesupport_fastrtps_c/diana_msgs/msg/rosidl_typesupport_fastrtps_c__visibility_control.h
