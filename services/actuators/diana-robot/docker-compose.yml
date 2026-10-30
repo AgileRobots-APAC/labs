@@ -3,15 +3,15 @@ services:
     image: ${DOCKER_REGISTRY:-registry.localhost}/labs/diana3-robot:${DOCKER_TAG:-latest}
     build:
       context: .
+      network: ${DIANA_BUILD_NETWORK:-default}
       additional_contexts:
-        diana_ros2: ../../../../diana_ros2
-        diana_description: ../../../../diana_description
-        diana_libfranka_overlay: ../../../../diana_libfranka_overlay
-        common_pinned: /tmp/labs-diana3-common-d96c221a
-        libfranka_pinned: /tmp/labs-diana3-libfranka-b9091305
+        diana_ros2: ${DIANA_ROS2_SOURCE:-/configuration-required/DIANA_ROS2_SOURCE}
+        diana_description: ${DIANA_DESCRIPTION_SOURCE:-/configuration-required/DIANA_DESCRIPTION_SOURCE}
+        diana_libfranka_overlay: ${DIANA_OVERLAY_SOURCE:-/configuration-required/DIANA_OVERLAY_SOURCE}
       dockerfile: diana3-robot.dockerfile
       target: ${BUILD_TARGET:-dev}
       args:
+        DIANA_SDK_DEPS_IMAGE: ${DIANA_SDK_DEPS_IMAGE:-diana-lab-sdk:20261010}
         BUILD_TARGET: ${BUILD_TARGET:-dev}
         BUILD_CREATED: ${BUILD_CREATED:-}
         BUILD_VERSION: ${BUILD_VERSION:-}

@@ -12,6 +12,7 @@ endif()
 
 set(THIS_PACKAGE_INCLUDE_DEPENDS
   controller_interface
+  hardware_interface
   sensor_msgs
   std_msgs
   Eigen3
@@ -19,6 +20,7 @@ set(THIS_PACKAGE_INCLUDE_DEPENDS
   rclcpp
   rclcpp_lifecycle
   realtime_tools
+  urdf
 )
 
 find_package(ament_cmake REQUIRED)
@@ -70,6 +72,15 @@ install(
 )
 
 if(BUILD_TESTING)
+  find_package(ament_cmake_gtest REQUIRED)
+  find_package(ament_cmake_pytest REQUIRED)
+  ament_add_gtest(test_joint_follower_controller test/test_joint_follower_controller.cpp TIMEOUT 45)
+  ament_add_pytest_test(test_follower_launch test/test_follower_launch.py TIMEOUT 30)
+  target_link_libraries(test_joint_follower_controller ${PROJECT_NAME})
+  ament_target_dependencies(test_joint_follower_controller ${THIS_PACKAGE_INCLUDE_DEPENDS})
+  if(controller_interface_VERSION VERSION_GREATER_EQUAL "4.0.0")
+    target_compile_definitions(test_joint_follower_controller PRIVATE DIANA_TEST_NEW_CONTROLLER_INIT)
+  endif()
   find_package(ament_lint_auto REQUIRED)
   set(ament_cmake_copyright_FOUND TRUE)
   set(ament_cmake_cpplint_FOUND TRUE)

@@ -24,6 +24,7 @@ from launch.actions import (
     LogInfo,
     OpaqueFunction,
     RegisterEventHandler,
+    Shutdown,
 )
 from launch.event_handlers import (
     OnProcessExit,
@@ -140,6 +141,8 @@ def create_ros2_control_parameter_file(config) -> str:
             'joint_follower_controller': {
                 'ros__parameters': {
                     'robot_type': robot_type,
+                    'relative_gello': config.get('relative_gello', False),
+                    'expected_gello_frame': config.get('expected_gello_frame', ''),
                     'target_joint_states_topic_name': config[TARGET_TOPIC_NAME_KEY],
                     'k_gains': k_gains,
                     'd_gains': d_gains,
@@ -163,6 +166,12 @@ def create_ros2_control_parameter_file(config) -> str:
         }
     }
 
+    follower_parameters = config_data['/**']['joint_follower_controller']['ros__parameters']
+    follower_parameters['trajectory_limits_verified'] = config.get('trajectory_limits_verified', False)
+    for key in ('target_velocity_limits', 'target_acceleration_limits'):
+        if key in config:
+            follower_parameters[key] = cvt_to_float_list(config[key])
+
     with open(target_file_name, 'w') as param_file:
         param_file.write(yaml.dump(config_data, default_flow_style=False))
 
@@ -178,45 +187,62 @@ def add_ros2_control_launch_config(
     if ros2_control_config[ROBOT_TYPE_KEY] != 'diana3':
         raise ValueError('This image is built for diana3 only.')
 
+    if ros2_control_config[MOCK_HARDWARE_KEY] is not True:
+        # Real hardware requires the Diana-only Humble ResourceManager correction.
+        # Software verification does not authorize motion.
+        import subprocess
+        from pathlib import Path
+
+        if ros2_control_config.get('activate_controller') is not False:
+            raise RuntimeError(
+                'BLOCKED: Real Diana3 command controllers must start inactive.'
+            )
+
+        patch = Path('/workspace/patches/humble-resource-manager-stop-only.patch')
+        source = Path('/workspace/ros2-control-src')
+        patched_lib = Path('/opt/diana-ros2-control/hardware_interface/lib/libhardware_interface.so')
+        manager_lib = Path('/opt/ros/humble/lib/libcontroller_manager.so')
+
+        if not all(x.exists() for x in (patch, source, patched_lib, manager_lib)):
+            raise RuntimeError(
+                'BLOCKED: Patched Humble ResourceManager artifacts are missing.'
+            )
+
+        applied = subprocess.run(
+            ['git', 'apply', '--reverse', '--check', str(patch)],
+            cwd=str(source),
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if applied.returncode != 0:
+            raise RuntimeError(
+                'BLOCKED: Humble ResourceManager source patch is not confirmed.'
+            )
+
+        linked = subprocess.run(
+            ['ldd', str(manager_lib)],
+            capture_output=True,
+            text=True,
+            check=False,
+        )
+        if linked.returncode != 0 or str(patched_lib) not in linked.stdout:
+            raise RuntimeError(
+                'BLOCKED: ControllerManager is not linked to the patched '
+                'Humble hardware_interface library.'
+            )
+
+        print('HUMBLE_STOP_PATCH_SOURCE=PASS')
+        print('HUMBLE_STOP_PATCH_RUNTIME_LINK=PASS')
+        print('REAL_COMMAND_CONTROLLERS_AUTO_ACTIVATE=OFF')
+        print('REAL_MOTION_AUTHORIZED=NO')
+
     config_file = create_ros2_control_parameter_file(ros2_control_config)
 
     namespace = ros2_control_config.get(NAMESPACE_KEY, '')
 
-    if not ros2_control_config[MOCK_HARDWARE_KEY]:
-        launch_config.append(
-            ExecuteProcess(
-                cmd=[
-                    [
-                        FindExecutable(name='ros2'),
-                        ' service call ',
-                        f'{"" if not namespace else "/" + namespace}',
-                        '/service_server/set_full_collision_behavior ',
-                        'diana_msgs/srv/SetFullCollisionBehavior ',
-                        '"{ ',
-                        'lower_torque_thresholds_acceleration: ',
-                        f'[{cvt_to_string(LOWER_TORQUE_THRESHOLDS_ACCELERATION)}], ',
-                        'upper_torque_thresholds_acceleration: '
-                        f'[{cvt_to_string(ros2_control_config[MAX_TORQUE_ACCELERATION_KEY])}], ',
-                        'lower_torque_thresholds_nominal: ',
-                        f'[{cvt_to_string(LOWER_TORQUE_THRESHOLD_NOMINAL)}], ',
-                        'upper_torque_thresholds_nominal: ',
-                        f'[{cvt_to_string(ros2_control_config[MAX_TORQUE_NOMINAL_KEY])}], ',
-                        'lower_force_thresholds_acceleration: ',
-                        f'[{cvt_to_string(LOWER_FORCE_THRESHOLDS_ACCELERATION)}], ',
-                        'upper_force_thresholds_acceleration: ',
-                        f'[{cvt_to_string(ros2_control_config[MAX_FORCE_ACCELERATION_KEY])}], ',
-                        'lower_force_thresholds_nominal: ',
-                        f'[{cvt_to_string(LOWER_FORCE_THRESHOLDS_NOMINAL)}], ',
-                        'upper_force_thresholds_nominal: ',
-                        f'[{cvt_to_string(ros2_control_config[MAX_FORCE_NOMINAL_KEY])}] ',
-                        '}"',
-                    ]
-                ],
-                shell=True,
-                name='set_robot_collision_behavior',
-                output='both',
-            )
-        )
+    # Keep controller-side collision settings unchanged at startup.
+    # They require a separate, explicit onsite decision before real control.
 
     launch_config.append(
         IncludeLaunchDescription(
@@ -277,7 +303,7 @@ def add_ros2_control_launch_config(
             RegisterEventHandler(
                 OnProcessExit(
                     target_action=controller_spawner,
-                    on_exit=[
+                    on_exit=lambda event, context: [
                         LogInfo(
                             msg=(
                                 f'Controller spawner is done, starting controller: {controller_to_start}'
@@ -304,6 +330,8 @@ def add_ros2_control_launch_config(
                             name='start_controller_service_call',
                             output='both',
                         ),
+                    ] if event.returncode == 0 else [
+                        Shutdown(reason='Controller spawner failed; activation blocked'),
                     ],
                 )
             ),

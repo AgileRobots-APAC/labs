@@ -1,11 +1,15 @@
 ####################################################################################################
 # Stage: base
-FROM ros:jazzy-ros-base AS base
+ARG ROS_DISTRO=jazzy
+FROM ros:${ROS_DISTRO}-ros-base AS base
+ARG ROS_DISTRO
+ARG ROS_PYTHON_VERSION=3.12
+ENV ROS_PYTHON_VERSION=${ROS_PYTHON_VERSION}
 
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-    ros-jazzy-rmw-cyclonedds-cpp \
-    ros-jazzy-cyclonedds \
+    ros-${ROS_DISTRO}-rmw-cyclonedds-cpp \
+    ros-${ROS_DISTRO}-cyclonedds \
     python3-rosdep \
     git \
     && apt-get clean && \
@@ -20,7 +24,7 @@ COPY --from=franka_msgs_source / /workspace/src/third_party/franka_ros2/franka_m
 
 COPY --from=diana_msgs_source / /workspace/src/third_party/diana_ros2/diana_msgs/
 
-RUN source /opt/ros/jazzy/setup.bash && \
+RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
     cd /workspace/src && \
     colcon build --packages-select franka_msgs diana_msgs --cmake-args -DCMAKE_BUILD_TYPE=Release
 
@@ -37,7 +41,7 @@ RUN apt-get update && \
     && apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
-ENV PYTHONPATH="/opt/ros/jazzy/lib/python3.12/site-packages:${PYTHONPATH}:/workspace/src"
+ENV PYTHONPATH="/opt/ros/${ROS_DISTRO}/lib/python${ROS_PYTHON_VERSION}/site-packages:${PYTHONPATH}:/workspace/src"
 
 SHELL ["/bin/bash", "-c"]
 COPY src/controller_coordinator/package.xml src/controller_coordinator/package.xml
@@ -45,19 +49,19 @@ COPY src/controller_coordinator/package.xml src/controller_coordinator/package.x
 # Install dependencies and build
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        ros-jazzy-ament-cmake \
-        ros-jazzy-rclcpp \
-        ros-jazzy-rclcpp-action \
-        ros-jazzy-controller-manager-msgs \
-        ros-jazzy-lifecycle-msgs \
-        ros-jazzy-std-srvs \
-        ros-jazzy-std-msgs && \
+        ros-${ROS_DISTRO}-ament-cmake \
+        ros-${ROS_DISTRO}-rclcpp \
+        ros-${ROS_DISTRO}-rclcpp-action \
+        ros-${ROS_DISTRO}-controller-manager-msgs \
+        ros-${ROS_DISTRO}-lifecycle-msgs \
+        ros-${ROS_DISTRO}-std-srvs \
+        ros-${ROS_DISTRO}-std-msgs && \
     rm -rf /var/lib/apt/lists/* 
 
 COPY src src
 
 RUN cd /workspace/src && \
-    source /opt/ros/jazzy/setup.bash && \
+    source /opt/ros/${ROS_DISTRO}/setup.bash && \
     source /workspace/src/install/setup.bash && \
     colcon build --packages-select controller_coordinator --cmake-args -DBUILD_TESTING=OFF
 
@@ -85,7 +89,7 @@ CMD ["./entrypoint.sh"]
 # Stage: prod
 FROM base AS prod
 
-ENV PYTHONPATH="/opt/ros/jazzy/lib/python3.12/site-packages:${PYTHONPATH}:/workspace/src"
+ENV PYTHONPATH="/opt/ros/${ROS_DISTRO}/lib/python${ROS_PYTHON_VERSION}/site-packages:${PYTHONPATH}:/workspace/src"
 
 SHELL ["/bin/bash", "-c"]
 COPY src src
@@ -93,16 +97,16 @@ COPY src src
 # Install dependencies and build
 RUN apt-get update && \
     DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
-        ros-jazzy-ament-cmake \
-        ros-jazzy-rclcpp \
-        ros-jazzy-rclcpp-action \
-        ros-jazzy-controller-manager-msgs \
-        ros-jazzy-lifecycle-msgs \
-        ros-jazzy-std-srvs \
-        ros-jazzy-std-msgs && \
+        ros-${ROS_DISTRO}-ament-cmake \
+        ros-${ROS_DISTRO}-rclcpp \
+        ros-${ROS_DISTRO}-rclcpp-action \
+        ros-${ROS_DISTRO}-controller-manager-msgs \
+        ros-${ROS_DISTRO}-lifecycle-msgs \
+        ros-${ROS_DISTRO}-std-srvs \
+        ros-${ROS_DISTRO}-std-msgs && \
     rm -rf /var/lib/apt/lists/* && \
     cd /workspace/src && \
-    source /opt/ros/jazzy/setup.bash && \
+    source /opt/ros/${ROS_DISTRO}/setup.bash && \
     source /workspace/src/install/setup.bash && \
     colcon build --packages-select controller_coordinator --cmake-args -DBUILD_TESTING=OFF
 

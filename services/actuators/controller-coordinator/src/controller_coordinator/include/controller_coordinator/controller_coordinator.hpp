@@ -17,6 +17,7 @@
 #include <atomic>
 #include <controller_manager_msgs/srv/list_controllers.hpp>
 #include <controller_manager_msgs/srv/list_hardware_components.hpp>
+#include <controller_manager_msgs/srv/list_hardware_interfaces.hpp>
 #include <controller_manager_msgs/srv/set_hardware_component_state.hpp>
 #include <controller_manager_msgs/srv/switch_controller.hpp>
 #include <franka_msgs/action/error_recovery.hpp>
@@ -104,6 +105,8 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   explicit FrankaControllerCoordinator(const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
   virtual ~FrankaControllerCoordinator();
   CoordinatorState get_state() const;
+  bool uses_diana_stop_contract() const { return robot_family_ == "diana3"; }
+  bool stop_before_shutdown() { return transition_to_idle(); }
 
  private:
   void handle_get_ready(const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
@@ -122,6 +125,7 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   bool transition_to_syncing();
   void transition_to_following();
   bool transition_to_idle();
+  bool stop_diana_controllers();
   bool transition_autorecovery_to_ready();
   void monitor_autorecovery_cycle();
 
@@ -168,6 +172,8 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   rclcpp::Client<controller_manager_msgs::srv::SwitchController>::SharedPtr
       switch_controller_client_;
   rclcpp::Client<controller_manager_msgs::srv::ListControllers>::SharedPtr list_controllers_client_;
+  rclcpp::Client<controller_manager_msgs::srv::ListHardwareInterfaces>::SharedPtr
+      list_hardware_interfaces_client_;
   rclcpp::Client<controller_manager_msgs::srv::ListHardwareComponents>::SharedPtr
       list_hardware_components_client_;
   rclcpp::Client<controller_manager_msgs::srv::SetHardwareComponentState>::SharedPtr
@@ -188,6 +194,10 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   rclcpp::Subscription<franka_msgs::msg::FrankaRobotState>::SharedPtr robot_state_subscriber_;
   rclcpp::Subscription<diana_msgs::msg::DianaRobotState>::SharedPtr diana_robot_state_subscriber_;
   std::string last_controller_state_;
+  // Diana faults are stopped by the non-realtime monitor, never automatically recovered.
+  std::atomic<bool> diana_stop_pending_{false};
+  std::atomic<bool> diana_stop_latched_{false};
+  bool diana_stop_verified_{false};  // protected by state_mutex_
   // 0 if no robot_state message has been received since the last (re)activation.
   std::atomic<int64_t> last_robot_state_ns_{0};
   std::optional<std::chrono::steady_clock::time_point> autorecovery_started_;

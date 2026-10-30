@@ -142,21 +142,28 @@ void FrankaControllerCoordinator::initialize_service_clients() {
   RCLCPP_INFO(this->get_logger(), "Waiting for list controllers service: %s", list_controllers_service.c_str());
 
   switch_controller_client_ = this->create_client<controller_manager_msgs::srv::SwitchController>(
-      switch_controller_service, rclcpp::ServicesQoS(),
+      switch_controller_service, rclcpp::ServicesQoS().get_rmw_qos_profile(),
       client_callback_group_);
 
   list_controllers_client_ = this->create_client<controller_manager_msgs::srv::ListControllers>(
-      list_controllers_service, rclcpp::ServicesQoS(),
+      list_controllers_service, rclcpp::ServicesQoS().get_rmw_qos_profile(),
       client_callback_group_);
+
+  if (robot_family_ == "diana3") {
+    list_hardware_interfaces_client_ =
+        this->create_client<controller_manager_msgs::srv::ListHardwareInterfaces>(
+            controller_manager_namespace_ + "/list_hardware_interfaces",
+            rclcpp::ServicesQoS().get_rmw_qos_profile(), client_callback_group_);
+  }
 
   list_hardware_components_client_ =
       this->create_client<controller_manager_msgs::srv::ListHardwareComponents>(
-          list_hardware_components_service, rclcpp::ServicesQoS(),
+          list_hardware_components_service, rclcpp::ServicesQoS().get_rmw_qos_profile(),
           client_callback_group_);
 
   set_hardware_component_state_client_ =
       this->create_client<controller_manager_msgs::srv::SetHardwareComponentState>(
-          set_hardware_component_state_service, rclcpp::ServicesQoS(),
+          set_hardware_component_state_service, rclcpp::ServicesQoS().get_rmw_qos_profile(),
           client_callback_group_);
 
   std::string error_recovery_action = "action_server/error_recovery";
@@ -185,22 +192,22 @@ void FrankaControllerCoordinator::initialize_service_servers() {
   get_ready_service_ = this->create_service<std_srvs::srv::Trigger>(
       "~/get_ready", std::bind(&FrankaControllerCoordinator::handle_get_ready, this,
                                std::placeholders::_1, std::placeholders::_2),
-      rclcpp::ServicesQoS(), service_callback_group_);
+      rclcpp::ServicesQoS().get_rmw_qos_profile(), service_callback_group_);
 
   start_operating_service_ = this->create_service<std_srvs::srv::Trigger>(
       "~/start_operating", std::bind(&FrankaControllerCoordinator::handle_start_operating, this,
                                      std::placeholders::_1, std::placeholders::_2),
-      rclcpp::ServicesQoS(), service_callback_group_);
+      rclcpp::ServicesQoS().get_rmw_qos_profile(), service_callback_group_);
 
   stop_service_ = this->create_service<std_srvs::srv::Trigger>(
       "~/stop", std::bind(&FrankaControllerCoordinator::handle_stop, this, std::placeholders::_1,
                           std::placeholders::_2),
-      rclcpp::ServicesQoS(), service_callback_group_);
+      rclcpp::ServicesQoS().get_rmw_qos_profile(), service_callback_group_);
 
   autorecover_service_ = this->create_service<std_srvs::srv::Trigger>(
       "~/start_autorecovery", std::bind(&FrankaControllerCoordinator::handle_start_autorecovery, this,
                                  std::placeholders::_1, std::placeholders::_2),
-      rclcpp::ServicesQoS(), service_callback_group_);
+      rclcpp::ServicesQoS().get_rmw_qos_profile(), service_callback_group_);
 }
 
 void FrankaControllerCoordinator::initialize_controller_state_subscriber() {
@@ -262,6 +269,12 @@ void FrankaControllerCoordinator::on_robot_mode_received(bool is_reflex) {
     return;
   }
 
+  if (robot_family_ == "diana3") {
+    diana_stop_latched_.store(true);
+    diana_stop_pending_.store(true);
+    return;
+  }
+
   std::lock_guard<std::mutex> lock(state_mutex_);
   if (current_state_ != CoordinatorState::READY &&
       current_state_ != CoordinatorState::SYNCING &&
@@ -316,6 +329,11 @@ void FrankaControllerCoordinator::handle_stop(
 void FrankaControllerCoordinator::handle_start_autorecovery(
     const std::shared_ptr<std_srvs::srv::Trigger::Request>,
     std::shared_ptr<std_srvs::srv::Trigger::Response> response) {
+  if (robot_family_ == "diana3") {
+    response->success = false;
+    response->message = "Diana faults require verified STOP and explicit get_ready; no automatic recovery";
+    return;
+  }
   std::lock_guard<std::mutex> lock(state_mutex_);
 
   if (current_state_ == CoordinatorState::AUTORECOVERY ||
@@ -351,6 +369,10 @@ void FrankaControllerCoordinator::handle_start_autorecovery(
 
 bool FrankaControllerCoordinator::transition_to_ready() {
   std::unique_lock<std::mutex> lock(state_mutex_);
+  if (robot_family_ == "diana3" &&
+      (diana_stop_pending_.load() || (diana_stop_latched_.load() && !diana_stop_verified_))) {
+    return false;
+  }
 
   if (current_state_ == CoordinatorState::READY) {
     RCLCPP_DEBUG(this->get_logger(), "Already in READY state");
@@ -395,6 +417,12 @@ bool FrankaControllerCoordinator::transition_to_ready() {
     }
   }
 
+  if (robot_family_ == "diana3") {
+    // Only an explicit get_ready after a verified stop can re-arm Diana.
+    if (diana_stop_pending_.load()) { return false; }
+    diana_stop_latched_.store(false);
+    diana_stop_verified_ = false;
+  }
   current_state_ = CoordinatorState::READY;
   publish_state();
   return true;
@@ -402,6 +430,7 @@ bool FrankaControllerCoordinator::transition_to_ready() {
 
 bool FrankaControllerCoordinator::transition_to_syncing() {
   std::unique_lock<std::mutex> lock(state_mutex_);
+  if (robot_family_ == "diana3" && diana_stop_latched_.load()) { return false; }
 
   if (current_state_ == CoordinatorState::SYNCING || current_state_ == CoordinatorState::FOLLOWING) {
     RCLCPP_DEBUG(this->get_logger(), "Already in %s state", to_string(current_state_).c_str());
@@ -445,8 +474,13 @@ void FrankaControllerCoordinator::transition_to_following() {
 }
 
 void FrankaControllerCoordinator::on_controller_state_received(const std_msgs::msg::String& msg) {
-  last_controller_state_ = msg.data;
+  if (robot_family_ == "diana3" && msg.data == "ERROR") {
+    // Nonblocking signal only. Services run in the existing monitor, outside RT update().
+    if (!diana_stop_latched_.exchange(true)) { diana_stop_pending_.store(true); }
+    return;
+  }
   std::unique_lock<std::mutex> lock(state_mutex_);
+  last_controller_state_ = msg.data;
   bool should_follow = (current_state_ == CoordinatorState::SYNCING && msg.data == "FOLLOWING");
   lock.unlock();
   if (should_follow) {
@@ -455,6 +489,7 @@ void FrankaControllerCoordinator::on_controller_state_received(const std_msgs::m
 }
 
 bool FrankaControllerCoordinator::transition_to_idle() {
+  if (robot_family_ == "diana3") { return stop_diana_controllers(); }
   std::unique_lock<std::mutex> lock(state_mutex_);
 
   if (current_state_ == CoordinatorState::IDLE) {
@@ -492,6 +527,67 @@ bool FrankaControllerCoordinator::transition_to_idle() {
     }
   }
 
+  return true;
+}
+
+bool FrankaControllerCoordinator::stop_diana_controllers() {
+  diana_stop_latched_.store(true);
+  diana_stop_pending_.store(true);
+  std::unique_lock<std::mutex> lock(state_mutex_);
+  diana_stop_verified_ = false;
+  // Never publish IDLE merely because a request was sent or a service disappeared.
+  if (!rclcpp::ok() || !list_controllers_client_->service_is_ready() ||
+      !switch_controller_client_->service_is_ready() ||
+      !list_hardware_interfaces_client_->service_is_ready()) { return false; }
+  auto query = [this]() {
+    auto f = list_controllers_client_->async_send_request(
+        std::make_shared<controller_manager_msgs::srv::ListControllers::Request>());
+    if (f.wait_for(service_timeout_) != std::future_status::ready) {
+      return controller_manager_msgs::srv::ListControllers::Response::SharedPtr{};
+    }
+    return f.get();
+  };
+  auto before = query();
+  if (!before) { return false; }
+  std::vector<std::string> active;
+  bool found_operating = false;
+  for (const auto& c : before->controller) {
+    if (c.name == operating_controller_name_) { found_operating = true; }
+    if ((c.name == operating_controller_name_ || c.name == ready_controller_name_) &&
+        c.state == "active") { active.push_back(c.name); }
+  }
+  if (!found_operating) { return false; }
+  if (!active.empty() && !switch_controllers({}, active, true)) { return false; }
+  auto after = query();
+  if (!after) { return false; }
+  bool operating_inactive = false;
+  for (const auto& c : after->controller) {
+    if (c.name == operating_controller_name_) { operating_inactive = c.state == "inactive"; }
+    if ((c.name == operating_controller_name_ || c.name == ready_controller_name_) &&
+        c.state == "active") { return false; }
+  }
+  if (!operating_inactive) { return false; }
+  auto f = list_hardware_interfaces_client_->async_send_request(
+      std::make_shared<controller_manager_msgs::srv::ListHardwareInterfaces::Request>());
+  if (f.wait_for(service_timeout_) != std::future_status::ready) { return false; }
+  // Fail closed if any effort command remains claimed, including another arm's.
+  size_t effort_count = 0;
+  const auto interfaces = f.get();
+  for (const auto& interface : interfaces->command_interfaces) {
+    const auto slash = interface.name.rfind('/');
+    if (slash != std::string::npos && interface.name.substr(slash + 1) == "effort") {
+      ++effort_count;
+      if (interface.is_claimed) { return false; }
+    }
+  }
+  if (effort_count != 7) { return false; }
+  diana_stop_verified_ = true;
+  diana_stop_pending_.store(false);
+  current_state_ = CoordinatorState::IDLE;
+  last_robot_state_ns_.store(0, std::memory_order_relaxed);
+  publish_state();
+  RCLCPP_INFO(get_logger(), "Diana STOP verified: CONTROLLER_INACTIVE COMMAND_INTERFACES_UNCLAIMED");
+  // A manager acknowledgement cannot certify an SDK/physical stop; validate that layer separately.
   return true;
 }
 
@@ -872,6 +968,11 @@ void FrankaControllerCoordinator::check_robot_state_staleness() {
   if (current_state_ != state) {
     return;
   }
+  if (robot_family_ == "diana3") {
+    diana_stop_latched_.store(true);
+    diana_stop_pending_.store(true);
+    return;
+  }
   RCLCPP_WARN(this->get_logger(),
               "No robot_state update for over %ld ms, assuming reflex (workaround for known "
               "libfranka/franka_ros2 read() blocking bug), entering AUTORECOVERY (from %s)",
@@ -885,6 +986,21 @@ void FrankaControllerCoordinator::check_robot_state_staleness() {
 }
 
 void FrankaControllerCoordinator::monitor_operating_controller() {
+  if (robot_family_ == "diana3") {
+    if (diana_stop_pending_.load()) { stop_diana_controllers(); return; }
+    if (diana_stop_latched_.load()) { return; }
+    CoordinatorState state;
+    { std::lock_guard<std::mutex> lock(state_mutex_); state = current_state_; }
+    if (state == CoordinatorState::IDLE) { return; }
+    auto active = is_controller_active(state == CoordinatorState::READY ?
+                                      ready_controller_name_ : operating_controller_name_);
+    if (!active.has_value() || !active.value() || !is_hardware_interface_active()) {
+      diana_stop_latched_.store(true);
+      diana_stop_pending_.store(true);
+      stop_diana_controllers();
+    }
+    return;
+  }
   // Snapshot state without blocking. If a transition holds the lock, skip this
   // cycle — the next one (100 ms later) will see the completed state.
   CoordinatorState state;

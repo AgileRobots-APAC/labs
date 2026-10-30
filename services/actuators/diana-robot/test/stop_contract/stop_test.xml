@@ -1,0 +1,1 @@
+<library path="diana_stop_test"><class name="diana_stop_test/InjectedDiana" type="diana_stop_test::InjectedDiana" base_class_type="hardware_interface::SystemInterface"><description>Test only: injected SDK, no connection constructor.</description></class></library>

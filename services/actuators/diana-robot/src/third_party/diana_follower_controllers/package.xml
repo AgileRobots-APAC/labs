@@ -10,11 +10,15 @@
   <buildtool_depend>ament_cmake</buildtool_depend>
 
   <test_depend>ament_lint_auto</test_depend>
+  <test_depend>ament_cmake_gtest</test_depend>
+  <test_depend>ament_cmake_pytest</test_depend>
   <test_depend>ament_lint_common</test_depend>
 
   <depend>diana_bringup</depend>
   <depend>diana_example_controllers</depend>
   <depend>controller_interface</depend>
+  <depend>hardware_interface</depend>
+  <depend>urdf</depend>
   <depend>controller_manager_msgs</depend>
   <depend>controller_manager</depend>
   <depend>joint_state_broadcaster</depend>
