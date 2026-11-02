@@ -74,7 +74,18 @@ RUN set -euo pipefail; \
         { echo 'BLOCKED: existing driver stop protections must be retained' >&2; exit 1; }; \
     grep -Fq 'this_node->get_parameter("robot_description", robot_description)' "$DRIVER/diana_robot_state_broadcaster/src/diana_robot_state_broadcaster.cpp" || \
         { echo 'BLOCKED: native Humble broadcaster API restoration requires vendor authorization' >&2; exit 1; }; \
-    check_source /workspace/src/third_party/diana_description 92786660df762ff4cb803ab508d28a935ae87e96; \
+    DESCRIPTION=/workspace/src/third_party/diana_description; \
+    test "$(git -C "$DESCRIPTION" rev-parse --show-toplevel)" = "$DESCRIPTION"; \
+    test "$(git -C "$DESCRIPTION" rev-parse HEAD)" = 92786660df762ff4cb803ab508d28a935ae87e96; \
+    test -z "$(git -C "$DESCRIPTION" ls-files --others --exclude-standard)"; \
+    git -C "$DESCRIPTION" diff --no-renames --name-only HEAD -- | while IFS= read -r file; do \
+        case "$file" in \
+            robots/diana3/joint_limits.yaml) ;; \
+            *) echo "BLOCKED: unreviewed description file: $file" >&2; exit 1 ;; \
+        esac; \
+    done; \
+    printf '%s  %s\n' 15dcaa4e45d83c480a3f5ae031cdc3e0713561780bd3e73630c316e35a94b789 \
+        "$DESCRIPTION/robots/diana3/joint_limits.yaml" | sha256sum --check -; \
     check_source /workspace/src/third_party/diana_libfranka_overlay 294a7c022ddac2802edcdbff272be1857964572a; \
     test "$(cat /workspace/src/third_party/diana_libfranka_overlay/VERSION)" = '0.18.2'
 

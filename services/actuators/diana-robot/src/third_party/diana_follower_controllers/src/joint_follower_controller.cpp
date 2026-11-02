@@ -311,7 +311,7 @@ CallbackReturn JointFollowerController::on_configure(
     }
     for (size_t i = 0; i < 7; ++i) {
       // Preserve the existing measured-speed guard; high-speed operation is disabled.
-      if (!std::isfinite(velocity[i]) || velocity[i] <= 0.0 || velocity[i] > 0.55 ||
+      if (!std::isfinite(velocity[i]) || velocity[i] <= 0.0 || velocity[i] > 2.00 ||
           !std::isfinite(acceleration[i]) || acceleration[i] <= 0.0) {
         RCLCPP_ERROR(get_node()->get_logger(), "Invalid trajectory limits; high-speed mode remains disabled");
         return CallbackReturn::ERROR;

@@ -1,0 +1,473 @@
+// Copyright (c) 2026 Franka Robotics GmbH
+//
+// Licensed under the Apache License, Version 2.0 (the "License");
+// you may not use this file except in compliance with the License.
+// You may obtain a copy of the License at
+//
+//     http://www.apache.org/licenses/LICENSE-2.0
+//
+// Unless required by applicable law or agreed to in writing, software
+// distributed under the License is distributed on an "AS IS" BASIS,
+// WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+// See the License for the specific language governing permissions and
+// limitations under the License.
+
+#include <diana_follower_controllers/joint_follower_controller.hpp>
+
+#include <Eigen/Eigen>
+#include <hardware_interface/component_parser.hpp>
+#include <urdf/model.h>
+#include <cassert>
+#include <cmath>
+#include <exception>
+#include <future>
+#include <string>
+#include <type_traits>
+
+namespace diana_follower_controllers
+{
+namespace
+{
+// Humble returns void; newer ros2_control releases report a failed write.
+// Retain that check where available without changing the torque calculation.
+template<typename Interface>
+bool writeCommand(Interface & interface, double value)
+{
+  if constexpr (std::is_void_v<decltype(interface.set_value(value))>) {
+    interface.set_value(value);
+    return true;
+  } else {
+    return interface.set_value(value);
+  }
+}
+}  // namespace
+
+controller_interface::InterfaceConfiguration
+JointFollowerController::command_interface_configuration() const
+{
+  controller_interface::InterfaceConfiguration config;
+  config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
+
+  for (int i = 1; i <= num_joints; ++i) {
+    config.names.push_back(namespace_prefix_ + robot_type_ + "_joint" + std::to_string(i) + "/effort");
+  }
+  return config;
+}
+
+controller_interface::InterfaceConfiguration
+JointFollowerController::state_interface_configuration() const
+{
+  controller_interface::InterfaceConfiguration config;
+  config.type = controller_interface::interface_configuration_type::INDIVIDUAL;
+  for (int i = 1; i <= num_joints; ++i) {
+    config.names.push_back(namespace_prefix_ + robot_type_ + "_joint" + std::to_string(i) +
+                           "/position");
+    config.names.push_back(namespace_prefix_ + robot_type_ + "_joint" + std::to_string(i) +
+                           "/velocity");
+  }
+  return config;
+}
+
+controller_interface::return_type JointFollowerController::update(
+  const rclcpp::Time & /*time*/,
+  const rclcpp::Duration & /*period*/)
+{
+  updateJointStates_();
+  const auto target = *target_buffer_.readFromRT();
+  if (target_fault_.load() || !targetFresh_(target) ||
+      !withinJointLimits_(q_) || !dq_.allFinite()) {
+    return rejectTarget_();
+  }
+  if (relative_gello_ && !reference_valid_) { return rejectTarget_(); }
+  for (size_t i = 0; i < 7; ++i) {
+    // Publisher already applied device direction and assembly offsets. Their constant
+    // offsets cancel in this difference; do not apply either calibration twice.
+    target_joint_state_[i] = relative_gello_ ?
+      robot_reference_(i) + target.position[i] - gello_reference_[i] : target.position[i];
+  }
+  Vector7d q_goal;
+  Vector7d tau_d_calculated;
+
+  if (sync_after_activation_) {
+    if (!motion_generator_initialized_) {
+      motion_generator_initialized_ = initializeMotionGenerator_();
+    }
+
+    if (!move_to_start_position_finished_) {
+      // We have received valid joint states and initialized the motion generator
+      // Now we move smoothly to the first joint position received from the target topic
+      auto trajectory_time = this->get_node()->now() - start_time_;
+      auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
+      move_to_start_position_finished_ = motion_generator_output.second;
+
+      q_goal = motion_generator_output.first;
+    }
+  }
+
+  if (move_to_start_position_finished_ || !sync_after_activation_) {
+    // After reaching the start position, we follow the joint position from the target topic
+    // This is the normal operation mode of the controller
+    publishSyncState_("FOLLOWING");
+    for (int i = 0; i < num_joints; ++i) {
+      q_goal(i) = target_joint_state_[i];
+    }
+  }
+
+  if (!withinJointLimits_(q_goal)) {
+    return rejectTarget_();
+  }
+  tau_d_calculated = calculateTauDGains_(q_goal);
+  if (!tau_d_calculated.allFinite()) {
+    return rejectTarget_();
+  }
+
+  for (int i = 0; i < num_joints; ++i) {
+    if (!writeCommand(command_interfaces_[i], tau_d_calculated(i))) {
+      return rejectTarget_();
+    }
+  }
+
+  return controller_interface::return_type::OK;
+}
+
+void JointFollowerController::jointStateCallback_(const sensor_msgs::msg::JointState msg)
+{
+  std::lock_guard<std::mutex> lock(target_callback_mutex_);
+  TargetSample sample;
+  sample.received = std::chrono::steady_clock::now();
+  sample.stamp_ns = static_cast<int64_t>(msg.header.stamp.sec) * 1000000000LL +
+                    msg.header.stamp.nanosec;
+  sample.valid = msg.header.stamp.sec >= 0 && msg.header.stamp.nanosec < 1000000000 &&
+                 msg.name.size() == 7 && msg.position.size() == 7 &&
+                 sample.stamp_ns > last_accepted_stamp_ns_ &&
+                 (!relative_gello_ || msg.header.frame_id == expected_gello_frame_);
+  for (size_t i = 0; sample.valid && i < 7; ++i) {
+    // GELLO's existing topic uses unprefixed names; hardware interfaces use arm_.
+    sample.valid = msg.name[i] == robot_type_ + "_joint" + std::to_string(i + 1) &&
+                   std::isfinite(msg.position[i]) &&
+                   (relative_gello_ ||
+                   (msg.position[i] >= joint_lower_[i] && msg.position[i] <= joint_upper_[i]));
+    sample.position[i] = msg.position[i];
+  }
+  sample.valid = sample.valid && targetFresh_(sample);
+  if (sample.valid) {
+    last_accepted_stamp_ns_ = sample.stamp_ns;
+  } else if (accepting_targets_) {
+    // A later good message must not hide a bad sample during active control.
+    target_fault_.store(true);
+  }
+  target_buffer_.writeFromNonRT(sample);
+}
+
+CallbackReturn JointFollowerController::on_init()
+{
+  try {
+    auto_declare<std::string>("robot_type", "");
+    auto_declare<std::string>("target_joint_states_topic_name", "");
+    auto_declare<bool>("sync_after_activation", false);
+    auto_declare<bool>("relative_gello", false);
+    auto_declare<std::string>("expected_gello_frame", "");
+    auto_declare<double>("k_alpha", 0.99);
+    auto_declare<std::vector<double>>("k_gains", {});
+    auto_declare<std::vector<double>>("d_gains", {});
+  } catch (const std::exception & e) {
+    fprintf(stderr, "Exception thrown during init stage with message: %s \n", e.what());
+    return CallbackReturn::ERROR;
+  }
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn JointFollowerController::on_configure(
+  const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  robot_type_ = get_node()->get_parameter("robot_type").as_string();
+  relative_gello_ = get_node()->get_parameter("relative_gello").as_bool();
+  expected_gello_frame_ = get_node()->get_parameter("expected_gello_frame").as_string();
+  if (relative_gello_ && expected_gello_frame_.empty()) {
+    RCLCPP_ERROR(get_node()->get_logger(), "Relative GELLO requires an explicit expected device frame");
+    return CallbackReturn::ERROR;
+  }
+
+  if (robot_type_ != "diana3") {
+    RCLCPP_ERROR(get_node()->get_logger(), "This controller accepts only the Diana3 model");
+    return CallbackReturn::ERROR;
+  }
+  namespace_prefix_ = get_node()->get_namespace();
+  if (namespace_prefix_ == "/" || namespace_prefix_.empty()) {
+    namespace_prefix_.clear();
+  } else {
+    // Remove leading slash and add trailing underscore
+    namespace_prefix_ = namespace_prefix_.substr(1) + "_";
+  }
+
+  sync_after_activation_ = get_node()->get_parameter("sync_after_activation").as_bool();
+
+  target_joint_states_topic_name_ =
+    get_node()->get_parameter("target_joint_states_topic_name").as_string();
+
+  auto k_gains = get_node()->get_parameter("k_gains").as_double_array();
+  auto d_gains = get_node()->get_parameter("d_gains").as_double_array();
+  auto k_alpha = get_node()->get_parameter("k_alpha").as_double();
+
+
+  RCLCPP_INFO(get_node()->get_logger(),
+              "Controller parameters: robot_type: %s, target_joint_states_topic_name: %s, sync_after_activation: "
+              "%s, k_alpha: %f",
+              robot_type_.c_str(), target_joint_states_topic_name_.c_str(),
+              sync_after_activation_ ? "true" : "false", k_alpha);
+
+  if (!validateGains_(k_gains, "k_gains") || !validateGains_(d_gains, "d_gains")) {
+    return CallbackReturn::FAILURE;
+  }
+
+  for (int i = 0; i < num_joints; ++i) {
+    d_gains_(i) = d_gains.at(i);
+    k_gains_(i) = k_gains.at(i);
+  }
+
+  if (!std::isfinite(k_alpha) || k_alpha < 0.0 || k_alpha > 1.0) {
+    RCLCPP_FATAL(get_node()->get_logger(),
+                 "k_alpha should be in the range [0, 1]");
+    return CallbackReturn::FAILURE;
+  }
+
+  k_alpha_ = k_alpha;
+
+  dq_filtered_.setZero();
+
+  auto parameters_client =
+    std::make_shared<rclcpp::AsyncParametersClient>(get_node(), "robot_state_publisher");
+  if (!parameters_client->wait_for_service(std::chrono::seconds(5))) {
+    RCLCPP_ERROR(get_node()->get_logger(), "robot_state_publisher parameter service unavailable");
+    return CallbackReturn::ERROR;
+  }
+
+  auto future = parameters_client->get_parameters({"robot_description"});
+  if (future.wait_for(std::chrono::seconds(5)) != std::future_status::ready) {
+    RCLCPP_ERROR(get_node()->get_logger(), "Timed out reading robot_description");
+    return CallbackReturn::ERROR;
+  }
+  auto result = future.get();
+  if (!result.empty()) {
+    robot_description_ = result[0].value_to_string();
+  } else {
+    RCLCPP_ERROR(get_node()->get_logger(), "Failed to get robot_description parameter.");
+  }
+
+  try {
+    urdf::Model model;
+    if (!model.initString(robot_description_) || model.getName() != robot_type_) {
+      throw std::runtime_error("Missing or mismatched Diana3 URDF");
+    }
+    const auto hardware = hardware_interface::parse_control_resources_from_urdf(robot_description_);
+    for (size_t i = 0; i < 7; ++i) {
+      const auto name = namespace_prefix_ + robot_type_ + "_joint" + std::to_string(i + 1);
+      const auto joint = model.getJoint(name);
+      if (!joint || joint->type != urdf::Joint::REVOLUTE || !joint->limits ||
+          !std::isfinite(joint->limits->lower) || !std::isfinite(joint->limits->upper) ||
+          joint->limits->lower >= joint->limits->upper) {
+        throw std::runtime_error("Missing or invalid URDF position limits for " + name);
+      }
+      joint_lower_[i] = joint->limits->lower;
+      joint_upper_[i] = joint->limits->upper;
+      bool found = false;
+      for (const auto & component : hardware) {
+        for (const auto & control_joint : component.joints) {
+          if (control_joint.name != name) {continue;}
+          bool effort = false, position = false, velocity = false;
+          for (const auto & interface : control_joint.command_interfaces) {
+            effort = effort || interface.name == "effort";
+          }
+          for (const auto & interface : control_joint.state_interfaces) {
+            position = position || interface.name == "position";
+            velocity = velocity || interface.name == "velocity";
+          }
+          if (found || !effort || !position || !velocity) {
+            throw std::runtime_error("Invalid or duplicate control interfaces for " + name);
+          }
+          found = true;
+        }
+      }
+      if (!found) {throw std::runtime_error("Missing control joint " + name);}
+    }
+  } catch (const std::exception & e) {
+    RCLCPP_ERROR(get_node()->get_logger(), "Joint limit configuration rejected: %s", e.what());
+    return CallbackReturn::ERROR;
+  }
+
+  target_joint_state_subscriber_ = get_node()->create_subscription<sensor_msgs::msg::JointState>(
+          target_joint_states_topic_name_, 1,
+    [this](const sensor_msgs::msg::JointState & msg) {jointStateCallback_(msg);});
+
+  auto qos = rclcpp::QoS(rclcpp::KeepLast(1)).transient_local();
+  state_publisher_ = get_node()->create_publisher<std_msgs::msg::String>("~/state", qos);
+
+  // Publish initial state without using the publishSyncState_ function due to its dedup check
+  auto msg = std_msgs::msg::String();
+  msg.data = current_state_;
+  state_publisher_->publish(msg);
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn JointFollowerController::on_activate(
+  const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  std::lock_guard<std::mutex> lock(target_callback_mutex_);
+  const auto target = *target_buffer_.readFromNonRT();
+  if (command_interfaces_.size() != 7 || state_interfaces_.size() != 14) {
+    RCLCPP_ERROR(get_node()->get_logger(), "Activation requires seven effort and fourteen state interfaces");
+    return CallbackReturn::ERROR;
+  }
+  for (size_t i = 0; i < 7; ++i) {
+    const auto name = namespace_prefix_ + robot_type_ + "_joint" + std::to_string(i + 1);
+    if (command_interfaces_[i].get_name() != name + "/effort" ||
+        state_interfaces_[2 * i].get_name() != name + "/position" ||
+        state_interfaces_[2 * i + 1].get_name() != name + "/velocity") {
+      RCLCPP_ERROR(get_node()->get_logger(), "Activation rejected misordered hardware interfaces");
+      return CallbackReturn::ERROR;
+    }
+  }
+  updateJointStates_();
+  if (!targetFresh_(target) || !withinJointLimits_(q_) || !dq_.allFinite()) {
+    RCLCPP_ERROR(get_node()->get_logger(), "Activation requires fresh seven-axis input and valid state");
+    return CallbackReturn::ERROR;
+  }
+  robot_reference_ = q_;
+  gello_reference_ = target.position;
+  reference_valid_ = true;
+  target_fault_.store(false);
+  accepting_targets_ = true;
+  dq_filtered_.setZero();
+  move_to_start_position_finished_ = false;
+  motion_generator_initialized_ = false;
+
+  publishSyncState_(sync_after_activation_ ? "SYNCING" : "FOLLOWING");
+
+  return CallbackReturn::SUCCESS;
+}
+
+CallbackReturn JointFollowerController::on_deactivate(
+  const rclcpp_lifecycle::State & /*previous_state*/)
+{
+  std::lock_guard<std::mutex> lock(target_callback_mutex_);
+  accepting_targets_ = false;
+  reference_valid_ = false;
+  target_buffer_.writeFromNonRT(TargetSample{});
+  // Keep the last stamp: reactivation cannot reuse an old or replayed target.
+  publishSyncState_("INACTIVE");
+
+  return CallbackReturn::SUCCESS;
+}
+
+auto JointFollowerController::calculateTauDGains_(const Vector7d & q_goal) -> Vector7d
+{
+  dq_filtered_ = (1 - k_alpha_) * dq_filtered_ + k_alpha_ * dq_;
+  Vector7d tau_d_calculated;
+  tau_d_calculated = k_gains_.cwiseProduct(q_goal - q_) + d_gains_.cwiseProduct(-dq_filtered_);
+
+  return tau_d_calculated;
+}
+
+bool JointFollowerController::validateGains_(
+  const std::vector<double> & gains,
+  const std::string & gains_name)
+{
+  if (gains.empty()) {
+    RCLCPP_FATAL(get_node()->get_logger(), "%s parameter not set", gains_name.c_str());
+    return false;
+  }
+
+  if (gains.size() != static_cast<uint>(num_joints)) {
+    RCLCPP_FATAL(get_node()->get_logger(), "%s should be of size %d but is of size %ld",
+                 gains_name.c_str(), num_joints, gains.size());
+    return false;
+  }
+
+  for (const auto gain : gains) {
+    if (!std::isfinite(gain) || gain < 0.0) {
+      RCLCPP_ERROR(get_node()->get_logger(), "%s requires finite nonnegative values", gains_name.c_str());
+      return false;
+    }
+  }
+
+  return true;
+}
+
+bool JointFollowerController::targetFresh_(const TargetSample & sample) const
+{
+  constexpr int64_t timeout_ns = 500000000;  // Preserve the existing 0.5 s limit.
+  const auto received_age = std::chrono::steady_clock::now() - sample.received;
+  const auto stamp_age = get_node()->now().nanoseconds() - sample.stamp_ns;
+  return sample.valid && sample.stamp_ns > 0 &&
+         received_age >= std::chrono::steady_clock::duration::zero() &&
+         received_age < std::chrono::nanoseconds(timeout_ns) &&
+         stamp_age >= 0 && stamp_age < timeout_ns;
+}
+
+bool JointFollowerController::withinJointLimits_(const Vector7d & position) const
+{
+  for (size_t i = 0; i < 7; ++i) {
+    if (!std::isfinite(position(i)) || position(i) < joint_lower_[i] ||
+        position(i) > joint_upper_[i]) {return false;}
+  }
+  return true;
+}
+
+controller_interface::return_type JointFollowerController::rejectTarget_()
+{
+  target_fault_.store(true);
+  publishSyncState_("ERROR");
+  RCLCPP_ERROR(get_node()->get_logger(), "Invalid state/target or GELLO timeout; command update rejected");
+  // Stop calculating commands here. The manager/driver stop path must also be
+  // validated on the deployed ROS version; ERROR alone is not a physical stop acknowledgement.
+  return controller_interface::return_type::ERROR;
+}
+
+void JointFollowerController::updateJointStates_()
+{
+  for (auto i = 0; i < num_joints; ++i) {
+    const auto & position_interface = state_interfaces_.at(2 * i);
+    const auto & velocity_interface = state_interfaces_.at(2 * i + 1);
+
+    assert(position_interface.get_interface_name() == "position");
+    assert(velocity_interface.get_interface_name() == "velocity");
+
+    q_(i) = position_interface.get_value();
+    dq_(i) = velocity_interface.get_value();
+  }
+}
+
+bool JointFollowerController::initializeMotionGenerator_()
+{
+  Vector7d q_goal;
+  updateJointStates_();
+  for (int i = 0; i < num_joints; ++i) {
+    q_goal(i) = target_joint_state_[i];
+  }
+  RCLCPP_INFO(get_node()->get_logger(), "q_goal of motion generator: [%f, %f, %f, %f, %f, %f, %f]",
+              q_goal(0), q_goal(1), q_goal(2), q_goal(3), q_goal(4), q_goal(5), q_goal(6));
+
+  const double motion_generator_speed_factor = 0.2;
+  motion_generator_ = std::make_unique<MotionGenerator>(motion_generator_speed_factor, q_, q_goal);
+  start_time_ = this->get_node()->now();
+  return true;
+}
+
+void JointFollowerController::publishSyncState_(const std::string & state)
+{
+  if (state == current_state_) {
+    return;
+  }
+  current_state_ = state;
+  auto msg = std_msgs::msg::String();
+  msg.data = state;
+  state_publisher_->publish(msg);
+  RCLCPP_INFO(get_node()->get_logger(), "Sync state: %s", state.c_str());
+}
+
+}  // namespace diana_follower_controllers
+#include "pluginlib/class_list_macros.hpp"
+// NOLINTNEXTLINE
+PLUGINLIB_EXPORT_CLASS(diana_follower_controllers::JointFollowerController,
+                       controller_interface::ControllerInterface)
