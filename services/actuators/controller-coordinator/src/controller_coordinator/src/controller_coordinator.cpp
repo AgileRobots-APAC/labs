@@ -15,6 +15,7 @@
 #include "controller_coordinator/controller_coordinator.hpp"
 
 #include <chrono>
+#include <limits>
 #include <lifecycle_msgs/msg/state.hpp>
 #include <thread>
 #include <stdexcept>
@@ -63,7 +64,10 @@ FrankaControllerCoordinator::FrankaControllerCoordinator(const rclcpp::NodeOptio
 
   state_publish_timer_ = this->create_wall_timer(
       std::chrono::duration<double>(1.0 / monitor_rate_hz_),
-      std::bind(&FrankaControllerCoordinator::publish_state, this));
+      [this]() {
+        publish_state();
+        if (robot_family_ == "diana3") { publish_diana_torque_diagnostics(); }
+      });
 
   auto robot_state_monitor_period =
       std::max(kMinRobotStateMonitorPeriod, robot_state_stale_timeout_ms_ / 2);
@@ -259,6 +263,153 @@ void FrankaControllerCoordinator::on_diana_robot_state_received(
     const diana_msgs::msg::DianaRobotState& msg) {
   on_robot_mode_received(
       msg.robot_mode == diana_msgs::msg::DianaRobotState::ROBOT_MODE_REFLEX);
+  record_diana_torque(msg);
+}
+
+void FrankaControllerCoordinator::record_diana_torque(
+    const diana_msgs::msg::DianaRobotState &msg) {
+  TorqueSample sample;
+  sample.sdk_time = msg.time;
+  sample.robot_mode = msg.robot_mode;
+  auto index_for = [](const auto &state, std::size_t joint) {
+    const auto suffix = "diana3_joint" + std::to_string(joint + 1);
+    std::size_t found = state.name.size();
+    for (std::size_t i = 0; i < state.name.size(); ++i) {
+      const auto &name = state.name[i];
+      if (name == suffix || (name.size() > suffix.size() &&
+                             name.compare(name.size() - suffix.size(),
+                                          suffix.size(), suffix) == 0 &&
+                             name[name.size() - suffix.size() - 1] == '_')) {
+        if (found != state.name.size()) {
+          return state.name.size();
+        }
+        found = i;
+      }
+    }
+    return found;
+  };
+  auto value_at = [](const auto &values, std::size_t i) {
+    return i < values.size() ? values[i]
+                             : std::numeric_limits<double>::quiet_NaN();
+  };
+  for (std::size_t j = 0; j < 7; ++j) {
+    const auto m = index_for(msg.measured_joint_state, j);
+    const auto d = index_for(msg.desired_joint_state, j);
+    const auto e = index_for(msg.tau_ext_hat_filtered, j);
+    sample.q[j] = value_at(msg.measured_joint_state.position, m);
+    sample.dq[j] = value_at(msg.measured_joint_state.velocity, m);
+    sample.measured[j] = value_at(msg.measured_joint_state.effort, m);
+    sample.desired_feedback[j] = value_at(msg.desired_joint_state.effort, d);
+    sample.external[j] = value_at(msg.tau_ext_hat_filtered.effort, e);
+  }
+  const auto now = std::chrono::steady_clock::now();
+  std::lock_guard<std::mutex> lock(torque_diagnostics_mutex_);
+  // last_motion_errors is history. Report an edge, not every old latched flag.
+  if ((torque_seen_message_ && !torque_last_motion_error_ &&
+       msg.last_motion_errors.controller_torque_discontinuity) ||
+      (!torque_current_error_ &&
+       msg.current_errors.controller_torque_discontinuity)) {
+    torque_fault_events_.fetch_or(1);
+  }
+  if (msg.robot_mode == diana_msgs::msg::DianaRobotState::ROBOT_MODE_REFLEX &&
+      (!torque_seen_message_ || torque_last_reported_mode_ != msg.robot_mode)) {
+    torque_fault_events_.fetch_or(2);
+  }
+  torque_seen_message_ = true;
+  torque_last_motion_error_ =
+      msg.last_motion_errors.controller_torque_discontinuity;
+  torque_current_error_ = msg.current_errors.controller_torque_discontinuity;
+  torque_last_reported_mode_ = msg.robot_mode;
+  torque_last_receive_ = now;
+  const bool valid = msg.measured_joint_state.name.size() == 7 &&
+                     msg.measured_joint_state.position.size() == 7 &&
+                     msg.measured_joint_state.velocity.size() == 7 &&
+                     msg.measured_joint_state.effort.size() == 7 &&
+                     msg.desired_joint_state.name.size() == 7 &&
+                     msg.desired_joint_state.effort.size() == 7 &&
+                     msg.tau_ext_hat_filtered.name.size() == 7 &&
+                     msg.tau_ext_hat_filtered.effort.size() == 7 &&
+                     std::isfinite(sample.sdk_time) &&
+                     std::all_of(sample.q.begin(), sample.q.end(),
+                                 [](double x) { return std::isfinite(x); }) &&
+                     std::all_of(sample.dq.begin(), sample.dq.end(),
+                                 [](double x) { return std::isfinite(x); }) &&
+                     std::all_of(sample.measured.begin(), sample.measured.end(),
+                                 [](double x) { return std::isfinite(x); }) &&
+                     std::all_of(sample.desired_feedback.begin(),
+                                 sample.desired_feedback.end(),
+                                 [](double x) { return std::isfinite(x); }) &&
+                     std::all_of(sample.external.begin(), sample.external.end(),
+                                 [](double x) { return std::isfinite(x); });
+  if (!valid) {
+    if (!torque_invalid_reported_) {
+      torque_fault_events_.fetch_or(32);
+    }
+    torque_invalid_reported_ = true;
+    return;
+  }
+  torque_invalid_reported_ = false;
+  if (torque_window_.push(sample)) {
+    torque_last_advance_ = now;
+    torque_frozen_reported_ = false;
+  }
+}
+
+void FrankaControllerCoordinator::publish_diana_torque_diagnostics() {
+  const auto now = std::chrono::steady_clock::now();
+  std::string live, fault;
+  double receive_age_ms = -1, sdk_age_ms = -1;
+  bool historical_error = false, current_error = false;
+  unsigned int events = 0;
+  {
+    std::lock_guard<std::mutex> lock(torque_diagnostics_mutex_);
+    if (torque_seen_message_) {
+      receive_age_ms =
+          std::chrono::duration<double, std::milli>(now - torque_last_receive_)
+              .count();
+    }
+    if (torque_window_.size()) {
+      sdk_age_ms =
+          std::chrono::duration<double, std::milli>(now - torque_last_advance_)
+              .count();
+      // Observation warning only; do not change the existing STOP/watchdog
+      // logic.
+      if (sdk_age_ms > 100 && !torque_frozen_reported_) {
+        torque_fault_events_.fetch_or(16);
+        torque_frozen_reported_ = true;
+      }
+    }
+    events = torque_fault_events_.exchange(0);
+    if (events) {
+      fault = torque_window_.fault();
+    }
+    if (events || now - torque_last_log_ >= std::chrono::seconds(1)) {
+      live = torque_window_.live();
+      torque_last_log_ = now;
+    }
+    historical_error = torque_last_motion_error_;
+    current_error = torque_current_error_;
+  }
+  // Formatting/logging is in the Coordinator timer, never in controller
+  // update().
+  if (!live.empty()) {
+    RCLCPP_INFO(get_logger(),
+                "TORQUE_LIVE axes=J1,J2,J3,J4,J5,J6,J7 receive_age_ms=%.3f "
+                "sdk_sample_age_ms=%.3f "
+                "current_discontinuity=%d last_motion_discontinuity=%d %s",
+                receive_age_ms, sdk_age_ms, current_error, historical_error,
+                live.c_str());
+  }
+  if (events) {
+    RCLCPP_WARN(
+        get_logger(),
+        "TORQUE_EVENT mask=%u "
+        "meanings=1:discontinuity_flag_edge,2:reported_reflex,4:follower_error,"
+        "8:control_or_hardware_unavailable,16:sdk_sample_not_advancing,32:"
+        "invalid_joint_schema_or_value "
+        "sdk_sample_age_ms=%.3f sdk_sent_command=NOT_OBSERVED\n%s",
+        events, sdk_age_ms, fault.c_str());
+  }
 }
 
 void FrankaControllerCoordinator::on_robot_mode_received(bool is_reflex) {
@@ -477,6 +628,7 @@ void FrankaControllerCoordinator::on_controller_state_received(const std_msgs::m
   if (robot_family_ == "diana3" && msg.data == "ERROR") {
     // Nonblocking signal only. Services run in the existing monitor, outside RT update().
     if (!diana_stop_latched_.exchange(true)) { diana_stop_pending_.store(true); }
+    torque_fault_events_.fetch_or(4);
     return;
   }
   std::unique_lock<std::mutex> lock(state_mutex_);
@@ -997,6 +1149,7 @@ void FrankaControllerCoordinator::monitor_operating_controller() {
     if (!active.has_value() || !active.value() || !is_hardware_interface_active()) {
       diana_stop_latched_.store(true);
       diana_stop_pending_.store(true);
+      torque_fault_events_.fetch_or(8);
       stop_diana_controllers();
     }
     return;

@@ -277,7 +277,7 @@ TEST_F(JointFollowerControllerTest, UnverifiedDynamicsCannotActivateOrWrite)
 
 TEST_F(JointFollowerControllerTest, InvalidAndHighSpeedLimitsCannotConfigure)
 {
-  for (double invalid : {0.0, -1.0, 0.56, std::numeric_limits<double>::infinity()}) {
+  for (double invalid : {0.0, -1.0, 80.01, std::numeric_limits<double>::infinity()}) {
     controller->get_node()->set_parameter(rclcpp::Parameter(
       "target_velocity_limits", std::vector<double>(7, invalid)));
     EXPECT_EQ(controller->on_configure(rclcpp_lifecycle::State()), CallbackReturn::ERROR);
@@ -322,6 +322,33 @@ TEST_F(JointFollowerControllerTest, StepsReversalsAndVariablePeriodsRespectTraje
       EXPECT_LE(std::abs(trajectoryVelocity()(j)), .4 + 1e-12);
       EXPECT_LE(std::abs(trajectoryVelocity()(j)-v(j)), .8 * dt + 1e-12);
       EXPECT_LE(std::abs(trajectoryPosition()(j)-q(j)-v(j)*dt), .5*.8*dt*dt + 1e-12);
+      EXPECT_GE(trajectoryPosition()(j), -1.0);
+      EXPECT_LE(trajectoryPosition()(j), 1.0);
+    }
+  }
+  EXPECT_NEAR(trajectoryPosition()(0), .4, 1e-5);
+  EXPECT_NEAR(trajectoryVelocity()(0), 0.0, 1e-5);
+}
+
+TEST_F(JointFollowerControllerTest, FourRadTargetLimitsRespectBoundsAt25Hz)
+{
+  controller->get_node()->set_parameters({
+    rclcpp::Parameter("target_velocity_limits", std::vector<double>(7, 4.0)),
+    rclcpp::Parameter("target_acceleration_limits", std::vector<double>(7, 4.0))});
+  ASSERT_EQ(controller->on_configure(rclcpp_lifecycle::State()), CallbackReturn::SUCCESS);
+  receive(target()); ASSERT_EQ(activate(), CallbackReturn::SUCCESS);
+  double desired = 0.0;
+  for (int k = 0; k < 8000; ++k) {
+    if (k % 40 == 0) {desired = k < 2000 ? .8 : k < 4000 ? -.8 : .4;}
+    const auto q = trajectoryPosition();
+    const auto v = trajectoryVelocity();
+    const double dt = k % 3 == 0 ? .002 : .001;
+    ASSERT_TRUE(advance(desired, dt));
+    for (int j = 0; j < 7; ++j) {
+      EXPECT_LE(std::abs(trajectoryVelocity()(j)), 4.0 + 1e-12);
+      EXPECT_LE(std::abs(trajectoryVelocity()(j) - v(j)), 4.0 * dt + 1e-12);
+      EXPECT_LE(std::abs(trajectoryPosition()(j) - q(j) - v(j) * dt),
+        .5 * 4.0 * dt * dt + 1e-12);
       EXPECT_GE(trajectoryPosition()(j), -1.0);
       EXPECT_LE(trajectoryPosition()(j), 1.0);
     }

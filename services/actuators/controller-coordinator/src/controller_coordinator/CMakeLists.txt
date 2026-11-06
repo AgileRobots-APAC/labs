@@ -64,6 +64,8 @@ ament_export_dependencies(rclcpp rclcpp_action controller_manager_msgs franka_ms
 
 if(BUILD_TESTING)
   find_package(ament_cmake_gtest REQUIRED)
+  ament_add_gtest(test_torque_diagnostics test/test_torque_diagnostics.cpp)
+  target_include_directories(test_torque_diagnostics PRIVATE include)
   find_package(ament_cmake_clang_format REQUIRED)
   find_package(ament_cmake_copyright REQUIRED)
   find_package(ament_cmake_cppcheck REQUIRED)

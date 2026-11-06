@@ -75,78 +75,73 @@ controller_interface::return_type JointFollowerController::update(
   const rclcpp::Duration & period)
 {
   updateJointStates_();
-  const auto target = *target_buffer_.readFromRT();
-  if (target_fault_.load()) {
-    return rejectTarget_("TARGET_CALLBACK_INVALID");
-  }
-  if (!targetFresh_(target)) {
-    return rejectTarget_("TARGET_STALE");
-  }
-  if (!withinJointLimits_(q_)) {
-    return rejectTarget_("ROBOT_POSITION_INVALID");
-  }
-  if (!dq_.allFinite()) {
-    return rejectTarget_("ROBOT_VELOCITY_INVALID");
-  }
-  if (relative_gello_ && !reference_valid_) {
-    return rejectTarget_("REFERENCE_INVALID");
-  }
-  for (size_t i = 0; i < 7; ++i) {
-    // Publisher already applied device direction and assembly offsets. Their constant
-    // offsets cancel in this difference; do not apply either calibration twice.
-    target_joint_state_[i] = relative_gello_ ?
-      robot_reference_(i) + target.position[i] - gello_reference_[i] : target.position[i];
-  }
-  Vector7d q_goal = q_;
+  Vector7d q_goal;
   Vector7d tau_d_calculated;
+
+  const auto target = *target_buffer_.readFromRT();
+  const bool target_joint_state_valid = target.valid;
+
+  for (int i = 0; i < num_joints; ++i) {
+    target_joint_state_[i] = target.position[i];
+  }
 
   if (sync_after_activation_) {
     if (!motion_generator_initialized_) {
-      motion_generator_initialized_ = initializeMotionGenerator_();
+      // Diana 的初始化函数本身不检查目标有效性，
+      // 因此在这里保持 Franka 等待有效目标的行为。
+      motion_generator_initialized_ =
+        target_joint_state_valid && initializeMotionGenerator_();
+
       if (!motion_generator_initialized_) {
-        return rejectTarget_("MOTION_GENERATOR_INIT_FAILED");
+        for (int i = 0; i < num_joints; ++i) {
+          command_interfaces_[i].set_value(0.0);
+        }
+
+        return controller_interface::return_type::OK;
       }
     }
 
     if (!move_to_start_position_finished_) {
-      // We have received valid joint states and initialized the motion generator
-      // Now we move smoothly to the first joint position received from the target topic
       auto trajectory_time = this->get_node()->now() - start_time_;
-      auto motion_generator_output = motion_generator_->getDesiredJointPositions(trajectory_time);
-      move_to_start_position_finished_ = motion_generator_output.second;
+      auto motion_generator_output =
+        motion_generator_->getDesiredJointPositions(trajectory_time);
 
+      move_to_start_position_finished_ = motion_generator_output.second;
       q_goal = motion_generator_output.first;
     }
   }
 
   if (move_to_start_position_finished_ || !sync_after_activation_) {
-    // After reaching the start position, we follow the joint position from the target topic
-    // This is the normal operation mode of the controller
     publishSyncState_("FOLLOWING");
+
+    if (!target_joint_state_valid) {
+      RCLCPP_FATAL(
+        get_node()->get_logger(),
+        "Timeout: No valid target joint states received!");
+      rclcpp::shutdown();
+    }
+
     for (int i = 0; i < num_joints; ++i) {
       q_goal(i) = target_joint_state_[i];
     }
   }
 
-  // One stateful trajectory covers BOTH SYNCING and FOLLOWING. Never reseed it
-  // from measured position or clear its velocity at the phase boundary.
-  if (!advanceTargetTrajectory_(q_goal, period.seconds())) {
+  const Vector7d q_input = q_goal;
+
+  if (!advanceTargetTrajectory_(
+        q_goal, period.seconds())) {
     return rejectTarget_("TARGET_TRAJECTORY_INVALID");
   }
+
+  const Vector7d e1 = q_input - trajectory_position_;
+  const Vector7d e2 = trajectory_position_ - q_;
+
   q_goal = trajectory_position_;
 
-  if (!withinJointLimits_(q_goal)) {
-    return rejectTarget_("TARGET_JOINT_LIMIT");
-  }
   tau_d_calculated = calculateTauDGains_(q_goal);
-  if (!tau_d_calculated.allFinite()) {
-    return rejectTarget_("TORQUE_NONFINITE");
-  }
 
   for (int i = 0; i < num_joints; ++i) {
-    if (!writeCommand(command_interfaces_[i], tau_d_calculated(i))) {
-      return rejectTarget_("COMMAND_WRITE_FAILED");
-    }
+    command_interfaces_[i].set_value(tau_d_calculated(i));
   }
 
   return controller_interface::return_type::OK;
@@ -155,35 +150,61 @@ controller_interface::return_type JointFollowerController::update(
 void JointFollowerController::jointStateCallback_(const sensor_msgs::msg::JointState msg)
 {
   std::lock_guard<std::mutex> lock(target_callback_mutex_);
-  TargetSample sample;
+
+  TargetSample sample{};
   sample.received = std::chrono::steady_clock::now();
-  sample.stamp_ns = static_cast<int64_t>(msg.header.stamp.sec) * 1000000000LL +
-                    msg.header.stamp.nanosec;
-  sample.valid = msg.header.stamp.sec >= 0 && msg.header.stamp.nanosec < 1000000000 &&
-                 msg.name.size() == 7 && msg.position.size() == 7 &&
-                 sample.stamp_ns > last_accepted_stamp_ns_ &&
-                 (msg.header.frame_id == expected_gello_frame_);
-  for (size_t i = 0; sample.valid && i < 7; ++i) {
-    // GELLO's existing topic uses unprefixed names; hardware interfaces use arm_.
-    sample.valid = msg.name[i] == robot_type_ + "_joint" + std::to_string(i + 1) &&
-                   std::isfinite(msg.position[i]) &&
-                   (relative_gello_ ||
-                   (msg.position[i] >= joint_lower_[i] && msg.position[i] <= joint_upper_[i]));
-    sample.position[i] = msg.position[i];
+
+  sample.stamp_ns =
+    static_cast<int64_t>(msg.header.stamp.sec) * 1000000000LL +
+    msg.header.stamp.nanosec;
+
+  // 1. 校验七轴数据、时间戳和输入来源
+  sample.valid =
+    msg.header.stamp.sec >= 0 &&
+    msg.header.stamp.nanosec < 1000000000U &&
+    msg.name.size() == 7 &&
+    msg.position.size() == 7 &&
+    sample.stamp_ns > last_accepted_stamp_ns_ &&
+    msg.header.frame_id == expected_gello_frame_;
+
+  if (sample.valid) {
+    // 2. 与 Franka 相同：直接复制七轴目标位置
+    // 不进行低通滤波、线性插值或速度平滑
+    std::copy_n(
+      msg.position.begin(),
+      sample.position.size(),
+      sample.position.begin());
+
+    // 3. 保留 Diana3 的数据安全校验
+    for (size_t i = 0; i < 7; ++i) {
+      if (msg.name[i] !=
+          robot_type_ + "_joint" + std::to_string(i + 1) ||
+          !std::isfinite(sample.position[i]) ||
+          (!relative_gello_ &&
+           (sample.position[i] < joint_lower_[i] ||
+            sample.position[i] > joint_upper_[i]))) {
+        sample.valid = false;
+        break;
+      }
+    }
   }
+
   sample.valid = sample.valid && targetFresh_(sample);
+
   if (sample.valid) {
     last_accepted_stamp_ns_ = sample.stamp_ns;
   } else if (accepting_targets_) {
-    // Fail closed. Report only the first rejected sample.
+    // 非法输入时维持原来的 Fail Closed 处理
     const bool first = !target_fault_.exchange(true);
+
     if (first) {
       const char * reason = "TARGET_STALE_OR_INVALID";
 
       if (msg.header.stamp.sec < 0 ||
           msg.header.stamp.nanosec >= 1000000000U) {
         reason = "TARGET_BAD_TIMESTAMP";
-      } else if (msg.name.size() != 7 || msg.position.size() != 7) {
+      } else if (msg.name.size() != 7 ||
+                 msg.position.size() != 7) {
         reason = "TARGET_BAD_JOINT_COUNT";
       } else if (sample.stamp_ns <= last_accepted_stamp_ns_) {
         reason = "TARGET_NON_INCREASING_TIMESTAMP";
@@ -191,8 +212,8 @@ void JointFollowerController::jointStateCallback_(const sensor_msgs::msg::JointS
         reason = "TARGET_FRAME_MISMATCH";
       } else {
         for (size_t i = 0; i < 7; ++i) {
-          if (msg.name[i] != robot_type_ + "_joint" +
-              std::to_string(i + 1)) {
+          if (msg.name[i] !=
+              robot_type_ + "_joint" + std::to_string(i + 1)) {
             reason = "TARGET_JOINT_NAME_MISMATCH";
             break;
           }
@@ -221,6 +242,8 @@ void JointFollowerController::jointStateCallback_(const sensor_msgs::msg::JointS
         msg.position.size());
     }
   }
+
+  // 4. 将目标原样传递给实时控制线程
   target_buffer_.writeFromNonRT(sample);
 }
 
@@ -310,10 +333,10 @@ CallbackReturn JointFollowerController::on_configure(
       return CallbackReturn::ERROR;
     }
     for (size_t i = 0; i < 7; ++i) {
-      // Preserve the existing measured-speed guard; high-speed operation is disabled.
-      if (!std::isfinite(velocity[i]) || velocity[i] <= 0.0 || velocity[i] > 2.00 ||
+      // Target-trajectory bound; the Task's measured-speed stop guard is separate.
+      if (!std::isfinite(velocity[i]) || velocity[i] <= 0.0 || velocity[i] > 80.00 ||
           !std::isfinite(acceleration[i]) || acceleration[i] <= 0.0) {
-        RCLCPP_ERROR(get_node()->get_logger(), "Invalid trajectory limits; high-speed mode remains disabled");
+        RCLCPP_ERROR(get_node()->get_logger(), "Invalid trajectory limits; target velocity must be in (0, 80] rad/s");
         return CallbackReturn::ERROR;
       }
       target_velocity_limits_(i) = velocity[i];
@@ -499,28 +522,145 @@ bool JointFollowerController::advanceTargetTrajectory_(const Vector7d & desired,
       // constant deceleration v^2/(2*distance) is no greater than a.
       vn = 0.0;
       qn = desired(i);
-    } else {
-      // Reserve braking distance AFTER this interval, including its current
-      // velocity. This avoids the one-cycle overshoot of sqrt(2*a*distance).
-      const double oriented_velocity = std::copysign(1.0, error) * v;
-      const double discriminant = a * a * dt * dt - 4.0 * a * dt * oriented_velocity +
-        8.0 * a * distance;
-      const double braking = std::max(0.0, .5 *
-        (std::sqrt(std::max(0.0, discriminant)) - a * dt));
-      const double desired_velocity = std::copysign(std::min(vmax, braking), error);
-      const double dv = std::clamp(desired_velocity - v, -a * dt, a * dt);
-      vn = std::clamp(v + dv, -vmax, vmax);
-      const double ramp_time = std::min(dt, std::abs(vn - v) / a);
-      // Accelerate at the bounded rate until vn, then coast. Integrate both
-      // pieces exactly; q and v are continuous even when the target changes.
-      qn = q + .5 * (v + vn) * ramp_time + vn * (dt - ramp_time);
-      if (v * vn < 0.0) {
-        const double extremum = q - v * v * ramp_time / (2.0 * (vn - v));
-        if (!std::isfinite(extremum) || extremum < joint_lower_[i] || extremum > joint_upper_[i]) {
+    } 
+    // else {
+    //   // Reserve braking distance AFTER this interval, including its current
+    //   // velocity. This avoids the one-cycle overshoot of sqrt(2*a*distance).
+    //   const double oriented_velocity = std::copysign(1.0, error) * v;
+    //   const double discriminant = a * a * dt * dt - 4.0 * a * dt * oriented_velocity +
+    //     8.0 * a * distance;
+    //   const double braking = std::max(0.0, .5 *
+    //     (std::sqrt(std::max(0.0, discriminant)) - a * dt));
+    //   const double desired_velocity = std::copysign(std::min(vmax, braking), error);
+    //   //计算跟随的瞬时加速度
+    //   const double dv = std::clamp(desired_velocity - v, -a * dt, a * dt);
+    //   vn = std::clamp(v + dv, -vmax, vmax);
+    //   const double ramp_time = std::min(dt, std::abs(vn - v) / a);
+    //   // Accelerate at the bounded rate until vn, then coast. Integrate both
+    //   // pieces exactly; q and v are continuous even when the target changes.
+    //   qn = q + .5 * (v + vn) * ramp_time + vn * (dt - ramp_time);
+    //   if (v * vn < 0.0) {
+    //     const double extremum = q - v * v * ramp_time / (2.0 * (vn - v));
+    //     if (!std::isfinite(extremum) || extremum < joint_lower_[i] || extremum > joint_upper_[i]) {
+    //       return false;
+    //     }
+    //   }
+    // }
+ 
+    else {
+      // 控制周期1ms
+      const int steps = std::max(
+        1, static_cast<int>(std::ceil(dt / 0.001)));
+
+      const double h = dt / static_cast<double>(steps);
+
+      double step_q = q;
+      double step_v = v;
+
+      for (int step = 0; step < steps; ++step) {
+        // 单独计算误差
+        const double step_error = desired(i) - step_q;
+        const double step_distance = std::abs(step_error);
+
+        const double step_roundoff =
+          32.0 * std::numeric_limits<double>::epsilon() *
+          std::max(
+            1.0,
+            std::max(std::abs(step_q), std::abs(desired(i)))
+          );
+
+        double step_vn;
+        double step_qn;
+
+        if (step_distance <= step_roundoff &&
+            step_v * step_v / (2.0 * a) <= step_roundoff &&
+            std::abs(step_v) <= a * h) {
+          step_vn = 0.0;
+          step_qn = desired(i);
+
+        } else if (
+            step_error * step_v > 0.0 &&
+            step_v * step_v / (2.0 * a) <= step_distance &&
+            2.0 * step_distance / std::abs(step_v) <= h) {
+          step_vn = 0.0;
+          step_qn = desired(i);
+
+        } else {
+          const double oriented_velocity =
+            std::copysign(1.0, step_error) * step_v;
+
+          const double discriminant =
+            a * a * h * h
+            - 4.0 * a * h * oriented_velocity
+            + 8.0 * a * step_distance;
+
+          const double braking = std::max(
+            0.0,
+            0.5 * (
+              std::sqrt(std::max(0.0, discriminant))
+              - a * h
+            )
+          );
+
+          const double desired_velocity =
+            std::copysign(
+              std::min(vmax, braking),
+              step_error
+            );
+            //a Limit
+          const double dv = std::clamp(
+            desired_velocity - step_v,
+            -a * h,
+            a * h
+          );
+
+          // v Limit
+          step_vn = std::clamp(
+            step_v + dv,
+            -vmax,
+            vmax
+          );
+
+          const double ramp_time = std::min(
+            h,
+            std::abs(step_vn - step_v) / a
+          );
+
+          step_qn =
+            step_q
+            + 0.5 * (step_v + step_vn) * ramp_time
+            + step_vn * (h - ramp_time);
+
+          if (step_v * step_vn < 0.0) {
+            const double extremum =
+              step_q
+              - step_v * step_v * ramp_time /
+                (2.0 * (step_vn - step_v));
+
+            if (!std::isfinite(extremum) ||
+                extremum < joint_lower_[i] ||
+                extremum > joint_upper_[i]) {
+              return false;
+            }
+          }
+        }
+
+        if (!std::isfinite(step_qn) ||
+            !std::isfinite(step_vn) ||
+            step_qn < joint_lower_[i] ||
+            step_qn > joint_upper_[i]) {
           return false;
         }
+
+        step_q = step_qn;
+        step_v = step_vn;
       }
+
+      // 当前关节全部子步骤成功后，写入临时结果。
+      qn = step_q;
+      vn = step_v;
     }
+
     if (!std::isfinite(qn) || !std::isfinite(vn) || qn < joint_lower_[i] || qn > joint_upper_[i]) {
       return false;
     }

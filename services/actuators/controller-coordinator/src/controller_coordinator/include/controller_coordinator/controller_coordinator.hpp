@@ -33,6 +33,7 @@
 #include <std_msgs/msg/string.hpp>
 #include <std_srvs/srv/trigger.hpp>
 #include <string>
+#include "controller_coordinator/torque_diagnostics.hpp"
 
 namespace controller_coordinator {
 
@@ -157,6 +158,8 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   void initialize_robot_state_subscriber();
   void on_robot_state_received(const franka_msgs::msg::FrankaRobotState& msg);
   void on_diana_robot_state_received(const diana_msgs::msg::DianaRobotState& msg);
+  void record_diana_torque(const diana_msgs::msg::DianaRobotState& msg);
+  void publish_diana_torque_diagnostics();
   void on_robot_mode_received(bool is_reflex);
   void publish_state();
 
@@ -197,6 +200,20 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   // Diana faults are stopped by the non-realtime monitor, never automatically recovered.
   std::atomic<bool> diana_stop_pending_{false};
   std::atomic<bool> diana_stop_latched_{false};
+  // Non-RT diagnostics only. Neither these values nor their freshness affect
+  // control.
+  std::mutex torque_diagnostics_mutex_;
+  TorqueWindow torque_window_;
+  std::atomic<unsigned int> torque_fault_events_{0};
+  bool torque_seen_message_{false};
+  bool torque_last_motion_error_{false};
+  bool torque_current_error_{false};
+  unsigned int torque_last_reported_mode_{0};
+  bool torque_invalid_reported_{false};
+  bool torque_frozen_reported_{false};
+  std::chrono::steady_clock::time_point torque_last_receive_{};
+  std::chrono::steady_clock::time_point torque_last_advance_{};
+  std::chrono::steady_clock::time_point torque_last_log_{};
   bool diana_stop_verified_{false};  // protected by state_mutex_
   // 0 if no robot_state message has been received since the last (re)activation.
   std::atomic<int64_t> last_robot_state_ns_{0};
