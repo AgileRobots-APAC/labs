@@ -1,7 +1,10 @@
 """Station configuration model, shared across the pipeline services."""
 
 from __future__ import annotations
-
+#Read container environment variables
+import os
+#Recognize the full ${variable_name:-default_value} format
+import re
 from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, ValidationInfo, field_validator, model_validator
@@ -257,7 +260,37 @@ class StationConfig(BaseModel):
         Returns:
             A StationConfig instance loaded from the YAML file.
         """
-        return parse_yaml_file_as(cls, file_path)
+        #return parse_yaml_file_as(cls, file_path)
+        #raw = parse_yaml_file_as(dict[str, Any], file_path)
+        #add
+        raw = parse_yaml_file_as(dict, file_path)
+        #add
+        embodiment = raw.get("embodiment")
+        robots = (
+            embodiment.get("teleop_robots")
+            if isinstance(embodiment, dict)
+            else None
+        )
+
+        if isinstance(robots, list):
+            for robot in robots:
+                config = robot.get("config") if isinstance(robot, dict) else None
+                if not isinstance(config, dict):
+                    continue
+
+                value = config.get("follower_device")
+                if not isinstance(value, str):
+                    continue
+
+                match = re.fullmatch(
+                    r"\$\{([A-Za-z_][A-Za-z0-9_]*):-([^{}]*)\}",
+                    value,
+                )
+                if match is not None:
+                    variable, default = match.groups()
+                    config["follower_device"] = os.environ.get(variable) or default
+
+        return cls.model_validate(raw)
 
 
 def load_station_config() -> StationConfig:

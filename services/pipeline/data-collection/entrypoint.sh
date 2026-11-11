@@ -12,10 +12,17 @@ echo "echo ROS_DOMAIN_ID: \$ROS_DOMAIN_ID" >>~/.bashrc
 echo "echo RMW_IMPLEMENTATION: \$RMW_IMPLEMENTATION" >>~/.bashrc
 echo "echo CYCLONEDDS_URI: \$CYCLONEDDS_URI" >>~/.bashrc
 
-source /opt/ros/jazzy/setup.bash
-echo "source /opt/ros/jazzy/setup.bash" >>~/.bashrc
+# source /opt/ros/jazzy/setup.bash
+# echo "source /opt/ros/jazzy/setup.bash" >>~/.bashrc
+#add
+source "/opt/ros/${ROS_DISTRO}/setup.bash" || exit 1
+echo "source /opt/ros/${ROS_DISTRO}/setup.bash" >>~/.bashrc
+#add
 
 # For debugging
 # sleep infinity
 
-uv run --no-sync src/main.py --ros-args --log-level rmw_cyclonedds_cpp:=ERROR
+# uv run --no-sync src/main.py --ros-args --log-level rmw_cyclonedds_cpp:=ERROR
+#add
+uv run --python /usr/bin/python3 --no-sync src/main.py --ros-args --log-level rmw_cyclonedds_cpp:=ERROR
+#add

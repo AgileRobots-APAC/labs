@@ -106,7 +106,8 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   explicit FrankaControllerCoordinator(const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
   virtual ~FrankaControllerCoordinator();
   CoordinatorState get_state() const;
-  bool uses_diana_stop_contract() const { return robot_family_ == "diana3"; }
+  //bool uses_diana_stop_contract() const { return robot_family_ == "diana3"; }
+  bool uses_diana_stop_contract() const { return robot_family_ == "diana"; }
   bool stop_before_shutdown() { return transition_to_idle(); }
 
  private:
@@ -165,6 +166,7 @@ class FrankaControllerCoordinator : public rclcpp::Node {
 
   CoordinatorState current_state_;
   std::string robot_family_;
+  std::string robot_type_;
   std::string ready_controller_name_;
   std::string operating_controller_name_;
   std::string controller_manager_namespace_;

@@ -13,7 +13,7 @@
 #  limitations under the License.
 
 import os
-
+import re
 import yaml
 from launch import LaunchDescription
 from launch.actions import DeclareLaunchArgument, OpaqueFunction
@@ -22,12 +22,33 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 
+# def load_yaml(file_path):
+#     if not os.path.exists(file_path):
+#         raise FileNotFoundError(f"File not found: {file_path}")
+#     with open(file_path, "r") as file:
+#         return yaml.safe_load(file)
+
 def load_yaml(file_path):
     if not os.path.exists(file_path):
         raise FileNotFoundError(f"File not found: {file_path}")
-    with open(file_path, "r") as file:
-        return yaml.safe_load(file)
 
+    with open(file_path, "r") as file:
+        configs = yaml.safe_load(file)
+
+    for config in configs.values():
+        value = config.get("robot_type")
+        if not isinstance(value, str):
+            continue
+
+        match = re.fullmatch(
+            r"\$\{([A-Za-z_][A-Za-z0-9_]*):-([^{}]*)\}",
+            value,
+        )
+        if match is not None:
+            variable, default = match.groups()
+            config["robot_type"] = os.environ.get(variable) or default
+
+    return configs
 
 def generate_robot_nodes(context):
     config_file_name = LaunchConfiguration("config_file").perform(context)
@@ -47,6 +68,12 @@ def generate_robot_nodes(context):
                 parameters=[
                     {
                         "robot_family": config.get("robot_family", "franka"),
+                        "robot_type": config.get(
+                            "robot_type",
+                            "fr3"
+                            if config.get("robot_family", "franka") == "franka"
+                            else "diana3",
+                        ),
                         "ready_controller": config["ready_controller"],
                         "operating_controller": config["operating_controller"],
                         "controller_manager_namespace": f"{coordinator_namespace}/controller_manager",

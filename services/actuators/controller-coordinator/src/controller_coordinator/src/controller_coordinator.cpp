@@ -66,7 +66,7 @@ FrankaControllerCoordinator::FrankaControllerCoordinator(const rclcpp::NodeOptio
       std::chrono::duration<double>(1.0 / monitor_rate_hz_),
       [this]() {
         publish_state();
-        if (robot_family_ == "diana3") { publish_diana_torque_diagnostics(); }
+        if (robot_family_ == "diana") { publish_diana_torque_diagnostics(); }
       });
 
   auto robot_state_monitor_period =
@@ -100,6 +100,7 @@ CoordinatorState FrankaControllerCoordinator::get_state() const {
 
 void FrankaControllerCoordinator::declare_parameters() {
   this->declare_parameter("robot_family", "franka");
+  this->declare_parameter("robot_type", "");
   this->declare_parameter("ready_controller", "ready_controller");
   this->declare_parameter("operating_controller", "operating_controller");
   this->declare_parameter("controller_manager_namespace", "/controller_manager");
@@ -112,8 +113,36 @@ void FrankaControllerCoordinator::declare_parameters() {
                            static_cast<int>(kDefaultRobotStateStaleTimeout.count()));
 
   robot_family_ = this->get_parameter("robot_family").as_string();
-  if (robot_family_ != "franka" && robot_family_ != "diana3") {
+  robot_type_ = this->get_parameter("robot_type").as_string();
+  if(robot_family_=="diana3")
+  {
+    if(robot_type_.empty()&&robot_type_!="diana3")
+    {
+      throw std::invalid_argument("Legacy robot_family=diana requires robot_type=diana3'");
+    }
+    robot_family_ = "diana";
+    robot_type_ = "diana3";
+  }
+  if (robot_family_ != "franka" && robot_family_ != "diana") {
     throw std::invalid_argument("Unsupported robot_family: " + robot_family_);
+  }
+  if(robot_type_.empty())
+  {
+    robot_type_ = robot_family_ == "franka" ? "fr3" : "diana3";
+  }
+  if(robot_type_ == "franka_fr3")
+  {
+    robot_type_ = "fr3";
+  }
+  const bool supported =  (robot_family_ =="franka" && robot_type_ == "fr3")||
+                          (robot_family_ == "diana" &&
+                          (robot_type_ == "diana3" ||
+                            robot_type_ == "diana7" ||
+                            robot_type_ == "diana7g2"));
+  if(!supported)
+  {
+    throw std::invalid_argument("Unsupported robot_family/robot_type: " +
+        robot_family_ + "/" + robot_type_);
   }
 
   ready_controller_name_ = this->get_parameter("ready_controller").as_string();
@@ -153,7 +182,7 @@ void FrankaControllerCoordinator::initialize_service_clients() {
       list_controllers_service, rclcpp::ServicesQoS().get_rmw_qos_profile(),
       client_callback_group_);
 
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     list_hardware_interfaces_client_ =
         this->create_client<controller_manager_msgs::srv::ListHardwareInterfaces>(
             controller_manager_namespace_ + "/list_hardware_interfaces",
@@ -172,7 +201,7 @@ void FrankaControllerCoordinator::initialize_service_clients() {
 
   std::string error_recovery_action = "action_server/error_recovery";
 
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     diana_error_recovery_client_ =
         rclcpp_action::create_client<diana_msgs::action::ErrorRecovery>(
             this, error_recovery_action, client_callback_group_);
@@ -231,7 +260,7 @@ void FrankaControllerCoordinator::initialize_robot_state_subscriber() {
 
   std::string robot_state_topic;
 
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     robot_state_topic = "diana_robot_state_broadcaster/robot_state";
     diana_robot_state_subscriber_ =
         this->create_subscription<diana_msgs::msg::DianaRobotState>(
@@ -271,8 +300,8 @@ void FrankaControllerCoordinator::record_diana_torque(
   TorqueSample sample;
   sample.sdk_time = msg.time;
   sample.robot_mode = msg.robot_mode;
-  auto index_for = [](const auto &state, std::size_t joint) {
-    const auto suffix = "diana3_joint" + std::to_string(joint + 1);
+  auto index_for = [this](const auto &state, std::size_t joint) {
+    const auto suffix = robot_type_ + "_joint" + std::to_string(joint + 1);
     std::size_t found = state.name.size();
     for (std::size_t i = 0; i < state.name.size(); ++i) {
       const auto &name = state.name[i];
@@ -420,7 +449,7 @@ void FrankaControllerCoordinator::on_robot_mode_received(bool is_reflex) {
     return;
   }
 
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     diana_stop_latched_.store(true);
     diana_stop_pending_.store(true);
     return;
@@ -480,7 +509,7 @@ void FrankaControllerCoordinator::handle_stop(
 void FrankaControllerCoordinator::handle_start_autorecovery(
     const std::shared_ptr<std_srvs::srv::Trigger::Request>,
     std::shared_ptr<std_srvs::srv::Trigger::Response> response) {
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     response->success = false;
     response->message = "Diana faults require verified STOP and explicit get_ready; no automatic recovery";
     return;
@@ -520,7 +549,7 @@ void FrankaControllerCoordinator::handle_start_autorecovery(
 
 bool FrankaControllerCoordinator::transition_to_ready() {
   std::unique_lock<std::mutex> lock(state_mutex_);
-  if (robot_family_ == "diana3" &&
+  if (robot_family_ == "diana" &&
       (diana_stop_pending_.load() || (diana_stop_latched_.load() && !diana_stop_verified_))) {
     return false;
   }
@@ -568,7 +597,7 @@ bool FrankaControllerCoordinator::transition_to_ready() {
     }
   }
 
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     // Only an explicit get_ready after a verified stop can re-arm Diana.
     if (diana_stop_pending_.load()) { return false; }
     diana_stop_latched_.store(false);
@@ -581,7 +610,7 @@ bool FrankaControllerCoordinator::transition_to_ready() {
 
 bool FrankaControllerCoordinator::transition_to_syncing() {
   std::unique_lock<std::mutex> lock(state_mutex_);
-  if (robot_family_ == "diana3" && diana_stop_latched_.load()) { return false; }
+  if (robot_family_ == "diana" && diana_stop_latched_.load()) { return false; }
 
   if (current_state_ == CoordinatorState::SYNCING || current_state_ == CoordinatorState::FOLLOWING) {
     RCLCPP_DEBUG(this->get_logger(), "Already in %s state", to_string(current_state_).c_str());
@@ -625,7 +654,7 @@ void FrankaControllerCoordinator::transition_to_following() {
 }
 
 void FrankaControllerCoordinator::on_controller_state_received(const std_msgs::msg::String& msg) {
-  if (robot_family_ == "diana3" && msg.data == "ERROR") {
+  if (robot_family_ == "diana" && msg.data == "ERROR") {
     // Nonblocking signal only. Services run in the existing monitor, outside RT update().
     if (!diana_stop_latched_.exchange(true)) { diana_stop_pending_.store(true); }
     torque_fault_events_.fetch_or(4);
@@ -641,7 +670,7 @@ void FrankaControllerCoordinator::on_controller_state_received(const std_msgs::m
 }
 
 bool FrankaControllerCoordinator::transition_to_idle() {
-  if (robot_family_ == "diana3") { return stop_diana_controllers(); }
+  if (robot_family_ == "diana") { return stop_diana_controllers(); }
   std::unique_lock<std::mutex> lock(state_mutex_);
 
   if (current_state_ == CoordinatorState::IDLE) {
@@ -922,7 +951,7 @@ void FrankaControllerCoordinator::monitor_autorecovery_cycle() {
 static bool matches_hardware_interface(
     const std::string& name, const std::string& robot_family) {
   const std::string_view suffix =
-      robot_family == "diana3" ? "DianaHardwareInterface"
+      robot_family == "diana" ? "DianaHardwareInterface"
                                : "FrankaHardwareInterface";
 
   return name.size() >= suffix.size() &&
@@ -974,7 +1003,7 @@ bool FrankaControllerCoordinator::clear_robot_error() {
     return true;
   };
 
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     return execute_recovery(
         diana_error_recovery_client_,
         diana_msgs::action::ErrorRecovery::Goal{});
@@ -1120,7 +1149,7 @@ void FrankaControllerCoordinator::check_robot_state_staleness() {
   if (current_state_ != state) {
     return;
   }
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     diana_stop_latched_.store(true);
     diana_stop_pending_.store(true);
     return;
@@ -1138,7 +1167,7 @@ void FrankaControllerCoordinator::check_robot_state_staleness() {
 }
 
 void FrankaControllerCoordinator::monitor_operating_controller() {
-  if (robot_family_ == "diana3") {
+  if (robot_family_ == "diana") {
     if (diana_stop_pending_.load()) { stop_diana_controllers(); return; }
     if (diana_stop_latched_.load()) { return; }
     CoordinatorState state;

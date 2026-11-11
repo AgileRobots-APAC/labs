@@ -1,7 +1,12 @@
 import json
 import os
 import threading
-from datetime import UTC, datetime
+# from datetime import UTC, datetime
+#add
+from datetime import datetime, timezone
+
+UTC = timezone.utc
+#add
 from pathlib import Path
 from typing import Any
 from uuid import UUID

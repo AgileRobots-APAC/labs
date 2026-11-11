@@ -4,7 +4,10 @@ from __future__ import annotations
 
 import threading
 from dataclasses import dataclass, field
-from datetime import UTC, datetime
+# from datetime import UTC, datetime
+#add
+from datetime import datetime, timezone
+#add
 from typing import Any
 
 from loguru import logger
@@ -23,7 +26,10 @@ class DeviceRecord:
     type: DeviceType
     status: DeviceStatus
     config: dict[str, Any]
-    updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    # updated_at: datetime = field(default_factory=lambda: datetime.now(UTC))
+    #add
+    updated_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    #add
     last_heartbeat: datetime | None = None
 
 
@@ -61,7 +67,10 @@ class DeviceRepo:
                 rec.type = dtype
                 rec.status = dstatus
                 rec.config = config
-                rec.updated_at = datetime.now(UTC)
+                # rec.updated_at = datetime.now(UTC)
+                #add
+                rec.updated_at = datetime.now(timezone.utc)
+                #add
             else:
                 rec = DeviceRecord(id=device_id, type=dtype, status=dstatus, config=config)
                 self._devices[device_id] = rec
