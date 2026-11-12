@@ -1,0 +1,65 @@
+metadata:
+  station_id: diana7g2_single_example
+
+embodiment:
+  teleop_robots:
+    - id: single_arm
+      type: TELEOP_ROBOT
+      config:
+        namespace: ''
+        ros_message_type: sensor_msgs/JointState
+        leader_topic: leader/gello/joint_states
+        leader_device: diana_gello
+        follower_topic: follower/gello/joint_states
+        #follower_device: diana7g2
+        #Specify the environment variable from which the field should derive its value; 
+        #default value -diana7g2
+        follower_device: "${ROBOT_TYPE:-diana7g2}"
+
+    - id: single_gripper
+      type: TELEOP_ROBOT
+      config:
+        namespace: ''
+        ros_message_type: std_msgs/Float32
+        leader_topic: leader/gripper/gripper_client/target_gripper_width_percent
+        leader_device: diana_gello
+        follower_topic: follower/gripper/gripper_client/target_gripper_width_percent
+        follower_device: robotiq_2f_85
+
+  observer_devices:
+    - id: head
+      type: ZED_CAMERA
+      config:
+        rgb:
+          topic: /head_camera/zed_node/rgb/image_rect_color
+        info:
+          topic: /head_camera/zed_node/rgb/camera_info
+
+    - id: wrist
+      type: REALSENSE_CAMERA
+      config:
+        rgb:
+          topic: /wrist_camera/camera/color/image_raw
+        info:
+          topic: /wrist_camera/camera/color/camera_info
+
+    - id: diana_robot
+      type: ROBOT_OBSERVER
+      config:
+        topics:
+          - /diana_robot_state_broadcaster/measured_joint_states
+          - /follower/gripper/joint_states
+          - /diana_robot_state_broadcaster/external_joint_torques
+          - /diana_robot_state_broadcaster/external_wrench_in_stiffness_frame
+
+  # Topics bound to no device: recorded as-is, never mapped into a dataset.
+  # Add USER_TOPICS entries for anything else you want in the recordings.
+  other_topics:
+    - id: ros_infra
+      type: ROS_INFRA
+      config:
+        topics:
+          - /parameter_events
+          - /rosout
+          - /tf
+          - /tf_static

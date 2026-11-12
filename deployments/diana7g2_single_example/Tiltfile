@@ -1,0 +1,315 @@
+# pyright: reportUndefinedVariable=false, reportUnknownMemberType=false
+# ruff: noqa:E501,F821
+
+# Settings
+# https://docs.tilt.dev/api.html
+analytics_settings(enable=False)
+ci_settings(timeout="30m")
+
+docker_prune_settings(
+    disable=True
+)
+
+update_settings(
+    max_parallel_updates=10,
+    k8s_upsert_timeout_secs=30,
+    suppress_unused_image_warnings=None,
+)
+
+version_settings(check_updates=False)
+
+# The ZED camera is GPU-only (runtime: nvidia). Only enable it when the NVIDIA
+# container runtime is present so the rest of the stack still comes up on
+# GPU-less machines.
+has_nvidia_runtime = str(local(
+    "docker info 2>/dev/null | grep -i runtimes | grep -qi nvidia && echo yes || echo no",
+    quiet=True,
+    echo_off=True,
+)).strip() == "yes"
+
+if has_nvidia_runtime:
+    docker_compose("docker-compose.yml", profiles=["gpu"])
+else:
+    print("NVIDIA runtime not detected - ZED camera service disabled.")
+    docker_compose("docker-compose.yml")
+
+git_commit = str(local("git -C ../../ rev-parse HEAD")).strip()
+common_build_args = {
+    "BUILD_TARGET": "dev",
+    "BUILD_VERSION": git_commit,
+    "GIT_COMMIT": git_commit,
+    "BUILDKIT_INLINE_CACHE": "1",
+}
+
+
+def read_dotenv(path):
+    # Minimal KEY=VALUE parser so the Diana build args can come from .env without
+    # fetching the ext://dotenv extension (keeps air-gapped deployments working).
+    values = {}
+    for line in str(read_file(path, "")).splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+# Same precedence as docker compose: shell environment > .env > default
+dotenv_values = read_dotenv(".env")
+diana_build_args = dict(
+    common_build_args,
+    ROS2_VERSION=os.getenv("ROS2_VERSION", dotenv_values.get("ROS2_VERSION", "humble")),
+    ROBOT_TYPE=os.getenv("ROBOT_TYPE", dotenv_values.get("ROBOT_TYPE", "diana7g2")),
+)
+
+
+#add
+watch_file("../../scripts/robot_run_profiles.py")
+
+collection_profile = decode_json(local(
+    "python3 ../../scripts/robot_run_profiles.py --env-file .env",
+    quiet=True,
+    echo_off=True,
+))
+
+collection_build_args = dict(
+    common_build_args,
+    ROS_DISTRO=collection_profile["ROS_DISTRO"],
+    ROS_PYTHON_VERSION=collection_profile["ROS_PYTHON_VERSION"],
+)
+#add
+
+
+# def packages_context_custom_build(ref, context, dockerfile):
+#add
+def packages_context_custom_build(ref, context, dockerfile, build_args=None, extra_deps=None):
+    if build_args == None:
+        build_args = common_build_args
+    if extra_deps == None:
+        extra_deps = []
+    #add
+    # Some pipeline services COPY --from=packages, a buildx *named* build context
+    # (services/pipeline/packages, shared by all pipeline services and declared in
+    # each service's own docker-compose.yml as `additional_contexts: packages`).
+    # Tilt's docker_build() can't declare named contexts, so it would resolve
+    # `packages` as an image ("docker.io/library/packages:latest") and fail the pull.
+    # custom_build lets us pass --build-context explicitly and still live_update.
+    # build_arg_flags = ["--build-arg %s=%s" % (k, v) for k, v in common_build_args.items()]
+    #add
+    build_arg_flags = ["--build-arg %s=%s" % (k, v) for k, v in build_args.items()]
+    #add
+    custom_build(
+        ref=ref,
+        command=" ".join([
+            "docker build",
+            "--build-context packages=../../services/pipeline/packages",
+            ] + build_arg_flags + [
+            # "--target " + common_build_args["BUILD_TARGET"],
+            #add
+            "--target " + build_args["BUILD_TARGET"],
+            #add
+            "-f " + dockerfile,
+            "-t $EXPECTED_REF",
+            context,
+        ]),
+        # deps=[context, "../../services/pipeline/packages"],
+        #add
+        deps=[context, "../../services/pipeline/packages"] + extra_deps,
+        #add
+        live_update=[
+            sync(context + "/src", "/workspace/src"),
+            # Restart the process to pick up the changed files.
+            restart_container(),
+        ],
+    )
+
+
+# Docker builds
+packages_context_custom_build(
+    ref="registry.localhost/labs/data-collection:latest",
+    context="../../services/pipeline/data-collection",
+    dockerfile="../../services/pipeline/data-collection/data-collection.dockerfile",
+    #add
+    build_args=collection_build_args,
+    extra_deps=[".env", "../../scripts/robot_run_profiles.py"],
+    #add
+)
+
+packages_context_custom_build(
+    ref="registry.localhost/labs/data-recorder:latest",
+    context="../../services/pipeline/data-recorder",
+    dockerfile="../../services/pipeline/data-recorder/data-recorder.dockerfile",
+    #add
+    build_args=collection_build_args,
+    extra_deps=[".env", "../../scripts/robot_run_profiles.py"],
+    #add
+)
+
+docker_build(
+    ref="registry.localhost/labs/diana-gello:latest",
+    context="../../services/input/diana-gello",
+    dockerfile="../../services/input/diana-gello/diana-gello.dockerfile",
+    # build_args=common_build_args,
+    #add
+    build_args=collection_build_args,
+    #add
+    target="dev",
+    cache_from="registry.localhost/labs/diana-gello:latest",
+    live_update=[
+        sync(
+            "../../services/input/diana-gello/src",
+            "/workspace/src",
+        ),
+        # Restart the process to pick up the changed files.
+        restart_container(),
+    ],
+)
+
+docker_build(
+    ref="registry.localhost/labs/data-processor:latest",
+    context="../../services/pipeline/data-processor",
+    dockerfile="../../services/pipeline/data-processor/data-processor.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/data-processor:latest",
+    live_update=[
+        sync(
+            "../../services/pipeline/data-processor/src",
+            "/workspace/src",
+        ),
+        # Restart the process to pick up the changed files.
+        restart_container(),
+    ],
+)
+
+docker_build(
+    ref="registry.localhost/labs/diana-robot:latest",
+    context="../../services/actuators/diana-robot",
+    dockerfile="../../services/actuators/diana-robot/diana-robot.dockerfile",
+    build_args=diana_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/diana-robot:latest",
+    # No live_update: purely a C++ ROS 2 service. Any source changes require a full image rebuild.
+)
+
+# docker_build(
+#     ref="registry.localhost/labs/controller-coordinator:latest",
+#     context="../../services/actuators/controller-coordinator",
+#     dockerfile="../../services/actuators/controller-coordinator/controller-coordinator.dockerfile",
+#     build_args=common_build_args,
+#     target="dev",
+#     cache_from="registry.localhost/labs/controller-coordinator:latest",
+#     # No live_update: purely a C++ ROS 2 service. Any source changes require a full image rebuild.
+# )
+
+#add
+custom_build(
+    ref="registry.localhost/labs/controller-coordinator:latest",
+    command=" ".join(
+        [
+            "docker build",
+            "--network=host",
+            "--build-context franka_msgs_source=../../../franka_ros2_ws/src/franka_msgs",
+            "--build-context diana_msgs_source=../../../diana_ros2/diana_msgs",
+        ]
+        + [
+            "--build-arg %s=%s" % (k, v)
+            for k, v in collection_build_args.items()
+        ]
+        + [
+            "--target " + collection_build_args["BUILD_TARGET"],
+            "--cache-from registry.localhost/labs/controller-coordinator:latest",
+            "-f ../../services/actuators/controller-coordinator/controller-coordinator.dockerfile",
+            '-t "$EXPECTED_REF"',
+            "../../services/actuators/controller-coordinator",
+        ]
+    ),
+    deps=[
+        "../../services/actuators/controller-coordinator",
+        "../../../franka_ros2_ws/src/franka_msgs",
+        "../../../diana_ros2/diana_msgs",
+        ".env",
+        "../../scripts/robot_run_profiles.py",
+    ],
+)
+#add
+
+docker_build(
+    ref="registry.localhost/labs/robotiq-gripper:latest",
+    context="../../services/actuators/robotiq-gripper",
+    dockerfile="../../services/actuators/robotiq-gripper/robotiq-gripper.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/robotiq-gripper:latest",
+    # No live_update: purely a C++ ROS 2 service compiled at image build time.
+    # Any changes require a full image rebuild.
+)
+
+docker_build(
+    ref="registry.localhost/labs/zed-camera:latest",
+    context="../../services/sensors/zed-camera",
+    dockerfile="../../services/sensors/zed-camera/zed-camera.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/zed-camera:latest",
+    live_update=[
+        sync(
+            "../../services/sensors/zed-camera/src",
+            "/workspace/src",
+        ),
+        # Restart the process to pick up the changed files.
+        # NOTE: Only Python files in src/ benefit from live_update.
+        # C++ changes in the ZED ROS 2 wrapper or submodule commit updates will be synced but
+        # NOT recompiled — a full image rebuild is required for those.
+        restart_container(),
+    ],
+) if has_nvidia_runtime else None
+
+docker_build(
+    ref="registry.localhost/labs/realsense-camera:latest",
+    context="../../services/sensors/realsense-camera",
+    dockerfile="../../services/sensors/realsense-camera/realsense-camera.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/realsense-camera:latest",
+    live_update=[
+        sync(
+            "../../services/sensors/realsense-camera/src",
+            "/workspace/src",
+        ),
+        # Restart the process to pick up the changed files.
+        restart_container(),
+    ],
+)
+
+docker_build(
+    ref="registry.localhost/labs/data-collection-ui:latest",
+    context="../../services/pipeline/data-collection-ui",
+    dockerfile="../../services/pipeline/data-collection-ui/data-collection-ui.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/data-collection-ui:latest",
+    live_update=[
+        sync(
+            "../../services/pipeline/data-collection-ui/app",
+            "/workspace/app",
+        ),
+        # Restart the process to pick up the changed files.
+        # Not required due to Vite HMR
+        # restart_container(),
+    ],
+)
+
+# Resource groups in the Tilt sidebar
+dc_resource("data-collection", labels=["pipeline"])
+dc_resource("data-collection-ui", labels=["pipeline"])
+dc_resource("data-processor", labels=["pipeline"])
+dc_resource("data-recorder", labels=["pipeline"])
+dc_resource("realsense-camera-wrist", labels=["sensors"])
+if has_nvidia_runtime:
+    dc_resource("zed-camera-head", labels=["sensors"])
+dc_resource("controller-coordinator", labels=["actuators"])
+dc_resource("diana-robot", labels=["actuators"])
+dc_resource("robotiq-gripper", labels=["actuators"])
+dc_resource("diana-gello", labels=["input"])

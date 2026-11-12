@@ -1,0 +1,85 @@
+# GR00T I/O contract: the ordered camera/state/action wiring between station topics and the
+# policy's named arrays.
+# List order is significant: it is the concat order of the flat state/action vectors. Every topic
+# must exist in config_station.yml.
+
+version: 1
+
+# Anchors only; loaders ignore top-level keys starting with "_"
+_definitions:
+  diana7g2_joints: &diana7g2_joints
+    - diana7g2_joint1
+    - diana7g2_joint2
+    - diana7g2_joint3
+    - diana7g2_joint4
+    - diana7g2_joint5
+    - diana7g2_joint6
+    - diana7g2_joint7
+  # driving knuckle of the 2F-85, same name on both grippers (robotiq_controllers.yaml)
+  robotiq_joints: &robotiq_joints
+    - robotiq_85_left_knuckle_joint
+
+policy:
+  # Rate the policy is trained at: the inference loop period and dataset-builder's resampling
+  # target. Sole owner of this value - config_inference.yml must not also declare control_hz
+  control_rate_hz: 20
+  # dtype of every state/action segment, and of the generated LeRobot features
+  dtype: float32
+
+# note for dataset-builder: topic is the live image topic; processed episodes carry data-processor's
+# re-encoded .../compressed_video, which dataset-builder derives from topic itself
+cameras:
+  - policy_key: head
+    topic: /head_camera/zed_node/rgb/image_rect_color
+    shape: [720, 1280, 3]
+    resize: false
+  - policy_key: wrist
+    topic: /wrist_camera/camera/color/image_raw
+    shape: [480, 640, 3]
+    resize: false
+
+state:
+  - policy_key: arm_position
+    topic: /diana_robot_state_broadcaster/measured_joint_states
+    message_type: sensor_msgs/JointState
+    field: position
+    element_names: *diana7g2_joints
+  - policy_key: arm_velocity
+    topic: /diana_robot_state_broadcaster/measured_joint_states
+    message_type: sensor_msgs/JointState
+    field: velocity
+    element_names: *diana7g2_joints
+  - policy_key: gripper_position
+    topic: /follower/gripper/joint_states
+    message_type: sensor_msgs/JointState
+    field: position
+    element_names: *robotiq_joints
+  - policy_key: arm_external_joint_torque
+    topic: /diana_robot_state_broadcaster/external_joint_torques
+    message_type: sensor_msgs/JointState
+    field: effort
+    element_names: *diana7g2_joints
+  - policy_key: arm_external_wrench
+    topic: /diana_robot_state_broadcaster/external_wrench_in_stiffness_frame
+    message_type: geometry_msgs/WrenchStamped
+    element_names: [force.x, force.y, force.z, torque.x, torque.y, torque.z]
+
+# Follower topics the controller-coordinator follows
+action:
+  - policy_key: arm_position
+    topic: /follower/gello/joint_states
+    message_type: sensor_msgs/JointState
+    field: position
+    element_names: *diana7g2_joints
+  - policy_key: gripper_position
+    topic: /follower/gripper/gripper_client/target_gripper_width_percent
+    # how wide open, 0..1 (0 closed, 1 open) - state's gripper_position has a different
+    # unit: a finger-hinge angle in rad that grows as this value shrinks
+    message_type: std_msgs/Float32
+
+# dataset-builder only: non-topic columns the generated modality.json declares.
+# original_key copies an existing parquet column
+annotations:
+  - policy_key: human.action.task_description
+    original_key: task_index
+  - policy_key: human.validity
