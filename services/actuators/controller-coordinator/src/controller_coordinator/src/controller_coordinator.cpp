@@ -116,7 +116,7 @@ void FrankaControllerCoordinator::declare_parameters() {
   robot_type_ = this->get_parameter("robot_type").as_string();
   if(robot_family_=="diana3")
   {
-    if(robot_type_.empty()&&robot_type_!="diana3")
+    if(robot_type_.empty()/*&&robot_type_!="diana3"*/)
     {
       throw std::invalid_argument("Legacy robot_family=diana requires robot_type=diana3'");
     }
