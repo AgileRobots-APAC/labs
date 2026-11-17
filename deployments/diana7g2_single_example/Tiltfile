@@ -33,7 +33,7 @@ else:
     print("NVIDIA runtime not detected - ZED camera service disabled.")
     docker_compose("docker-compose.yml")
 
-git_commit = str(local("git -C ../../ rev-parse HEAD")).strip()
+git_commit = str(local("git rev-parse HEAD")).strip()
 common_build_args = {
     "BUILD_TARGET": "dev",
     "BUILD_VERSION": git_commit,
@@ -64,11 +64,12 @@ diana_build_args = dict(
 )
 
 
-#add
-watch_file("../../scripts/robot_run_profiles.py")
+robot_profile_script = "../../services/pipeline/data-collection/src/services/robot_profiles.py"
+
+watch_file(robot_profile_script)
 
 collection_profile = decode_json(local(
-    "python3 ../../scripts/robot_run_profiles.py --env-file .env",
+    ["python3", robot_profile_script, "--env-file", ".env"],
     quiet=True,
     echo_off=True,
 ))
@@ -78,17 +79,14 @@ collection_build_args = dict(
     ROS_DISTRO=collection_profile["ROS_DISTRO"],
     ROS_PYTHON_VERSION=collection_profile["ROS_PYTHON_VERSION"],
 )
-#add
 
 
 # def packages_context_custom_build(ref, context, dockerfile):
-#add
 def packages_context_custom_build(ref, context, dockerfile, build_args=None, extra_deps=None):
     if build_args == None:
         build_args = common_build_args
     if extra_deps == None:
         extra_deps = []
-    #add
     # Some pipeline services COPY --from=packages, a buildx *named* build context
     # (services/pipeline/packages, shared by all pipeline services and declared in
     # each service's own docker-compose.yml as `additional_contexts: packages`).
@@ -96,9 +94,7 @@ def packages_context_custom_build(ref, context, dockerfile, build_args=None, ext
     # `packages` as an image ("docker.io/library/packages:latest") and fail the pull.
     # custom_build lets us pass --build-context explicitly and still live_update.
     # build_arg_flags = ["--build-arg %s=%s" % (k, v) for k, v in common_build_args.items()]
-    #add
     build_arg_flags = ["--build-arg %s=%s" % (k, v) for k, v in build_args.items()]
-    #add
     custom_build(
         ref=ref,
         command=" ".join([
@@ -106,17 +102,12 @@ def packages_context_custom_build(ref, context, dockerfile, build_args=None, ext
             "--build-context packages=../../services/pipeline/packages",
             ] + build_arg_flags + [
             # "--target " + common_build_args["BUILD_TARGET"],
-            #add
             "--target " + build_args["BUILD_TARGET"],
-            #add
             "-f " + dockerfile,
             "-t $EXPECTED_REF",
             context,
         ]),
-        # deps=[context, "../../services/pipeline/packages"],
-        #add
         deps=[context, "../../services/pipeline/packages"] + extra_deps,
-        #add
         live_update=[
             sync(context + "/src", "/workspace/src"),
             # Restart the process to pick up the changed files.
@@ -130,20 +121,16 @@ packages_context_custom_build(
     ref="registry.localhost/labs/data-collection:latest",
     context="../../services/pipeline/data-collection",
     dockerfile="../../services/pipeline/data-collection/data-collection.dockerfile",
-    #add
     build_args=collection_build_args,
-    extra_deps=[".env", "../../scripts/robot_run_profiles.py"],
-    #add
+    extra_deps=[".env", robot_profile_script],
 )
 
 packages_context_custom_build(
     ref="registry.localhost/labs/data-recorder:latest",
     context="../../services/pipeline/data-recorder",
     dockerfile="../../services/pipeline/data-recorder/data-recorder.dockerfile",
-    #add
     build_args=collection_build_args,
-    extra_deps=[".env", "../../scripts/robot_run_profiles.py"],
-    #add
+    extra_deps=[".env", robot_profile_script],
 )
 
 docker_build(
@@ -151,9 +138,7 @@ docker_build(
     context="../../services/input/diana-gello",
     dockerfile="../../services/input/diana-gello/diana-gello.dockerfile",
     # build_args=common_build_args,
-    #add
     build_args=collection_build_args,
-    #add
     target="dev",
     cache_from="registry.localhost/labs/diana-gello:latest",
     live_update=[
@@ -193,25 +178,13 @@ docker_build(
     # No live_update: purely a C++ ROS 2 service. Any source changes require a full image rebuild.
 )
 
-# docker_build(
-#     ref="registry.localhost/labs/controller-coordinator:latest",
-#     context="../../services/actuators/controller-coordinator",
-#     dockerfile="../../services/actuators/controller-coordinator/controller-coordinator.dockerfile",
-#     build_args=common_build_args,
-#     target="dev",
-#     cache_from="registry.localhost/labs/controller-coordinator:latest",
-#     # No live_update: purely a C++ ROS 2 service. Any source changes require a full image rebuild.
-# )
 
-#add
 custom_build(
     ref="registry.localhost/labs/controller-coordinator:latest",
     command=" ".join(
         [
             "docker build",
             "--network=host",
-            "--build-context franka_msgs_source=../../../franka_ros2_ws/src/franka_msgs",
-            "--build-context diana_msgs_source=../../../diana_ros2/diana_msgs",
         ]
         + [
             "--build-arg %s=%s" % (k, v)
@@ -227,13 +200,10 @@ custom_build(
     ),
     deps=[
         "../../services/actuators/controller-coordinator",
-        "../../../franka_ros2_ws/src/franka_msgs",
-        "../../../diana_ros2/diana_msgs",
         ".env",
-        "../../scripts/robot_run_profiles.py",
+        robot_profile_script,
     ],
 )
-#add
 
 docker_build(
     ref="registry.localhost/labs/robotiq-gripper:latest",

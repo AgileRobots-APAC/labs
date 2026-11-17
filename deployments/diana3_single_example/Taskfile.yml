@@ -84,10 +84,56 @@ tasks:
     cmds:
       - BUILD_TARGET=prod task build
 
+  #add
+  check-prod-images:
+    desc: Verify that all enabled services have local production images
+    cmds:
+      - |
+        COMPOSE_PROFILES={{.GPU_PROFILE}} python3 - <<'PY'
+        import json
+        import os
+        import subprocess
+        import sys
+
+        config = json.loads(subprocess.check_output(
+            ["docker", "compose", "config", "--format", "json"], text=True
+        ))
+        enabled_profiles = set(filter(None, os.environ.get("COMPOSE_PROFILES", "").split(",")))
+        errors = []
+        for name, service in config["services"].items():
+            profiles = set(service.get("profiles", []))
+            if profiles and "*" not in enabled_profiles and not profiles.intersection(enabled_profiles):
+                continue
+            image = service["image"]
+            result = subprocess.run(
+                ["docker", "image", "inspect", image], capture_output=True, text=True
+            )
+            if result.returncode:
+                errors.append(f"{name}: local image unavailable: {image}")
+                continue
+            metadata = json.loads(result.stdout)[0]["Config"]
+            environment = dict(item.split("=", 1) for item in (metadata.get("Env") or []) if "=" in item)
+            target = environment.get("BUILD_TARGET", "unknown")
+            if target != "prod":
+                errors.append(f"{name}: BUILD_TARGET={target}, expected prod: {image}")
+            else:
+                print(f"OK: {name}: {image} (prod)")
+        if errors:
+            print("Production image check failed:", file=sys.stderr)
+            for error in errors:
+                print(f"  {error}", file=sys.stderr)
+            print("Run 'task build-prod' before 'task start-prod'.", file=sys.stderr)
+            sys.exit(1)
+        PY
+  #add
+
   start-prod:
     desc: Start production services with docker compose
     cmds:
-      - COMPOSE_PROFILES={{.GPU_PROFILE}} docker compose up -d
+      #add
+      - task: check-prod-images
+      - COMPOSE_PROFILES={{.GPU_PROFILE}} docker compose up -d --no-build --pull never
+      #add
 
   stop-prod:
     desc: Stop production services
@@ -98,6 +144,7 @@ tasks:
     desc: Restart production services
     cmds:
       #add
+      - task: check-prod-images
       - task stop-prod
       - task start-prod
 

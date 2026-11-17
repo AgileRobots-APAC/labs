@@ -22,11 +22,6 @@ from launch_ros.actions import Node
 from launch_ros.substitutions import FindPackageShare
 
 
-# def load_yaml(file_path):
-#     if not os.path.exists(file_path):
-#         raise FileNotFoundError(f"File not found: {file_path}")
-#     with open(file_path, "r") as file:
-#         return yaml.safe_load(file)
 
 def load_yaml(file_path):
     if not os.path.exists(file_path):
@@ -68,12 +63,7 @@ def generate_robot_nodes(context):
                 parameters=[
                     {
                         "robot_family": config.get("robot_family", "franka"),
-                        "robot_type": config.get(
-                            "robot_type",
-                            "fr3"
-                            if config.get("robot_family", "franka") == "franka"
-                            else "diana3",
-                        ),
+                        "robot_type": config.get("robot_type", ""),
                         "ready_controller": config["ready_controller"],
                         "operating_controller": config["operating_controller"],
                         "controller_manager_namespace": f"{coordinator_namespace}/controller_manager",

@@ -20,13 +20,27 @@ WORKDIR /workspace
 
 SHELL ["/bin/bash", "-c"]
 
-COPY --from=franka_msgs_source / /workspace/src/third_party/franka_ros2/franka_msgs/
-
-COPY --from=diana_msgs_source / /workspace/src/third_party/diana_ros2/diana_msgs/
+RUN mkdir -p \
+        /workspace/src/third_party/franka_ros2 \
+        /workspace/src/third_party/diana_ros2 && \
+    git clone --depth 1 --branch v3.5.3 \
+        https://github.com/frankarobotics/franka_ros2.git \
+        /tmp/coordinator-franka-source && \
+    git clone --depth 1 --branch 0.1.0 \
+        https://github.com/AgileRobots-APAC/diana_ros2.git \
+        /tmp/coordinator-diana-source && \
+    cp -a /tmp/coordinator-franka-source/franka_msgs \
+        /workspace/src/third_party/franka_ros2/franka_msgs && \
+    cp -a /tmp/coordinator-diana-source/diana_msgs \
+        /workspace/src/third_party/diana_ros2/diana_msgs && \
+    rm -rf /tmp/coordinator-franka-source \
+        /tmp/coordinator-diana-source
 
 RUN source /opt/ros/${ROS_DISTRO}/setup.bash && \
     cd /workspace/src && \
-    colcon build --packages-select franka_msgs diana_msgs --cmake-args -DCMAKE_BUILD_TYPE=Release
+    colcon build \
+        --packages-up-to franka_msgs diana_msgs \
+        --cmake-args -DCMAKE_BUILD_TYPE=Release
 
 ####################################################################################################
 # Stage: dev

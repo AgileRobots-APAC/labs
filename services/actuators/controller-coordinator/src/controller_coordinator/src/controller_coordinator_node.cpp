@@ -26,11 +26,14 @@ void request_stop(int) { stop_requested = 1; }
 
 int main(int argc, char** argv) {
   rclcpp::init(argc, argv);
-  auto node = std::make_shared<controller_coordinator::FrankaControllerCoordinator>();
+
+  auto node =
+      std::make_shared<
+          controller_coordinator::ControllerCoordinator>();
 
   rclcpp::executors::MultiThreadedExecutor executor;
   executor.add_node(node);
-  if (node->uses_diana_stop_contract()) {
+  if (node->requires_stop_before_shutdown()) {
     // Keep the ROS context/executor alive until STOP can receive manager replies.
     // A signal handler only sets a flag; it never calls ROS or a blocking service.
     rclcpp::uninstall_signal_handlers();

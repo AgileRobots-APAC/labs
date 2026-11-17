@@ -19,57 +19,11 @@ from __future__ import annotations
 import threading
 
 import rclpy
-#add
 from rclpy.signals import SignalHandlerOptions
-#add
 
 _guard_lock = threading.Lock()
 _initialized = False
 
-
-# def is_initialized() -> bool:
-#     """Return True if rclpy has already been initialized in this process.
-#
-#     This checks both the module-level flag and the rclpy runtime state.
-#     """
-#     return _initialized or (hasattr(rclpy, "ok") and rclpy.ok())
-
-
-# def safe_init(args: list[str] | None = None) -> None:
-#     """Initialize rclpy only once per process.
-#
-#     This is thread-safe and idempotent.
-#     """
-#     global _initialized  # noqa: PLW0603
-#     with _guard_lock:
-#         if _initialized:
-#             return
-#         # rclpy.ok() may also indicate prior initialization; guard against both
-#         if not (hasattr(rclpy, "ok") and rclpy.ok()):
-#             if args is None:
-#                 rclpy.init()
-#             else:
-#                 rclpy.init(args=args)
-#         _initialized = True
-
-
-# def safe_shutdown() -> None:
-#     """Shutdown rclpy if the guard marked it as initialized.
-#
-#     This avoids shutting down a rclpy context that the process does not own.
-#     """
-#     global _initialized  # noqa: PLW0603
-#     with _guard_lock:
-#         if not _initialized:
-#             return
-#         try:
-#             if hasattr(rclpy, "ok") and rclpy.ok():
-#                 rclpy.shutdown()
-#         finally:
-#             _initialized = False
-
-
-#add
 _shutdown_started = threading.Event()
 
 
@@ -124,4 +78,3 @@ def safe_shutdown() -> None:
                 rclpy.shutdown()
         finally:
             _initialized = False
-#add

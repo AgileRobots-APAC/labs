@@ -49,14 +49,10 @@ tasks:
           printf '  %s\n' $SERVICE_PATHS >&2
           exit 1
         fi
-        labs_profile_script="$(pwd)/scripts/robot_run_profiles.py"
         SERVICE_PATH="$SERVICE_PATHS"
         cd "$SERVICE_PATH"
 
-        {{/* if or (eq .SERVICE "controller-coordinator") (eq .SERVICE "diana-gello") (eq .SERVICE "data-collection") */}}
-        #add
         {{if or (eq .SERVICE "controller-coordinator") (eq .SERVICE "diana-gello") (eq .SERVICE "data-collection") (eq .SERVICE "data-recorder")}}
-        #add
         export ROS_DISTRO='{{(fromJson .ROBOT_PROFILE).ROS_DISTRO}}'
         export ROS_PYTHON_VERSION='{{(fromJson .ROBOT_PROFILE).ROS_PYTHON_VERSION}}'
 
@@ -74,11 +70,8 @@ tasks:
     vars:
       ROBOT_PROFILE:
         sh: |
-          {{/* if or (eq .SERVICE "controller-coordinator") (eq .SERVICE "diana-gello") (eq .SERVICE "data-collection") */}}
-          #add
           {{if or (eq .SERVICE "controller-coordinator") (eq .SERVICE "diana-gello") (eq .SERVICE "data-collection") (eq .SERVICE "data-recorder")}}
-          #add
-          python3 scripts/robot_run_profiles.py
+          python3 services/pipeline/data-collection/src/services/robot_profiles.py
           {{else}}
           printf '{}'
           {{end}}

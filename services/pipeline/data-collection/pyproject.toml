@@ -13,6 +13,7 @@ license = "Apache-2.0"
 requires-python = ">=3.10"
 #add
 dependencies = [
+    "docker>=7.1.0",
     "dotenv>=0.9.9",
     "em>=0.4.0",
     "fastapi>=0.116.1",
@@ -45,7 +46,6 @@ pipeline-configs = { path = "../packages/pipeline-configs", editable = true }
 [dependency-groups]
 dev = [
     "debugpy>=1.8.16",
-    "docker>=7.1.0",
     "httpx>=0.28.1",
     "mypy>=1.16.1",
     "pytest>=8.4.1",

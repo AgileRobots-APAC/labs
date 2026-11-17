@@ -52,6 +52,12 @@ embodiment:
           - /diana_robot_state_broadcaster/external_joint_torques
           - /diana_robot_state_broadcaster/external_wrench_in_stiffness_frame
 
+    - id: diana_ee_pose
+      type: ROBOT_OBSERVER
+      config:
+        topics:
+          - /diana_robot_state_broadcaster/current_pose
+
   # Topics bound to no device: recorded as-is, never mapped into a dataset.
   # Add USER_TOPICS entries for anything else you want in the recordings.
   other_topics:

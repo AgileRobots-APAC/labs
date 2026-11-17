@@ -37,7 +37,12 @@ find_package(lifecycle_msgs REQUIRED)
 find_package(std_srvs REQUIRED)
 find_package(std_msgs REQUIRED)
 
-add_library(${PROJECT_NAME} SHARED src/controller_coordinator.cpp)
+add_library(${PROJECT_NAME} SHARED 
+  src/controller_coordinator.cpp
+  src/robot_backend.cpp
+  src/franka_robot.cpp
+  src/diana_robot.cpp
+  )
 target_include_directories(
   ${PROJECT_NAME} PUBLIC $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
                          $<INSTALL_INTERFACE:include>)

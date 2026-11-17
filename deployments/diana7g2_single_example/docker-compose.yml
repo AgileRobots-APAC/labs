@@ -63,6 +63,7 @@ services:
       - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
     environment:
       <<: [*common-ros-env, *common-app-env]
+      ROBOT_TYPE: ${ROBOT_TYPE:-diana7g2}
       DISPLAY: ${DISPLAY}
 
   data-processor:

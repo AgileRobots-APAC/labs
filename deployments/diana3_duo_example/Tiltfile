@@ -56,10 +56,12 @@ def read_dotenv(path):
 # Shell environment > local .env > example defaults.
 dotenv_values = read_dotenv(".env.example")
 dotenv_values.update(read_dotenv(".env"))
-watch_file("../../scripts/robot_run_profiles.py")
+robot_profile_script = "../../services/pipeline/data-collection/src/services/robot_profiles.py"
+
+watch_file(robot_profile_script)
 robot_profile = decode_json(local(
     [
-        "python3", "../../scripts/robot_run_profiles.py",
+        "python3", robot_profile_script,
         "--robot-type", os.getenv("ROBOT_TYPE", dotenv_values.get("ROBOT_TYPE", "diana3")),
         "--ros-version", os.getenv("ROS2_VERSION", dotenv_values.get("ROS2_VERSION", "humble")),
     ],
@@ -76,7 +78,7 @@ ros_build_args = dict(
     ROS_DISTRO=robot_profile["ROS_DISTRO"],
     ROS_PYTHON_VERSION=robot_profile["ROS_PYTHON_VERSION"],
 )
-profile_deps = [".env.example", "../../scripts/robot_run_profiles.py"]
+profile_deps = [".env.example", robot_profile_script]
 
 
 def packages_context_custom_build(ref, context, dockerfile, build_args):
@@ -166,15 +168,12 @@ docker_build(
     # No live_update: purely a C++ ROS 2 service. Any source changes require a full image rebuild.
 )
 
-# Same named message-package contexts as the existing Diana single-arm build.
 custom_build(
     ref="registry.localhost/labs/controller-coordinator:latest",
     command=" ".join(
         [
             "docker build",
             "--network=host",
-            "--build-context franka_msgs_source=../../../franka_ros2_ws/src/franka_msgs",
-            "--build-context diana_msgs_source=../../../diana_ros2/diana_msgs",
         ]
         + ["--build-arg %s=%s" % (k, v) for k, v in ros_build_args.items()]
         + [
@@ -187,8 +186,6 @@ custom_build(
     ),
     deps=[
         "../../services/actuators/controller-coordinator",
-        "../../../franka_ros2_ws/src/franka_msgs",
-        "../../../diana_ros2/diana_msgs",
     ] + profile_deps,
 )
 

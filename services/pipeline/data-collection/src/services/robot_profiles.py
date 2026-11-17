@@ -1,12 +1,35 @@
-"""Robot model registry for the data-collection controller-coordinator interface.
+"""Robot profiles shared by collection services and build configuration tools.
 
-Profiles describe the collection-side ROS contract, not robot kinematics or
-hardware control. A matching controller coordinator must run separately.
+Profiles describe robot identity, allowed ROS build configurations and
+collection-side coordinator interfaces. They do not implement hardware control.
 """
 
 from __future__ import annotations
 
+#add
+import argparse
+import json
+import os
+import shlex
+from pathlib import Path
+#add
+
 from typing import ClassVar
+
+
+#add
+# Allowed build configurations are not proof of runtime compatibility.
+ROS_VERSION_PROFILES: dict[str, dict[str, str]] = {
+    "humble": {
+        "ROS_DISTRO": "humble",
+        "ROS_PYTHON_VERSION": "3.10",
+    },
+    "jazzy": {
+        "ROS_DISTRO": "jazzy",
+        "ROS_PYTHON_VERSION": "3.12",
+    },
+}
+#add
 
 
 class RobotProfile:
@@ -16,6 +39,10 @@ class RobotProfile:
     FAMILY: ClassVar[str] = ""
     ALIASES: ClassVar[tuple[str, ...]] = ()
     COORDINATOR_NODE: ClassVar[str] = "controller_coordinator"
+
+    #add
+    SUPPORTED_ROS: ClassVar[tuple[str, ...]] = ()
+    #add
 
     _registry: ClassVar[dict[str, type[RobotProfile]]] = {}
 
@@ -49,6 +76,30 @@ class RobotProfile:
         parts = (namespace.strip("/"), self.COORDINATOR_NODE.strip("/"), endpoint.strip("/"))
         return "/" + "/".join(part for part in parts if part)
 
+    #add
+    def build_profile(self, ros_version: str) -> dict[str, str]:
+        """Resolve the explicitly allowed ROS build configuration."""
+        ros_version = ros_version.strip().lower()
+
+        if (
+            ros_version not in self.SUPPORTED_ROS
+            or ros_version not in ROS_VERSION_PROFILES
+        ):
+            supported = ", ".join(self.SUPPORTED_ROS) or "none"
+            raise ValueError(
+                f"Unconfigured robot/version combination: "
+                f"{self.name}/{ros_version}. "
+                f"Supported ROS versions for {self.name}: {supported}"
+            )
+
+        return {
+            "ROBOT_FAMILY": self.family,
+            "ROBOT_TYPE": self.name,
+            "ROS2_VERSION": ros_version,
+            **ROS_VERSION_PROFILES[ros_version],
+        }
+    #add
+
     @classmethod
     def supported_robots(cls) -> list[str]:
         """Return registered canonical model names, excluding aliases."""
@@ -66,12 +117,14 @@ class FR3Profile(RobotProfile):
     NAME = "fr3"
     FAMILY = "franka"
     ALIASES = ("franka_fr3",)
+    SUPPORTED_ROS = ("jazzy",)
 
 
 class DianaProfile(RobotProfile):
     """Shared collection-side coordinator contract for Diana models."""
 
     FAMILY = "diana"
+    SUPPORTED_ROS = ("humble", "jazzy")
 
 
 class Diana3Profile(DianaProfile):
@@ -98,3 +151,96 @@ def create_robot_profile(robot_name: str) -> RobotProfile:
     if profile_type is None:
         raise ValueError(f"Unsupported robot {robot_name!r}. Supported: {RobotProfile.supported_robots()}")
     return profile_type()
+
+
+#add
+def resolve_profile(robot_type: str, ros_version: str) -> dict[str, str]:
+    """Resolve build settings through the shared robot registry."""
+    robot_type = robot_type.strip().lower()
+    ros_version = ros_version.strip().lower()
+
+    if not robot_type or not ros_version:
+        raise ValueError(
+            "ROBOT_TYPE and ROS2_VERSION must both be provided"
+        )
+
+    profile = create_robot_profile(robot_type)
+    return profile.build_profile(ros_version)
+
+
+def read_env_file(path: Path | None) -> dict[str, str]:
+    """Read the required variables without executing shell code."""
+    values: dict[str, str] = {}
+    if path is None:
+        return values
+
+    for line in path.read_text(encoding="utf-8-sig").splitlines():
+        line = line.strip()
+        if not line or line.startswith("#"):
+            continue
+
+        if line.startswith("export "):
+            line = line[7:].strip()
+
+        key, separator, value = line.partition("=")
+        key = key.strip()
+        if not separator or key not in {"ROBOT_TYPE", "ROS2_VERSION"}:
+            continue
+
+        tokens = shlex.split(value, comments=True, posix=True)
+        if len(tokens) > 1:
+            raise ValueError(f"{key} requires a single value")
+
+        values[key] = tokens[0] if tokens else ""
+
+    return values
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(
+        description="Resolve robot/ROS build profiles."
+    )
+    parser.add_argument(
+        "--env-file",
+        type=Path,
+        help="Deployment .env file",
+    )
+    parser.add_argument(
+        "--robot-type",
+        help="Override ROBOT_TYPE",
+    )
+    parser.add_argument(
+        "--ros-version",
+        help="Override ROS2_VERSION",
+    )
+    args = parser.parse_args()
+
+    try:
+        values = read_env_file(args.env_file)
+
+        robot_type = (
+            args.robot_type
+            if args.robot_type is not None
+            else os.environ.get(
+                "ROBOT_TYPE", values.get("ROBOT_TYPE", "")
+            )
+        )
+        ros_version = (
+            args.ros_version
+            if args.ros_version is not None
+            else os.environ.get(
+                "ROS2_VERSION", values.get("ROS2_VERSION", "")
+            )
+        )
+
+        profile = resolve_profile(robot_type, ros_version)
+
+    except (OSError, ValueError) as error:
+        parser.error(str(error))
+
+    print(json.dumps(profile, ensure_ascii=False, indent=2))
+
+
+if __name__ == "__main__":
+    main()
+#add
