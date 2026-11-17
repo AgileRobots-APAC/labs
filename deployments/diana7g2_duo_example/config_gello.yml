@@ -1,0 +1,43 @@
+LEFT:
+  namespace: "left/leader"
+  # You can find the port by running `ls /dev/serial/by-id/` in the terminal.
+  com_port: "usb-ROBOTIS_OpenRB-150_BF8695AA5157375037202020FF0D1C2B-if00"
+  robot_type: "diana7g2"
+  num_arm_joints: 7
+  # Example values from Diana single-arm config; calibrate this GELLO separately.
+  joint_signs: [1, -1, 1, 1, 1, -1, 1]
+  gripper: true
+  assembly_offsets: [0.000, 0.000, 3.142, 0.000, 3.142, 1.571, 0.000] # rad
+  gripper_range_rad: [3.826, 5.046]
+  # Optional Dynamixel control parameters for all arm joints (+ gripper):
+  # Warning: If using the OpenRB-150 instead of the U2D2 communication converter,
+  #          do not enable torque until an external 5V power supply is connected to the board's
+  #          power terminal and the jumper is set to "VIN(DXL)". Using USB power for torque
+  #          operation may damage your computer's USB port.
+  dynamixel_torque_enable: [     0,     0,     0,     0,     0,     0,     0,     0] # 1 on, 0 off
+  dynamixel_goal_position: [   0.0,   0.0,   0.0,-1.571,   0.0, 1.571,   0.0, 3.509] # rad
+  dynamixel_kp_p:          [    30,    60,     0,    30,     0,     0,     0,    50]
+  dynamixel_kp_i:          [     0,     0,     0,     0,     0,     0,     0,     0]
+  dynamixel_kp_d:          [   250,   100,    80,    60,    30,    10,     5,     0]
+
+RIGHT:
+  namespace: "right/leader"
+  # You can find the port by running `ls /dev/serial/by-id/` in the terminal.
+  com_port: "usb-ROBOTIS_OpenRB-150_46BEEC57503059384C2E3120FF072707-if00"
+  robot_type: "diana7g2"
+  num_arm_joints: 7
+  # Example values from Diana single-arm config; calibrate this GELLO separately.
+  joint_signs: [1, -1, 1, 1, 1, -1, 1]
+  gripper: true
+  assembly_offsets: [0.000, 0.000, 3.142, 1.571, 3.142, 1.571, 0.000] # rad
+  gripper_range_rad: [2.149, 3.369]
+  # Optional Dynamixel control parameters for all arm joints (+ gripper):
+  # Warning: If using the OpenRB-150 instead of the U2D2 communication converter,
+  #          do not enable torque until an external 5V power supply is connected to the board's
+  #          power terminal and the jumper is set to "VIN(DXL)". Using USB power for torque
+  #          operation may damage your computer's USB port.
+  dynamixel_torque_enable: [     0,     0,     0,     0,     0,     0,     0,     0] # 1 on, 0 off
+  dynamixel_goal_position: [   0.0,   0.0,   0.0,-1.571,   0.0, 1.571,   0.0, 3.509] # rad
+  dynamixel_kp_p:          [    30,    60,     0,    30,     0,     0,     0,    50]
+  dynamixel_kp_i:          [     0,     0,     0,     0,     0,     0,     0,     0]
+  dynamixel_kp_d:          [   250,   100,    80,    60,    30,    10,     5,     0]

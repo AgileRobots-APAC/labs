@@ -225,6 +225,10 @@ data/*
 # Deployments folders
 deployments/*
 !deployments/fr3_duo_example
+!deployments/diana3_duo_example
+!deployments/diana7g2_duo_example
+!deployments/diana3_single_example
+!deployments/diana7g2_single_example
 
 # Custom
 tmp
