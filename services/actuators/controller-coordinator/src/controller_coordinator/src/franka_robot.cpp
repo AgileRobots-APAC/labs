@@ -86,6 +86,4 @@ bool FrankaRobot::clear_robot_error() {
       coordinator_.service_timeout_);
 }
 
-void FrankaRobot::publish_diagnostics() {}
-
 }  // namespace controller_coordinator

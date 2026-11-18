@@ -93,7 +93,6 @@ ControllerCoordinator::ControllerCoordinator(
               1.0 / monitor_rate_hz_),
           [this]() {
             publish_state();
-            robot_->publish_diagnostics();
           });
 
   auto robot_state_monitor_period =

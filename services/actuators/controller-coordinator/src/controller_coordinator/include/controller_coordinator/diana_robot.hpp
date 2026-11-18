@@ -31,8 +31,6 @@ class DianaRobot final : public RobotBackend {
       const std::string& name) const override;
 
   bool clear_robot_error() override;
-  void publish_diagnostics() override;
-
 
  private:
 

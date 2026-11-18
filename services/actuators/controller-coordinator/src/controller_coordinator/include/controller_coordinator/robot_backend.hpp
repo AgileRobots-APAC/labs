@@ -67,9 +67,6 @@ class RobotBackend {
   // Execute the robot-specific error recovery action.
   virtual bool clear_robot_error() = 0;
 
-  // Publish robot-specific diagnostics.
-  virtual void publish_diagnostics() = 0;
-
   // Whether to stop before the ROS context and executor shut down.
   virtual bool requires_stop_before_shutdown() const;
 

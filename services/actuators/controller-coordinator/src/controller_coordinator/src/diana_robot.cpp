@@ -102,8 +102,4 @@ bool DianaRobot::clear_robot_error() {
       coordinator_.service_timeout_);
 }
 
-//add
-void DianaRobot::publish_diagnostics() {}
-//add
-
 }  // namespace controller_coordinator
