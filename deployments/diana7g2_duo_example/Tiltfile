@@ -32,8 +32,11 @@ if has_nvidia_runtime:
 else:
     print("NVIDIA runtime not detected - ZED camera service disabled.")
     docker_compose("docker-compose.yml")
-
-git_commit = str(local("git -C ../../ rev-parse HEAD")).strip()
+#git_commit = str(local("git -C ../../ rev-parse HEAD")).strip()
+git_commit = str(local(
+    "git -C ../../ rev-parse HEAD 2>/dev/null || echo source-archive",
+    quiet=True,
+)).strip()
 common_build_args = {
     "BUILD_TARGET": "dev",
     "BUILD_VERSION": git_commit,
