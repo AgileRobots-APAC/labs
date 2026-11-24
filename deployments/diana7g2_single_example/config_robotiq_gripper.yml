@@ -1,4 +1,4 @@
 # You can find the port by running `ls /dev/serial/by-id/` in the terminal.
 SINGLE:
-  com_port: '/dev/serial/by-id/usb-FTDI_USB_TO_RS-485_DAANTK6Q-if00-port0'
+  com_port: '/dev/serial/by-id/usb-FTDI_USB_TO_RS-485_XXXXX-if00-port0'
   namespace: 'follower/gripper'

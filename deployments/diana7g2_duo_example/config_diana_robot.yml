@@ -1,6 +1,6 @@
 LEFT:
   namespace: "left"
-  robot_ip: "192.168.10.77"
+  robot_ip: "xxx.xxx.xxx.xxx"
   robot_type: "diana7g2"
   mock_hardware: false
   load_gripper: false
@@ -78,7 +78,7 @@ LEFT:
 
 RIGHT:
   namespace: "right"
-  robot_ip: "192.168.10.76"
+  robot_ip: "xxx.xxx.xxx.xxx"
   robot_type: "diana7g2"
   mock_hardware: false
   load_gripper: false
