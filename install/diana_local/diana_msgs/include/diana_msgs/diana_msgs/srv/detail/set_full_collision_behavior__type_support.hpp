@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_generator_cpp/diana_msgs/srv/detail/set_full_collision_behavior__type_support.hpp

@@ -237,3 +237,32 @@ tmp
 
 # Structurizr Lite cache
 docs/.structurizr/
+
+# Shared deployment examples
+deployments/*
+!deployments/README.md
+!deployments/*_example/
+
+# Generated files and local environments
+build/
+install/
+log/
+.venv/
+node_modules/
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+.local-run/
+
+# Local environment settings
+.env
+.env.*
+!.env.example
+
+# Delivery packages and temporary backups
+*.tar.xz
+*.tgz
+*.7z
+*.bak
+*.bak_*
+*.before_*

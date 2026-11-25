@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_typesupport_introspection_c/diana_msgs/action/detail/grasp__rosidl_typesupport_introspection_c.h

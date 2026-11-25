@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_typesupport_fastrtps_c/diana_msgs/srv/detail/set_load__rosidl_typesupport_fastrtps_c.h

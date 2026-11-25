@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana-description-jazzy/diana_description/ament_cmake_environment_hooks/local_setup.bash

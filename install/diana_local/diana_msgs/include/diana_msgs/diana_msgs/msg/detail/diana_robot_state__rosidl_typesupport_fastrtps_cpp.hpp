@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_typesupport_fastrtps_cpp/diana_msgs/msg/detail/diana_robot_state__rosidl_typesupport_fastrtps_cpp.hpp

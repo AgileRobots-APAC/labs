@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/ament_cmake_environment_hooks/local_setup.zsh

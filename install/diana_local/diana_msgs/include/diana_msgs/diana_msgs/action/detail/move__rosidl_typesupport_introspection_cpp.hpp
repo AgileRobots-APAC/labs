@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_typesupport_introspection_cpp/diana_msgs/action/detail/move__rosidl_typesupport_introspection_cpp.hpp

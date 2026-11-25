@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/diana_ros2/diana_hardware/include/diana_hardware/ros_libfranka_logger.hpp

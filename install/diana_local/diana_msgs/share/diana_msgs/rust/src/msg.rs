@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_generator_rs/diana_msgs/rust/src/msg.rs

@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/build/diana_local/diana_msgs/rosidl_generator_c/diana_msgs/msg/detail/diana_robot_state__type_support.h

@@ -1,1 +1,0 @@
-/home/xzz/Gitspace/labs/services/actuators/diana-robot/src/third_party/diana_follower_controllers/launch/follower.launch.py
