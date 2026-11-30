@@ -14,7 +14,10 @@ from __future__ import annotations
 
 import threading
 import time
-from datetime import UTC, datetime
+# from datetime import UTC, datetime
+#add
+from datetime import datetime, timezone
+#add
 
 import rclpy
 from fastapi import FastAPI
@@ -32,7 +35,10 @@ from rclpy.node import Node
 from rclpy.topic_endpoint_info import TopicEndpointInfo
 
 from configs.data_collection import DataCollectionConfig
-from helpers.rclpy_guard import safe_init
+# from helpers.rclpy_guard import safe_init
+#add
+from helpers.rclpy_guard import is_shutting_down, safe_init
+#add
 from models.device import DeviceStatus, DeviceType
 from repos.devices import DeviceRecord, DeviceRepo
 
@@ -241,6 +247,10 @@ class DeviceMonitor:
             This method enables the monitor to continue operating even when ROS
             components are restarted or shut down elsewhere in the system.
         """
+        #add
+        if self._stop_event.is_set() or is_shutting_down() or not rclpy.ok():
+            return False
+        #add
         if self._is_node_valid():
             return True
 
@@ -277,14 +287,31 @@ class DeviceMonitor:
             The loop uses short sleep intervals (0.25s) for responsive shutdown
             while maintaining the specified monitoring interval.
         """
-        self._node = self._init_rclpy_node()
+        # self._node = self._init_rclpy_node()
         try:
+            #add
+            if self._stop_event.is_set() or is_shutting_down() or not rclpy.ok():
+                return
+
+            self._node = self._init_rclpy_node()
+            #add
             while not self._stop_event.is_set():
+                #add
+                if is_shutting_down() or not rclpy.ok():
+                    break
+                #add
                 # Check if we need to reinitialize the node for robust ROS connectivity
                 if not self._ensure_valid_node():
+                    #add
+                    if self._stop_event.is_set() or is_shutting_down() or not rclpy.ok():
+                        break
+                    #add
                     logger.warning("Cannot ensure valid ROS node; marking all devices offline")
                     devices: list[DeviceRecord] = repo.get_all()
-                    now: datetime = datetime.now(UTC)
+                    # now: datetime = datetime.now(UTC)
+                    #add
+                    now: datetime = datetime.now(timezone.utc)
+                    #add
                     for device in devices:
                         if device.status != DeviceStatus.OFFLINE:
                             logger.info(f"Device {device.id} status change {device.status} -> {DeviceStatus.OFFLINE}")
@@ -293,7 +320,10 @@ class DeviceMonitor:
                 else:
                     # Normal monitoring path when ROS node is healthy
                     devices = repo.get_all()
-                    now = datetime.now(UTC)
+                    # now = datetime.now(UTC)
+                    #add
+                    now = datetime.now(timezone.utc)
+                    #add
                     for d in devices:
                         self.update_device_status(repo, d, now)
 

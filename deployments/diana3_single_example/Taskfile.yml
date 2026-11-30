@@ -1,0 +1,167 @@
+version: '3'
+
+# Load deployment settings (e.g. ROBOT_TYPE, ROS2_VERSION) and export them to the service builds
+dotenv: ['.env']
+
+vars:
+  # "yes" when the NVIDIA container runtime is available. The ZED camera is
+  # GPU-only (runtime: nvidia) and is skipped when this is not "yes".
+  HAS_NVIDIA:
+    sh: docker info 2>/dev/null | grep -i runtimes | grep -qi nvidia && echo yes || echo no
+  # Compose profile enabling the GPU-only services (empty without NVIDIA runtime).
+  GPU_PROFILE:
+    sh: '[ "{{.HAS_NVIDIA}}" = "yes" ] && echo gpu || echo ""'
+  # Service image names for building — must match directory names under services/.
+  # Note: compose service names in docker-compose.yml may differ
+  # (e.g. realsense-camera-wrist, zed-camera-head) and are used for logs/exec.
+  SERVICES:
+    - controller-coordinator
+    - data-collection
+    - data-collection-ui
+    - data-processor
+    - data-recorder
+    - diana-gello
+    - diana-robot
+    - realsense-camera
+    - robotiq-gripper
+    - zed-camera
+
+tasks:
+  _cache-deps:
+    # Cache build dependencies for air-gapped deployments
+    cmds:
+      - |
+        docker pull ghcr.io/astral-sh/uv:0.8.22 || true &
+        docker pull node:22 || true &
+        docker pull ros:jazzy-ros-base || true &
+        docker pull ros:humble-ros-base || true &
+        # ZED base image (~24 GB) is only needed on machines with the NVIDIA runtime.
+        if [[ "{{.HAS_NVIDIA}}" == "yes" ]]; then
+          docker pull stereolabs/zed:5.0-devel-cuda12.8-ubuntu24.04 || true &
+        fi
+        wait
+
+  build:
+    desc: "Build all docker images (default: dev, set BUILD_TARGET=prod for production)"
+    deps: [_cache-deps]
+    cmds:
+      - for: {var: SERVICES}
+        cmd: |
+          if [[ "{{.ITEM}}" == "zed-camera" && "{{.HAS_NVIDIA}}" != "yes" ]]; then
+            echo "Skipping zed-camera build: NVIDIA container runtime not detected."
+          else
+            task -d ../../ build SERVICE={{.ITEM}} BUILD_TARGET=${BUILD_TARGET:-dev} NO_CACHE=${NO_CACHE:-0}
+          fi
+
+  #add
+  start:
+    desc: Start the services with tilt
+    cmds:
+      - |
+        if [ -n "${DISPLAY:-}" ] && command -v xhost >/dev/null 2>&1 && xhost >/dev/null 2>&1; then
+          xhost +local:root || true
+          echo "X server detected on DISPLAY=$DISPLAY; native GUI apps enabled."
+        else
+          echo "No X server detected (DISPLAY='${DISPLAY:-}'); skipping xhost."
+          echo "Native GUI apps are disabled; use the browser UI on http://<host>:10360 (Tilt) / the data-collection-ui port."
+        fi
+      - tilt up --port 10360 --host 0.0.0.0
+
+  stop:
+    desc: Stop the services with tilt
+    cmds:
+      - tilt down
+
+  restart:
+    desc: Restart the services with tilt
+    cmds:
+      - task stop
+      - task start
+  #add
+
+  build-prod:
+    desc: Build all docker images for production
+    cmds:
+      - BUILD_TARGET=prod task build
+
+  #add
+  check-prod-images:
+    desc: Verify that all enabled services have local production images
+    cmds:
+      - |
+        COMPOSE_PROFILES={{.GPU_PROFILE}} python3 - <<'PY'
+        import json
+        import os
+        import subprocess
+        import sys
+
+        config = json.loads(subprocess.check_output(
+            ["docker", "compose", "config", "--format", "json"], text=True
+        ))
+        enabled_profiles = set(filter(None, os.environ.get("COMPOSE_PROFILES", "").split(",")))
+        errors = []
+        for name, service in config["services"].items():
+            profiles = set(service.get("profiles", []))
+            if profiles and "*" not in enabled_profiles and not profiles.intersection(enabled_profiles):
+                continue
+            image = service["image"]
+            result = subprocess.run(
+                ["docker", "image", "inspect", image], capture_output=True, text=True
+            )
+            if result.returncode:
+                errors.append(f"{name}: local image unavailable: {image}")
+                continue
+            metadata = json.loads(result.stdout)[0]["Config"]
+            environment = dict(item.split("=", 1) for item in (metadata.get("Env") or []) if "=" in item)
+            target = environment.get("BUILD_TARGET", "unknown")
+            if target != "prod":
+                errors.append(f"{name}: BUILD_TARGET={target}, expected prod: {image}")
+            else:
+                print(f"OK: {name}: {image} (prod)")
+        if errors:
+            print("Production image check failed:", file=sys.stderr)
+            for error in errors:
+                print(f"  {error}", file=sys.stderr)
+            print("Run 'task build-prod' before 'task start-prod'.", file=sys.stderr)
+            sys.exit(1)
+        PY
+  #add
+
+  start-prod:
+    desc: Start production services with docker compose
+    cmds:
+      #add
+      - task: check-prod-images
+      - COMPOSE_PROFILES={{.GPU_PROFILE}} docker compose up -d --no-build --pull never
+      #add
+
+  stop-prod:
+    desc: Stop production services
+    cmds:
+      - COMPOSE_PROFILES={{.GPU_PROFILE}} docker compose down
+
+  restart-prod:
+    desc: Restart production services
+    cmds:
+      #add
+      - task: check-prod-images
+      - task stop-prod
+      - task start-prod
+
+  logs:
+    desc: "Show container logs (usage: task logs [SERVICE=name])"
+    cmds:
+      - |
+        if [[ -n "{{.SERVICE}}" ]]; then
+          docker compose logs -f {{.SERVICE}}
+        else
+          docker compose logs -f
+        fi
+
+  exec:
+    desc: "Exec into a container (usage: task exec SERVICE=name)"
+    preconditions:
+      - sh: '[ -n "{{.SERVICE}}" ]'
+        msg: "SERVICE is required. Usage: task exec SERVICE=name"
+    cmds:
+      - docker compose exec {{.SERVICE}} bash

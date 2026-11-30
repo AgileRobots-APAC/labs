@@ -1,0 +1,8 @@
+SINGLE:
+  #namespace: "left"
+  namespace: ""
+  robot_family: "diana"
+  robot_type: "${ROBOT_TYPE:-diana3}"
+  ready_controller: "gravity_compensation_controller"
+  operating_controller: "joint_follower_controller"
+

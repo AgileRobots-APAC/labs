@@ -12,7 +12,10 @@ import json
 import os
 import threading
 from dataclasses import dataclass
-from datetime import UTC, datetime
+# from datetime import UTC, datetime
+#add
+from datetime import datetime, timezone
+#add
 from pathlib import Path
 from uuid import UUID
 
@@ -103,7 +106,10 @@ class EpisodeRepo:
         with self._lock:
             if file_path.exists():
                 return False
-            now = datetime.now(UTC).isoformat()
+            # now = datetime.now(UTC).isoformat()
+            #add
+            now = datetime.now(timezone.utc).isoformat()
+            #add
             metadata.created_at = now
             metadata.updated_at = now
             file_path.write_text(metadata.model_dump_json(indent=2))
@@ -136,7 +142,10 @@ class EpisodeRepo:
                 md.tags = tags
             if processed is not None:
                 md.processed = EpisodeProcessed(processed) if isinstance(processed, str) else processed
-            md.updated_at = datetime.now(UTC).isoformat()
+            # md.updated_at = datetime.now(UTC).isoformat()
+            #add
+            md.updated_at = datetime.now(timezone.utc).isoformat()
+            #add
             file_path.write_text(md.model_dump_json(indent=2))
             return md
 

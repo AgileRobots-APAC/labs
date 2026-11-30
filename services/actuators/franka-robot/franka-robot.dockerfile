@@ -35,6 +35,10 @@ RUN mkdir -p /workspace/src/third_party && \
     vcs import < franka_ros2/dependency.repos && \
     find . -name ".git" -type d -execdir git submodule update --init --recursive \;
 
+COPY patches/franka-ros2-lifecycle-msgs.patch /tmp/franka-ros2-lifecycle-msgs.patch
+
+RUN git -C /workspace/src/third_party/franka_ros2 apply /tmp/franka-ros2-lifecycle-msgs.patch
+
 # Install dependencies and build third-party packages 
 RUN apt-get update && \
     rosdep update && \

@@ -1,0 +1,10 @@
+LEFT:
+  serial_number: "409122274492"
+  camera_name: camera
+  camera_namespace: wrist_camera
+  depth_module.color_profile: "640x480x30"
+  enable_depth: false
+  enable_infra1: false
+  enable_infra2: false
+  enable_color: true
+

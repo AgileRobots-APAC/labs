@@ -1,5 +1,5 @@
 version: '3'
-
+dotenv: ['.env']
 vars:
   # "yes" when the NVIDIA container runtime is available. The ZED camera is
   # GPU-only (runtime: nvidia) and is skipped when this is not "yes".

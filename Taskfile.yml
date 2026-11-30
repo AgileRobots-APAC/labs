@@ -51,11 +51,30 @@ tasks:
         fi
         SERVICE_PATH="$SERVICE_PATHS"
         cd "$SERVICE_PATH"
+
+        {{if or (eq .SERVICE "controller-coordinator") (eq .SERVICE "diana-gello") (eq .SERVICE "data-collection") (eq .SERVICE "data-recorder")}}
+        export ROS_DISTRO='{{(fromJson .ROBOT_PROFILE).ROS_DISTRO}}'
+        export ROS_PYTHON_VERSION='{{(fromJson .ROBOT_PROFILE).ROS_PYTHON_VERSION}}'
+
+        {{if eq .SERVICE "controller-coordinator"}}
+        export COORDINATOR_ROS_DISTRO="$ROS_DISTRO"
+        export COORDINATOR_ROS_PYTHON_VERSION="$ROS_PYTHON_VERSION"
+        {{end}}
+        {{end}}
+
         DOCKER_BUILDKIT=1 docker compose build $([ "${NO_CACHE}" = "1" ] && echo "--no-cache") \
           --build-arg BUILDKIT_INLINE_CACHE=1 \
           --build-arg BUILD_TARGET={{.BUILD_TARGET}} \
           --build-arg BUILD_VERSION={{.BUILD_VERSION}} \
           --build-arg GIT_COMMIT={{.GIT_COMMIT}}
+    vars:
+      ROBOT_PROFILE:
+        sh: |
+          {{if or (eq .SERVICE "controller-coordinator") (eq .SERVICE "diana-gello") (eq .SERVICE "data-collection") (eq .SERVICE "data-recorder")}}
+          python3 services/pipeline/data-collection/src/services/robot_profiles.py
+          {{else}}
+          printf '{}'
+          {{end}}
 
   start:
     desc: "Start service container (usage: task start SERVICE=name)"

@@ -62,3 +62,39 @@ disk at runtime.
 - `request_timeout`: HTTP request timeout in seconds.
 
 See [Deployment README](../../../deployments/README.md).
+
+### Robot model profiles
+
+`src/services/robot_profiles.py` registers collection-side robot profiles in the
+same base-class/subclass/factory form as GELLO's robot kinematics descriptions.
+Profiles define a canonical model name, family, optional device-name aliases,
+and the ROS controller-coordinator node name. They do not implement kinematics
+or hardware control.
+
+| Model | Family | Accepted `follower_device` values |
+| --- | --- | --- |
+| Franka FR3 | `franka` | `fr3`, `franka_fr3` |
+| Diana3 | `diana` | `diana3` |
+| Diana7 | `diana` | `diana7` |
+| Diana7G2 | `diana` | `diana7g2` |
+
+Device names are case-insensitive. Existing FR3 and Diana3 station configuration
+files continue to work. Each registered arm uses its own namespace for the
+`controller_coordinator/{get_ready,start_operating,stop,start_autorecovery}`
+services and `controller_coordinator/state` topic. Two arms cannot share a
+coordinator namespace, including through different aliases. Other follower
+devices, such as Robotiq grippers, continue to use topic-only forwarding. A
+coordinator action fails explicitly when no registered arm was configured.
+
+To add a model, define a `RobotProfile` subclass with `NAME` and `FAMILY` in
+`robot_profiles.py`; registration is automatic. Set `ALIASES` for legacy names
+and override `COORDINATOR_NODE` or `coordinator_path()` when the collection-side
+ROS paths differ. Duplicate names and aliases are rejected. The existing
+`FrankaRobotService` name is retained for compatibility with dependency wiring.
+
+These profiles only extend the Python collection service. The external
+controller coordinator and robot driver must support the selected model and
+publish the expected states. In particular, the current C++ coordinator accepts
+`franka` and `diana3`; adding the Diana7 profiles here does not add Diana7 support
+to that service. Stop verification and automatic-recovery policies remain owned
+by the coordinator.

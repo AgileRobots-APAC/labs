@@ -3,8 +3,8 @@
 	url = https://github.com/IntelRealSense/realsense-ros.git
 [submodule "services/input/franka-gello/src/third_party/gello_software"]
 	path = services/input/franka-gello/src/third_party/gello_software
-	url = https://github.com/wuphilipp/gello_software
-	branch = main
+	url = ../labs.git
+	branch = gello
 [submodule "services/sensors/zed-camera/src/third_party/zed-ros2-wrapper"]
 	path = services/sensors/zed-camera/src/third_party/zed-ros2-wrapper
 	url = https://github.com/stereolabs/zed-ros2-wrapper.git
@@ -14,3 +14,9 @@
 [submodule "services/actuators/robotiq-gripper/src/third_party/robotiq_ros"]
 	path = services/actuators/robotiq-gripper/src/third_party/robotiq_ros
 	url = https://github.com/robotiq/ros
+[submodule "services/actuators/diana-robot/src/third_party/diana_follower_controllers/src"]
+	path = services/actuators/diana-robot/src/third_party/diana_follower_controllers/src
+	url = https://github.com/AgileRobots-APAC/diana_follower_controllers.git
+[submodule "services/input/diana-gello/src/third_party/gello_software"]
+	path = services/input/diana-gello/src/third_party/gello_software
+	url = https://github.com/AgileRobots-APAC/gello_software.git
