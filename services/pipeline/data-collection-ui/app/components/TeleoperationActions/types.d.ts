@@ -15,7 +15,7 @@ type ButtonSpec = {
       Icon: React.FunctionComponent<React.SVGProps<SVGSVGElement>>
       disabled: false
       options: SubmitOptions
-      payload: { [x in string]: unknown }
+      payload: Record<string, string>
     }
 )
 

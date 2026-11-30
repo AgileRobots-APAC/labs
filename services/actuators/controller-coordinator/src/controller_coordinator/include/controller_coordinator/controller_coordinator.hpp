@@ -17,10 +17,13 @@
 #include <atomic>
 #include <controller_manager_msgs/srv/list_controllers.hpp>
 #include <controller_manager_msgs/srv/list_hardware_components.hpp>
+#include <controller_manager_msgs/srv/list_hardware_interfaces.hpp>
 #include <controller_manager_msgs/srv/set_hardware_component_state.hpp>
 #include <controller_manager_msgs/srv/switch_controller.hpp>
 #include <franka_msgs/action/error_recovery.hpp>
 #include <franka_msgs/msg/franka_robot_state.hpp>
+#include <diana_msgs/msg/diana_robot_state.hpp>
+#include <diana_msgs/action/error_recovery.hpp>
 #include <lifecycle_msgs/msg/state.hpp>
 #include <memory>
 #include <mutex>
@@ -30,6 +33,11 @@
 #include <std_msgs/msg/string.hpp>
 #include <std_srvs/srv/trigger.hpp>
 #include <string>
+#include "controller_coordinator/torque_diagnostics.hpp"
+#include "controller_coordinator/robot_backend.hpp"
+#include "diana_robot.hpp"
+#include "franka_robot.hpp"
+#include "robot_backend.hpp"
 
 namespace controller_coordinator {
 
@@ -75,7 +83,7 @@ std::string to_string(CoordinatorState state);
  * - ~/start_operating: Trigger service to transition from Ready to Syncing
  * - ~/stop: Trigger service to transition to Idle from any state
  */
-class FrankaControllerCoordinator : public rclcpp::Node {
+class ControllerCoordinator : public rclcpp::Node {
  public:
   // --- ROS parameter defaults ---
   // Used as the default value when declaring ROS parameters and as fallback initialisers.
@@ -99,11 +107,18 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   // Cooldown after a failed autorecovery step before retrying.
   static constexpr std::chrono::milliseconds kAutorecoveryRetryBackoff{1000};
 
-  explicit FrankaControllerCoordinator(const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
-  virtual ~FrankaControllerCoordinator();
+  explicit ControllerCoordinator(const rclcpp::NodeOptions& options = rclcpp::NodeOptions());
+  virtual ~ControllerCoordinator();
   CoordinatorState get_state() const;
+  bool requires_stop_before_shutdown() const;
+  bool stop_before_shutdown() { return transition_to_idle(); }
 
  private:
+  friend class RobotBackend;
+  friend class FrankaRobot;
+  friend class DianaRobot;
+  std::unique_ptr<RobotBackend> robot_;
+    
   void handle_get_ready(const std::shared_ptr<std_srvs::srv::Trigger::Request> request,
                         std::shared_ptr<std_srvs::srv::Trigger::Response> response);
 
@@ -120,8 +135,6 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   bool transition_to_syncing();
   void transition_to_following();
   bool transition_to_idle();
-  bool transition_autorecovery_to_ready();
-  void monitor_autorecovery_cycle();
 
   bool switch_controllers(const std::vector<std::string>& activate_controllers,
                           const std::vector<std::string>& deactivate_controllers,
@@ -136,7 +149,6 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   bool is_hardware_interface_active(
     std::chrono::milliseconds probe_timeout = kProbeTimeout
   );
-  bool clear_robot_error();
   bool reactivate_hardware_interface(
     std::chrono::milliseconds probe_timeout = kProbeTimeout
   );
@@ -148,11 +160,12 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   void initialize_service_clients();
   void initialize_service_servers();
   void initialize_controller_state_subscriber();
-  void initialize_robot_state_subscriber();
-  void on_robot_state_received(const franka_msgs::msg::FrankaRobotState& msg);
+  void on_robot_mode_received(bool is_reflex);
   void publish_state();
 
   CoordinatorState current_state_;
+  std::string robot_family_;
+  std::string robot_type_;
   std::string ready_controller_name_;
   std::string operating_controller_name_;
   std::string controller_manager_namespace_;
@@ -167,8 +180,6 @@ class FrankaControllerCoordinator : public rclcpp::Node {
       list_hardware_components_client_;
   rclcpp::Client<controller_manager_msgs::srv::SetHardwareComponentState>::SharedPtr
       set_hardware_component_state_client_;
-  rclcpp_action::Client<franka_msgs::action::ErrorRecovery>::SharedPtr
-      error_recovery_client_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr get_ready_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr start_operating_service_;
   rclcpp::Service<std_srvs::srv::Trigger>::SharedPtr stop_service_;
@@ -178,14 +189,9 @@ class FrankaControllerCoordinator : public rclcpp::Node {
   rclcpp::TimerBase::SharedPtr state_publish_timer_;
   rclcpp::TimerBase::SharedPtr robot_state_monitor_timer_;
   rclcpp::Subscription<std_msgs::msg::String>::SharedPtr controller_state_subscriber_;
-  rclcpp::Subscription<franka_msgs::msg::FrankaRobotState>::SharedPtr robot_state_subscriber_;
   std::string last_controller_state_;
   // 0 if no robot_state message has been received since the last (re)activation.
   std::atomic<int64_t> last_robot_state_ns_{0};
-  std::optional<std::chrono::steady_clock::time_point> autorecovery_started_;
-  std::chrono::steady_clock::time_point autorecovery_retry_not_before_;
-  // Set when AUTORECOVERY was entered on the staleness-based guess
-  bool autorecovery_pending_hardware_deactivation_ = false;
   std::chrono::milliseconds autorecovery_timeout_{kDefaultAutorecoveryTimeout};
   rclcpp::CallbackGroup::SharedPtr client_callback_group_;
   rclcpp::CallbackGroup::SharedPtr service_callback_group_;

@@ -13,18 +13,18 @@ from std_msgs.msg import String  # type: ignore
 from std_srvs.srv import Trigger  # type: ignore
 
 from services.robot import BaseRobotService
+from services.robot_profiles import RobotProfile, create_robot_profile
 
 
 class FrankaRobotService(BaseRobotService):
-    """RobotService implementation for Franka robots.
+    """Collection-side robot service for registered robot models.
 
-    Manages ROS 2 communication with Franka FR3 controller coordinators:
-    subscribes to their state topics, exposes service-call helpers, and
-    publishes joint states for teleoperation and replay workflows.
+    Manages ROS 2 communication with controller coordinators using robot
+    profiles. The existing class name is retained for dependency compatibility.
     """
 
     def __init__(self, station_config: StationConfig) -> None:
-        """Initialize the Franka robot service and set up ROS 2 controller coordinator resources."""
+        """Initialize the robot service and set up ROS 2 controller coordinator resources."""
         self._controller_coordinator_clients: dict[str, dict[str, rclpy.client.Client]] = {}
         self._controller_coordinator_state_subscribers: dict[str, rclpy.subscription.Subscription] = {}
         self._controller_coordinator_state_callbacks: list[Callable[[str, str], None]] = []
@@ -32,46 +32,51 @@ class FrankaRobotService(BaseRobotService):
         self._state_changed = threading.Condition()
         self._state_callback_worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="cc_state_cb")
         super().__init__(station_config)  # triggers _initialize_ros2()
-        self._init_controller_coordinators()
+        try:
+            self._init_controller_coordinators()
+        except Exception:
+            self.cleanup()
+            raise
 
     def _init_controller_coordinators(self) -> None:
         """Initialize service clients and state subscribers for the controller coordinators.
 
-        One set of clients and one state subscriber per teleop robot with follower_device
-        "franka_fr3" is created. The station config validation ensures unique
-        (namespace, follower_device) pairs.
+        Registered arm models use their profile's coordinator paths. Other
+        devices (e.g. grippers) retain topic-only forwarding. Coordinator
+        namespaces must be unique, including when model aliases are used.
         """
         if self.node is None:
             logger.warning("ROS2 node not available, cannot initialize service clients")
             return
 
+        profiles: dict[str, RobotProfile] = {}
         for teleop_robot in self.station_config.embodiment.teleop_robots or []:
-            if teleop_robot.config.follower_device == "franka_fr3":
-                namespace = teleop_robot.config.namespace or ""
-                prefix = f"/{namespace}" if namespace else ""
+            device = teleop_robot.config.follower_device
+            if not RobotProfile.is_supported(device):
+                continue
+            namespace = (teleop_robot.config.namespace or "").strip("/")
+            if namespace in profiles:
+                raise ValueError(f"Multiple robot arms use controller coordinator namespace {namespace!r}")
+            profiles[namespace] = create_robot_profile(device)
 
-                self._controller_coordinator_clients[namespace] = {
-                    "get_ready": self.node.create_client(Trigger, f"{prefix}/controller_coordinator/get_ready"),
-                    "start_operating": self.node.create_client(
-                        Trigger, f"{prefix}/controller_coordinator/start_operating"
-                    ),
-                    "stop": self.node.create_client(Trigger, f"{prefix}/controller_coordinator/stop"),
-                    "start_autorecovery": self.node.create_client(
-                        Trigger, f"{prefix}/controller_coordinator/start_autorecovery"
-                    ),
-                }
+        for namespace, profile in profiles.items():
+            self._controller_coordinator_clients[namespace] = {
+                action: self.node.create_client(Trigger, profile.coordinator_path(namespace, action))
+                for action in ("get_ready", "start_operating", "stop", "start_autorecovery")
+            }
 
-                self.controller_coordinator_states[namespace] = "UNKNOWN"
-                qos = rclpy.qos.QoSProfile(
-                    depth=1,
-                    durability=rclpy.qos.DurabilityPolicy.TRANSIENT_LOCAL,
-                )
-                self._controller_coordinator_state_subscribers[namespace] = self.node.create_subscription(
-                    String,
-                    f"{prefix}/controller_coordinator/state",
-                    lambda msg, ns=namespace: self._on_controller_coordinator_state(ns, msg),
-                    qos,
-                )
+            self.controller_coordinator_states[namespace] = "UNKNOWN"
+            qos = rclpy.qos.QoSProfile(
+                depth=1,
+                durability=rclpy.qos.DurabilityPolicy.TRANSIENT_LOCAL,
+            )
+            self._controller_coordinator_state_subscribers[namespace] = self.node.create_subscription(
+                String,
+                profile.coordinator_path(namespace, "state"),
+                lambda msg, ns=namespace: self._on_controller_coordinator_state(ns, msg),
+                qos,
+            )
+            logger.info(f"Initialized {profile.family}/{profile.name} coordinator in namespace {namespace!r}")
 
     def cleanup(self) -> None:
         """Shut down the state callback worker and delegate to the base cleanup."""
@@ -200,6 +205,11 @@ class FrankaRobotService(BaseRobotService):
         """
         if self.node is None:
             raise RuntimeError("ROS2 node not available")
+        if not self._controller_coordinator_clients:
+            raise RuntimeError(
+                "No controller coordinators configured. Check follower_device in config_station.yml; "
+                f"supported robot models: {RobotProfile.supported_robots()}"
+            )
 
         num_coordinators = len(self._controller_coordinator_clients)
         logger.info(f"Triggering controller coordinator action {action!r} for {num_coordinators} coordinator(s)")

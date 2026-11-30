@@ -1,0 +1,13 @@
+LEFT:
+  namespace: "left"
+  robot_family: "diana"
+  robot_type: "diana7g2"
+  ready_controller: "gravity_compensation_controller"
+  operating_controller: "joint_follower_controller"
+
+RIGHT:
+  namespace: "right"
+  robot_family: "diana"
+  robot_type: "diana7g2"
+  ready_controller: "gravity_compensation_controller"
+  operating_controller: "joint_follower_controller"

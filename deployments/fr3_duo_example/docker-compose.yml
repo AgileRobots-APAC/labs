@@ -33,6 +33,8 @@ services:
       - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
     environment:
       <<: [*common-ros-env, *common-app-env]
+      #新增机器人型号验证env读取的内容
+      #ROBOT_TYPE: ${ROBOT_TYPE:-fr3}
       XAUTHORITY: /tmp/.docker.xauth
       DISPLAY: ${DISPLAY}
       TERM: ${TERM}

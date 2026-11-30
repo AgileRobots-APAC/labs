@@ -60,12 +60,12 @@ def get_data_recorder_repo() -> DataRecorderRepo:
 
 def get_raw_episode_repo() -> EpisodeRepo:
     """Get the raw episode repository instance (raw_episodes/)."""
-    return EpisodeRepo("/workspace/data/raw_episodes/")
+    return EpisodeRepo(load_data_collection_config().raw_data_path)
 
 
 def get_processed_episode_repo() -> EpisodeRepo:
     """Get the processed episode repository instance (processed_episodes/)."""
-    return EpisodeRepo("/workspace/data/processed_episodes/")
+    return EpisodeRepo(load_data_collection_config().processed_data_path)
 
 
 def get_task_repo(tasks_config: TasksConfig = Depends(get_tasks_config)) -> TaskRepo:

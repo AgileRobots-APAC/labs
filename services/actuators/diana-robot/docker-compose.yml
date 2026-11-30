@@ -1,0 +1,22 @@
+services:
+  diana-robot:
+    image: ${DOCKER_REGISTRY:-registry.localhost}/labs/diana-robot:${DOCKER_TAG:-latest}
+    build:
+      context: .
+      dockerfile: diana-robot.dockerfile
+      target: ${BUILD_TARGET:-dev}
+      args:
+        BUILD_TARGET: ${BUILD_TARGET:-dev}
+        BUILD_CREATED: ${BUILD_CREATED:-}
+        BUILD_VERSION: ${BUILD_VERSION:-}
+        GIT_COMMIT: ${GIT_COMMIT:-}
+        ROBOT_TYPE: ${ROBOT_TYPE:-diana3}
+        ROS2_VERSION: ${ROS2_VERSION:-humble}
+    container_name: diana-robot
+    network_mode: host
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    privileged: true
+    volumes:
+      - /etc/localtime:/etc/localtime:ro

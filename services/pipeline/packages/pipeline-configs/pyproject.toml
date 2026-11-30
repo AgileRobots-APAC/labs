@@ -3,7 +3,10 @@ name = "pipeline-configs"
 version = "0.1.0"
 description = "Shared config models for the pipeline services (station, policy contract, ...)."
 license = "Apache-2.0"
-requires-python = ">=3.12"
+# requires-python = ">=3.12"
+#add
+requires-python = ">=3.10"
+#add
 dependencies = [
     "pydantic>=2.11.7",
     "pydantic-yaml>=1.5.1",
@@ -33,14 +36,20 @@ testpaths = ["tests"]
 packages = ["src/pipeline_configs"]
 
 [tool.mypy]
-python_version = "3.12"
+# python_version = "3.12"
+#add
+python_version = "3.10"
+#add
 strict = true
 namespace_packages = true
 explicit_package_bases = true
 mypy_path = ["src"]
 
 [tool.ruff]
-target-version = "py312"
+# target-version = "py312"
+#add
+target-version = "py310"
+#add
 line-length = 120
 lint.select = [
     "F",   # Pyflakes (F) - Detects various errors

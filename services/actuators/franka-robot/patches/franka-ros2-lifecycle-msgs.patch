@@ -1,0 +1,65 @@
+From 46ea2b056553d9a15ba2baddd3af53880d1149cd Mon Sep 17 00:00:00 2001
+From: Mahesh Vattekatt <mahesh.vattekatt@franka.de>
+Date: Tue, 20 Oct 2026 17:54:10 +0200
+Subject: [PATCH] fix: include lifecycle_msgs in
+ mobile_fr3_duo_trajectory_controller
+
+Signed-off-by: Mahesh Vattekatt <mahesh.vattekatt@franka.de>
+---
+ mobile_fr3_duo_trajectory_controller/CMakeLists.txt            | 3 +++
+ mobile_fr3_duo_trajectory_controller/package.xml               | 1 +
+ .../src/mobile_fr3_duo_trajectory_controller.cpp               | 1 +
+ 3 files changed, 5 insertions(+)
+
+diff --git a/mobile_fr3_duo_trajectory_controller/CMakeLists.txt b/mobile_fr3_duo_trajectory_controller/CMakeLists.txt
+index c7aeb377f..c27b48bb7 100644
+--- a/mobile_fr3_duo_trajectory_controller/CMakeLists.txt
++++ b/mobile_fr3_duo_trajectory_controller/CMakeLists.txt
+@@ -18,6 +18,7 @@ endif()
+ 
+ find_package(control_msgs REQUIRED)
+ find_package(controller_interface REQUIRED)
++find_package(lifecycle_msgs REQUIRED)
+ find_package(rclcpp REQUIRED)
+ find_package(rclcpp_action REQUIRED)
+ find_package(trajectory_msgs REQUIRED)
+@@ -52,6 +53,7 @@ target_link_libraries(${PROJECT_NAME} PUBLIC
+ ament_target_dependencies(
+         ${PROJECT_NAME}
+         PUBLIC
++        lifecycle_msgs
+         rclcpp
+         rclcpp_action
+         rclcpp_lifecycle
+@@ -123,6 +125,7 @@ ament_export_libraries(
+ ament_export_dependencies(
+         control_msgs
+         controller_interface
++        lifecycle_msgs
+         rclcpp
+         rclcpp_lifecycle
+         realtime_tools
+diff --git a/mobile_fr3_duo_trajectory_controller/package.xml b/mobile_fr3_duo_trajectory_controller/package.xml
+index f228a9cad..21134990d 100644
+--- a/mobile_fr3_duo_trajectory_controller/package.xml
++++ b/mobile_fr3_duo_trajectory_controller/package.xml
+@@ -21,6 +21,7 @@
+   <depend>controller_interface</depend>
+   <depend>control_msgs</depend>
+   <depend>hardware_interface</depend>
++  <depend>lifecycle_msgs</depend>
+   <depend>rclcpp</depend>
+   <depend>rclcpp_action</depend>
+   <depend>rclcpp_lifecycle</depend>
+diff --git a/mobile_fr3_duo_trajectory_controller/src/mobile_fr3_duo_trajectory_controller.cpp b/mobile_fr3_duo_trajectory_controller/src/mobile_fr3_duo_trajectory_controller.cpp
+index e31eb3c54..edf13ac1c 100644
+--- a/mobile_fr3_duo_trajectory_controller/src/mobile_fr3_duo_trajectory_controller.cpp
++++ b/mobile_fr3_duo_trajectory_controller/src/mobile_fr3_duo_trajectory_controller.cpp
+@@ -18,6 +18,7 @@
+ #include <cmath>
+ #include <string>
+ 
++#include "lifecycle_msgs/msg/state.hpp"
+ #include "rclcpp_action/create_server.hpp"
+ 
+ namespace mobile_fr3_duo_trajectory_controller {

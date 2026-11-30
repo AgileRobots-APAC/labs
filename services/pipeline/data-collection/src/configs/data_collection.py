@@ -13,6 +13,7 @@ class DataCollectionConfig(BaseModel):
 
     url: str = "0.0.0.0:3001"
     device_status_poll_interval_sec: float = 0.5
+    raw_data_path: str = "/workspace/data/raw_episodes"
     processed_data_path: str = "/workspace/data/processed_episodes"
 
     @classmethod

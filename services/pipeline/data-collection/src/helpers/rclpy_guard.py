@@ -19,48 +19,62 @@ from __future__ import annotations
 import threading
 
 import rclpy
+from rclpy.signals import SignalHandlerOptions
 
 _guard_lock = threading.Lock()
 _initialized = False
 
+_shutdown_started = threading.Event()
+
+
+def is_shutting_down() -> bool:
+    """Return whether application shutdown has started."""
+    return _shutdown_started.is_set()
+
+
+def begin_shutdown() -> None:
+    """Prevent ROS initialization once application shutdown starts."""
+    with _guard_lock:
+        _shutdown_started.set()
+
 
 def is_initialized() -> bool:
-    """Return True if rclpy has already been initialized in this process.
-
-    This checks both the module-level flag and the rclpy runtime state.
-    """
-    return _initialized or (hasattr(rclpy, "ok") and rclpy.ok())
+    """Return the actual ROS context state."""
+    return bool(rclpy.ok())
 
 
 def safe_init(args: list[str] | None = None) -> None:
-    """Initialize rclpy only once per process.
-
-    This is thread-safe and idempotent.
-    """
+    """Initialize the ROS context without installing signal handlers."""
     global _initialized  # noqa: PLW0603
+
     with _guard_lock:
-        if _initialized:
+        if _shutdown_started.is_set():
+            raise RuntimeError("Application is shutting down; ROS initialization is forbidden")
+
+        if rclpy.ok():
             return
-        # rclpy.ok() may also indicate prior initialization; guard against both
-        if not (hasattr(rclpy, "ok") and rclpy.ok()):
-            if args is None:
-                rclpy.init()
-            else:
-                rclpy.init(args=args)
+
+        if _initialized:
+            raise RuntimeError(
+                "ROS context became invalid; automatic context reinitialization is forbidden"
+            )
+
+        rclpy.init(
+            args=args,
+            signal_handler_options=SignalHandlerOptions.NO,
+        )
         _initialized = True
 
 
 def safe_shutdown() -> None:
-    """Shutdown rclpy if the guard marked it as initialized.
-
-    This avoids shutting down a rclpy context that the process does not own.
-    """
+    """Shut down the context initialized by this helper."""
     global _initialized  # noqa: PLW0603
+
+    begin_shutdown()
+
     with _guard_lock:
-        if not _initialized:
-            return
         try:
-            if hasattr(rclpy, "ok") and rclpy.ok():
+            if _initialized and rclpy.ok():
                 rclpy.shutdown()
         finally:
             _initialized = False

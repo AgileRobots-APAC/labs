@@ -1,0 +1,241 @@
+x-ros-environment: &common-ros-env
+  ROS_DOMAIN_ID: 100
+  RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+  CYCLONEDDS_URI: file:///workspace/cyclonedds.xml
+
+x-app-environment: &common-app-env
+  LOG_LEVEL: INFO
+
+services:
+  data-collection:
+    image: registry.localhost/labs/data-collection:latest
+    container_name: data-collection
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    # Solution for dds connectivity between different containers (ipc and pid set to host)
+    # https://robotics.stackexchange.com/questions/87845/ros2-connectivity-across-docker-containers-via-host-driver
+    ipc: host
+    pid: host
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    volumes:
+      - /dev:/dev
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      - ./config_station.yml:/workspace/config_station.yml
+      - ./config_tasks.yml:/workspace/config_tasks.yml
+      - ./config_data_collection.yml:/workspace/config_data_collection.yml
+      - ${DATA_ROOT:-../../data}:/workspace/data
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+      XAUTHORITY: /tmp/.docker.xauth
+      DISPLAY: ${DISPLAY}
+      TERM: ${TERM}
+      #Convert the data in `.env` into environment variables within a container.
+      ROBOT_TYPE: ${ROBOT_TYPE:-diana7g2}
+      QT_X11_NO_MITSHM: 1
+      TF_CPP_MIN_LOG_LEVEL: 1
+
+  data-recorder:
+    image: registry.localhost/labs/data-recorder:latest
+    container_name: data-recorder
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    # Solution for dds connectivity between different containers (ipc and pid set to host)
+    # https://robotics.stackexchange.com/questions/87845/ros2-connectivity-across-docker-containers-via-host-driver
+    ipc: host
+    pid: host
+    shm_size: '1gb'
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${DATA_ROOT:-../../data}:/workspace/data
+      - ./config_station.yml:/workspace/config_station.yml
+      - ./config_data_recorder.yml:/workspace/config_data_recorder.yml
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+      ROBOT_TYPE: ${ROBOT_TYPE:-diana7g2}
+      DISPLAY: ${DISPLAY}
+
+  data-processor:
+    image: registry.localhost/labs/data-processor:latest
+    container_name: data-processor
+    network_mode: host
+    restart: unless-stopped
+    privileged: true
+    stdin_open: true
+    tty: true
+    environment:
+      <<: *common-app-env
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${DATA_ROOT:-../../data}:/workspace/data
+      - ./config_data_processor.yml:/workspace/config_data_processor.yml
+
+  diana-gello:
+    image: registry.localhost/labs/diana-gello:latest
+    container_name: diana-gello
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    ipc: host
+    pid: host
+    shm_size: '1gb'
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    volumes:
+      - /dev:/dev
+      - /etc/localtime:/etc/localtime:ro
+      - ./config_gello.yml:/workspace/config_gello.yml
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+      DISPLAY: ${DISPLAY}
+      QT_X11_NO_MITSH: '1'
+      XAUTHORITY: /tmp/.docker.xauth
+
+  diana-robot:
+    image: registry.localhost/labs/diana-robot:latest
+    container_name: diana-robot
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    # Solution for dds connectivity between different containers (ipc and pid set to host)
+    # https://robotics.stackexchange.com/questions/87845/ros2-connectivity-across-docker-containers-via-host-driver
+    ipc: host
+    pid: host
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ./config_diana_robot.yml:/workspace/config_diana_robot.yml
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+    cap_add:
+      - SYS_NICE
+    ulimits:
+      rtprio: 99
+      rttime: -1
+      memlock: 8428281856
+
+  robotiq-gripper:
+    image: registry.localhost/labs/robotiq-gripper:latest
+    container_name: robotiq-gripper
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    # Solution for dds connectivity between different containers (ipc and pid set to host)
+    # https://robotics.stackexchange.com/questions/87845/ros2-connectivity-across-docker-containers-via-host-driver
+    ipc: host
+    pid: host
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    volumes:
+      - /dev:/dev
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - ./config_robotiq_gripper.yml:/workspace/config_robotiq_gripper.yml
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+      FAKE_HARDWARE: false
+
+  # GPU-only (runtime: nvidia); gated behind the "gpu" compose profile, which the
+  # Taskfile enables automatically when the NVIDIA runtime is detected.
+  zed-camera-head:
+    image: registry.localhost/labs/zed-camera:latest
+    container_name: zed-camera-head
+    profiles: ["gpu"]
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    ipc: host
+    pid: host
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+      DISPLAY: ${DISPLAY}
+    volumes:
+      - /tmp/.X11-unix:/tmp/.X11-unix
+      - /usr/local/zed/resources:/usr/local/zed/resources
+      - /etc/localtime:/etc/localtime:ro
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+      - ./config_zed_camera.yml:/workspace/config_zed_camera.yml
+    runtime: nvidia
+
+  realsense-camera-wrist:
+    image: registry.localhost/labs/realsense-camera:latest
+    container_name: realsense-camera-wrist
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    ipc: host
+    pid: host
+    shm_size: '1gb'
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+      DISPLAY: ${DISPLAY}
+    volumes:
+      - /dev:/dev
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /etc/localtime:/etc/localtime:ro
+      - /tmp/.docker.xauth:/tmp/.docker.xauth:rw
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+      - ./config_realsense_camera.yml:/workspace/config_realsense_camera.yml
+
+  data-collection-ui:
+    image: registry.localhost/labs/data-collection-ui:latest
+    container_name: data-collection-ui
+    restart: unless-stopped
+    network_mode: host
+    volumes:
+      - ./config_data_collection.yml:/workspace/config_data_collection.yml
+
+  controller-coordinator:
+    image: registry.localhost/labs/controller-coordinator:latest
+    container_name: controller-coordinator
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    # Solution for dds connectivity between different containers (ipc and pid set to host)
+    # https://robotics.stackexchange.com/questions/87845/ros2-connectivity-across-docker-containers-via-host-driver
+    ipc: host
+    pid: host
+    shm_size: '1gb'
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    volumes:
+      - /dev:/dev
+      - /tmp/.X11-unix:/tmp/.X11-unix:rw
+      - /etc/localtime:/etc/localtime:ro
+      - ./config_controller_coordinator.yml:/workspace/config_controller_coordinator.yml
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+      XAUTHORITY: /tmp/.docker.xauth
+      DISPLAY: ${DISPLAY}
+      TERM: ${TERM}
+      ROBOT_TYPE: ${ROBOT_TYPE:-diana7g2}
+      QT_X11_NO_MITSHM: 1
+      TF_CPP_MIN_LOG_LEVEL: 1

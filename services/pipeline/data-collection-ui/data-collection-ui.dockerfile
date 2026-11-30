@@ -31,6 +31,7 @@ COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY react-router.config.ts vite.config.ts entrypoint.sh /workspace/
+COPY tsconfig*.json /workspace/
 COPY server.js ./
 COPY public/ ./public/
 COPY server/ ./server/

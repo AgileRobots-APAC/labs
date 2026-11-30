@@ -12,6 +12,10 @@ services:
         BUILD_CREATED: ${BUILD_CREATED:-}
         BUILD_VERSION: ${BUILD_VERSION:-}
         GIT_COMMIT: ${GIT_COMMIT:-}
+        #add
+        ROS_DISTRO: ${ROS_DISTRO:-jazzy}
+        ROS_PYTHON_VERSION: ${ROS_PYTHON_VERSION:-3.12}
+        #add
     container_name: data-collection
     network_mode: host
     restart: unless-stopped
