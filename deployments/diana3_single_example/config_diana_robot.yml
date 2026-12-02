@@ -1,6 +1,6 @@
 SINGLE:
   namespace: ""
-  robot_ip: "xxx.xxx.xxx.xxx"
+  robot_ip: "192.168.10.75"
   robot_type: "diana3"
   mock_hardware: false
   load_gripper: false

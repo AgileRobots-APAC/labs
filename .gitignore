@@ -255,9 +255,8 @@ __pycache__/
 .local-run/
 
 # Local environment settings
-.env
 .env.*
-!.env.example
+!/deployments/*_example/.env
 
 # Delivery packages and temporary backups
 *.tar.xz

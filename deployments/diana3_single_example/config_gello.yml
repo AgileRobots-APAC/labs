@@ -1,13 +1,13 @@
 SINGLE:
   namespace: "leader"
   # You can find the port by running `ls /dev/serial/by-id/` in the terminal.
-  com_port: "usb-ROBOTIS_OpenRB-150_xxxxx-if00"
+  com_port: "usb-ROBOTIS_OpenRB-150_46BEEC57503059384C2E3120FF072707-if00"
   robot_type: "diana3" # follower robot: fr3 | diana3 | diana7 | diana7g2
   num_arm_joints: 7
   joint_signs: [1, -1, 1, 1, 1, -1, 1]
   gripper: true
   assembly_offsets: [0.000, 0.000, 3.142, 3.142, 3.142, 1.571, 0] # rad
-  gripper_range_rad: [3.831, 5.051]
+  gripper_range_rad: [2.123, 3.343]
   # Optional Dynamixel control parameters for all arm joints (+ gripper):
   # Warning: If using the OpenRB-150 instead of the U2D2 communication converter,
   #          do not enable torque until an external 5V power supply is connected to the board's

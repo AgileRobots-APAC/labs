@@ -31,13 +31,13 @@ SHELL ["/bin/bash", "-c"]
 # Clone and build franka_ros2 and its dependencies 
 RUN mkdir -p /workspace/src/third_party && \
     cd /workspace/src/third_party && \
-    git clone https://github.com/frankarobotics/franka_ros2.git -b v3.5.3 && \
+    git clone https://github.com/frankarobotics/franka_ros2.git -b v3.6.1 && \
     vcs import < franka_ros2/dependency.repos && \
     find . -name ".git" -type d -execdir git submodule update --init --recursive \;
 
-COPY patches/franka-ros2-lifecycle-msgs.patch /tmp/franka-ros2-lifecycle-msgs.patch
+#COPY patches/franka-ros2-lifecycle-msgs.patch /tmp/franka-ros2-lifecycle-msgs.patch
 
-RUN git -C /workspace/src/third_party/franka_ros2 apply /tmp/franka-ros2-lifecycle-msgs.patch
+#RUN git -C /workspace/src/third_party/franka_ros2 apply /tmp/franka-ros2-lifecycle-msgs.patch
 
 # Install dependencies and build third-party packages 
 RUN apt-get update && \

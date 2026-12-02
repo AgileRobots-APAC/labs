@@ -59,7 +59,7 @@ def read_dotenv(path):
 dotenv_values = read_dotenv(".env")
 diana_build_args = dict(
     common_build_args,
-    ROS2_VERSION=os.getenv("ROS2_VERSION", dotenv_values.get("ROS2_VERSION", "humble")),
+    ROS2_VERSION=os.getenv("ROS2_VERSION", dotenv_values.get("ROS2_VERSION", "jazzy")),
     ROBOT_TYPE=os.getenv("ROBOT_TYPE", dotenv_values.get("ROBOT_TYPE", "diana7g2")),
 )
 
