@@ -1,7 +1,7 @@
 SINGLE:
   namespace: "leader"
   # You can find the port by running `ls /dev/serial/by-id/` in the terminal.
-  com_port: "usb-ROBOTIS_OpenRB-150_46BEEC57503059384C2E3120FF072707-if00"
+  com_port: "usb-ROBOTIS_OpenRB-150_xxxxx-if00"
   robot_type: "diana3" # follower robot: fr3 | diana3 | diana7 | diana7g2
   num_arm_joints: 7
   joint_signs: [1, -1, 1, 1, 1, -1, 1]

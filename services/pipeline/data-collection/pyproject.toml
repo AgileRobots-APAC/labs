@@ -8,7 +8,10 @@ version = "0.1.0"
 #add
 readme = "README.md"
 license = "Apache-2.0"
-requires-python = ">=3.12"
+# requires-python = ">=3.12"
+#add
+requires-python = ">=3.10"
+#add
 dependencies = [
     "docker>=7.1.0",
     "dotenv>=0.9.9",
@@ -56,7 +59,10 @@ dev = [
 ]
 
 [tool.mypy]
-python_version = "3.12"
+# python_version = "3.12"
+#add
+python_version = "3.10"
+#add
 strict = true
 namespace_packages = true # Use the correct namespace package options
 explicit_package_bases = true # Use the correct namespace package options
@@ -75,7 +81,10 @@ python_classes = "Test*"
 python_functions = "test_*"
 
 [tool.ruff]
-target-version = "py312"
+# target-version = "py312"
+#add
+target-version = "py310"
+#add
 line-length = 120
 lint.select = [
     "F",   # Pyflakes (F) - Detects various errors

@@ -1,6 +1,9 @@
 version = 1
 revision = 3
-requires-python = ">=3.12"
+# requires-python = ">=3.12"
+#add
+requires-python = ">=3.10"
+#add
 resolution-markers = [
 #     "sys_platform == 'darwin'",
 #     "platform_machine == 'aarch64' and sys_platform == 'linux'",
