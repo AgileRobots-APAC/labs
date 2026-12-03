@@ -12,8 +12,7 @@ services:
         GIT_COMMIT: ${GIT_COMMIT:-}
         ROBOT_TYPE: ${ROBOT_TYPE:-diana3}
         ROS2_VERSION: ${ROS2_VERSION:-jazzy}
-      secrets:
-        - gitlab_netrc
+
     container_name: diana-robot
     network_mode: host
     restart: unless-stopped

@@ -13,8 +13,7 @@ services:
         BUILD_CREATED: ${BUILD_CREATED:-}
         BUILD_VERSION: ${BUILD_VERSION:-}
         GIT_COMMIT: ${GIT_COMMIT:-}
-      secrets:
-        - gitlab_netrc
+
     container_name: controller-coordinator
     network_mode: host
     restart: unless-stopped

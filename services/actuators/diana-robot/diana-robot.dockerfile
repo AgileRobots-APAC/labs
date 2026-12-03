@@ -40,7 +40,7 @@ ENV ROBOT_TYPE=${ROBOT_TYPE}
 RUN --mount=type=secret,id=gitlab_netrc,target=/root/.netrc,required=true \
     mkdir -p /workspace/src/third_party && \
     cd /workspace/src/third_party && \
-    git clone http://10.11.0.11/agileapac/dianaros2/diana_ros2.git -b jazzy && \
+    git clone https://github.com/AgileRobots-APAC/diana_ros2.git -b 0.2.0 && \
     vcs import diana_ros2 < diana_ros2/dependency.repos && \
     diana_ros2/scripts/select_diana_arm.sh ${ROBOT_TYPE} && \
     find . -name ".git" -type d -execdir git submodule update --init --recursive \;
