@@ -8,10 +8,7 @@ version = "0.1.0"
 #add
 readme = "README.md"
 license = "Apache-2.0"
-# requires-python = ">=3.12"
-#add
-requires-python = ">=3.10"
-#add
+requires-python = ">=3.12"
 dependencies = [
     "docker>=7.1.0",
     "dotenv>=0.9.9",
@@ -24,6 +21,7 @@ dependencies = [
     "numpy<2",
     "opencv-python-headless>=4.11.0.86",
     "pipeline-configs",
+    "pipeline-episodes",
     "pydantic>=2.11.7",
     "pydantic-settings>=2.10.1",
     "pydantic-yaml>=1.5.1",
@@ -42,6 +40,7 @@ package = false
 
 [tool.uv.sources]
 pipeline-configs = { path = "../packages/pipeline-configs", editable = true }
+pipeline-episodes = { path = "../packages/pipeline-episodes", editable = true }
 
 [dependency-groups]
 dev = [
@@ -57,10 +56,7 @@ dev = [
 ]
 
 [tool.mypy]
-# python_version = "3.12"
-#add
-python_version = "3.10"
-#add
+python_version = "3.12"
 strict = true
 namespace_packages = true # Use the correct namespace package options
 explicit_package_bases = true # Use the correct namespace package options
@@ -79,10 +75,7 @@ python_classes = "Test*"
 python_functions = "test_*"
 
 [tool.ruff]
-# target-version = "py312"
-#add
-target-version = "py310"
-#add
+target-version = "py312"
 line-length = 120
 lint.select = [
     "F",   # Pyflakes (F) - Detects various errors
