@@ -66,7 +66,7 @@ robot_profile = decode_json(local(
     [
         "python3", robot_profile_script,
         "--robot-type", os.getenv("ROBOT_TYPE", dotenv_values.get("ROBOT_TYPE", "diana7g2")),
-        "--ros-version", os.getenv("ROS2_VERSION", dotenv_values.get("ROS2_VERSION", "humble")),
+        "--ros-version", os.getenv("ROS2_VERSION", dotenv_values.get("ROS2_VERSION", "jazzy")),
     ],
     quiet=True,
     echo_off=True,

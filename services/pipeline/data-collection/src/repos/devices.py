@@ -11,8 +11,7 @@ from datetime import datetime, timezone
 from typing import Any
 
 from loguru import logger
-
-from models.device import DeviceStatus, DeviceType
+from pipeline_episodes import DeviceStatus, DeviceType
 
 
 @dataclass

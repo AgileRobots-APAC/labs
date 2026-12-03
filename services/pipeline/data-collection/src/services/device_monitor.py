@@ -14,10 +14,7 @@ from __future__ import annotations
 
 import threading
 import time
-# from datetime import UTC, datetime
-#add
 from datetime import datetime, timezone
-#add
 
 import rclpy
 from fastapi import FastAPI
@@ -31,15 +28,14 @@ from pipeline_configs.station import (
     TeleopRobotConfig,
     ZedCameraConfig,
 )
+from pipeline_episodes import DeviceStatus, DeviceType
 from rclpy.node import Node
 from rclpy.topic_endpoint_info import TopicEndpointInfo
 
 from configs.data_collection import DataCollectionConfig
-# from helpers.rclpy_guard import safe_init
-#add
+
 from helpers.rclpy_guard import is_shutting_down, safe_init
-#add
-from models.device import DeviceStatus, DeviceType
+
 from repos.devices import DeviceRecord, DeviceRepo
 
 

@@ -6,31 +6,21 @@ collection-side coordinator interfaces. They do not implement hardware control.
 
 from __future__ import annotations
 
-#add
 import argparse
 import json
 import os
 import shlex
 from pathlib import Path
-#add
 
 from typing import ClassVar
 
-
-#add
 # Allowed build configurations are not proof of runtime compatibility.
 ROS_VERSION_PROFILES: dict[str, dict[str, str]] = {
-    "humble": {
-        "ROS_DISTRO": "humble",
-        "ROS_PYTHON_VERSION": "3.10",
-    },
     "jazzy": {
         "ROS_DISTRO": "jazzy",
         "ROS_PYTHON_VERSION": "3.12",
     },
 }
-#add
-
 
 class RobotProfile:
     """Base profile; subclasses register automatically under their name and aliases."""
@@ -124,7 +114,7 @@ class DianaProfile(RobotProfile):
     """Shared collection-side coordinator contract for Diana models."""
 
     FAMILY = "diana"
-    SUPPORTED_ROS = ("humble", "jazzy")
+    SUPPORTED_ROS = ("jazzy",)
 
 
 class Diana3Profile(DianaProfile):

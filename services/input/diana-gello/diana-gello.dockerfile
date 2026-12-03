@@ -135,7 +135,7 @@ RUN --mount=type=cache,target=/root/.cache/uv \
     --mount=type=bind,source=uv.lock,target=uv.lock \
     --mount=type=bind,source=pyproject.toml,target=pyproject.toml \
     uv export -o requirements.txt && \
-    uv pip sync requirements.txt --system
+    uv pip sync requirements.txt --system --break-system-packages
 
 # Build diana_gello_state_publisher
 SHELL ["/bin/bash", "-c"]

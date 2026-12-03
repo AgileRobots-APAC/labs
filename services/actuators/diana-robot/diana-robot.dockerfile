@@ -1,7 +1,7 @@
 ####################################################################################################
 # Stage: deps
 ARG UV_VERSION=0.8.22
-ARG ROS2_VERSION=humble
+ARG ROS2_VERSION=jazzy
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} as uv
 
 FROM ros:${ROS2_VERSION}-ros-base AS deps
@@ -28,15 +28,19 @@ RUN apt-get update \
 
 WORKDIR /workspace
 
-ENV PYTHONPATH="/opt/ros/${ROS2_VERSION}/lib/python3.12/site-packages:/opt/ros/${ROS2_VERSION}/lib/python3.10/site-packages:${PYTHONPATH}:/workspace/src"
+ENV PYTHONPATH="/opt/ros/${ROS2_VERSION}/lib/python3.12/site-packages:${PYTHONPATH}:/workspace/src"
 
 SHELL ["/bin/bash", "-c"]
 ARG ROBOT_TYPE=diana3
 ENV ROBOT_TYPE=${ROBOT_TYPE}
 # Clone and build diana_ros2 and its dependencies 
-RUN mkdir -p /workspace/src/third_party && \
+# RUN mkdir -p /workspace/src/third_party && \
+#     cd /workspace/src/third_party && \
+    #git clone https://github.com/AgileRobots-APAC/diana_ros2.git -b 0.1.0 && \
+RUN --mount=type=secret,id=gitlab_netrc,target=/root/.netrc,required=true \
+    mkdir -p /workspace/src/third_party && \
     cd /workspace/src/third_party && \
-    git clone https://github.com/AgileRobots-APAC/diana_ros2.git -b 0.1.0 && \
+    git clone http://10.11.0.11/agileapac/dianaros2/diana_ros2.git -b jazzy && \
     vcs import diana_ros2 < diana_ros2/dependency.repos && \
     diana_ros2/scripts/select_diana_arm.sh ${ROBOT_TYPE} && \
     find . -name ".git" -type d -execdir git submodule update --init --recursive \;
