@@ -20,19 +20,14 @@ WORKDIR /workspace
 
 SHELL ["/bin/bash", "-c"]
 
-# RUN mkdir -p \
-RUN --mount=type=secret,id=gitlab_netrc,target=/root/.netrc,required=true \
-    mkdir -p \
+RUN mkdir -p \
         /workspace/src/third_party/franka_ros2 \
         /workspace/src/third_party/diana_ros2 && \
     git clone --depth 1 --branch v3.6.1 \
         https://github.com/frankarobotics/franka_ros2.git \
         /tmp/coordinator-franka-source && \
-    # git clone --depth 1 --branch 0.1.0 \
-    #     https://github.com/AgileRobots-APAC/diana_ros2.git \
-    #     /tmp/coordinator-diana-source && \
     git clone --depth 1 --branch jazzy \
-        http://10.11.0.11/agileapac/dianaros2/diana_ros2.git \
+        https://github.com/AgileRobots-APAC/diana_ros2.git \
         /tmp/coordinator-diana-source && \
     cp -a /tmp/coordinator-franka-source/franka_msgs \
         /workspace/src/third_party/franka_ros2/franka_msgs && \
