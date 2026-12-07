@@ -21,6 +21,8 @@ services:
       args:
         ROS2_VERSION: ${ROS2_VERSION:-jazzy}
         ROBOT_TYPE: diana3
+      secrets:
+        - gitlab_netrc
     volumes:
       - ./config_diana3_leader.yml:/workspace/config_diana_robot.yml:ro
     command:
@@ -42,5 +44,11 @@ services:
       args:
         ROS2_VERSION: ${ROS2_VERSION:-jazzy}
         ROBOT_TYPE: diana7g2
+      secrets:
+        - gitlab_netrc
     volumes:
       - ./config_diana7g2_follower.yml:/workspace/config_diana_robot.yml:ro
+
+secrets:
+  gitlab_netrc:
+    file: "${HOME}/.config/labs/gitlab.netrc"
