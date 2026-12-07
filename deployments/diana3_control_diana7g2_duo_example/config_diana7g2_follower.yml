@@ -1,0 +1,23 @@
+LEFT:
+  namespace: follower_left
+  robot_ip: "192.168.10.76"
+  robot_type: diana7g2
+  mock_hardware: false
+  load_gripper: false
+  controller_names:
+    - joint_follower_controller
+  target_topic_name: "/leader_left/diana/joint_states"
+  sync_after_activation: true
+  activate_controller: false
+
+RIGHT:
+  namespace: follower_right
+  robot_ip: "192.168.10.78"
+  robot_type: diana7g2
+  mock_hardware: false
+  load_gripper: false
+  controller_names:
+    - joint_follower_controller
+  target_topic_name: "/leader_right/diana/joint_states"
+  sync_after_activation: true
+  activate_controller: false

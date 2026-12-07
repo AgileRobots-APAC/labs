@@ -1,0 +1,46 @@
+x-diana-runtime: &diana-runtime
+  network_mode: host
+  privileged: true
+  stop_signal: SIGINT
+  environment:
+    ROS_DOMAIN_ID: "94"
+    RMW_IMPLEMENTATION: rmw_cyclonedds_cpp
+  ulimits:
+    rtprio: 99
+    rttime: -1
+    memlock: 8428281856
+
+services:
+  diana3-leader:
+    <<: *diana-runtime
+    image: labs/diana-robot:diana3-jazzy-duo
+    build:
+      context: ../../services/actuators/diana-robot
+      dockerfile: diana-robot.dockerfile
+      target: leader-dev
+      args:
+        ROS2_VERSION: ${ROS2_VERSION:-jazzy}
+        ROBOT_TYPE: diana3
+    volumes:
+      - ./config_diana3_leader.yml:/workspace/config_diana_robot.yml:ro
+    command:
+      - /bin/bash
+      - -c
+      - >-
+        source /opt/ros/jazzy/setup.bash &&
+        source /workspace/src/install/setup.bash &&
+        exec ros2 launch diana_leader_controllers leader.launch.py
+        config_file:=/workspace/config_diana_robot.yml
+
+  diana7g2-follower:
+    <<: *diana-runtime
+    image: labs/diana-robot:diana7g2-jazzy-duo
+    build:
+      context: ../../services/actuators/diana-robot
+      dockerfile: diana-robot.dockerfile
+      target: dev
+      args:
+        ROS2_VERSION: ${ROS2_VERSION:-jazzy}
+        ROBOT_TYPE: diana7g2
+    volumes:
+      - ./config_diana7g2_follower.yml:/workspace/config_diana_robot.yml:ro

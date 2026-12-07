@@ -91,6 +91,17 @@ ENV BUILD_CREATED=$BUILD_CREATED \
 
 CMD ["./entrypoint.sh"]
 
+FROM dev AS leader-dev
+
+COPY src/third_party/diana_leader_controllers /workspace/src/third_party/diana_leader_controllers
+
+RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
+    source /workspace/src/install/setup.bash && \
+    cd /workspace/src && \
+    colcon build --symlink-install \
+        --packages-select diana_leader_controllers \
+        --cmake-args -DCMAKE_BUILD_TYPE=Release
+
 ####################################################################################################
 # Stage: prod
 FROM deps AS prod

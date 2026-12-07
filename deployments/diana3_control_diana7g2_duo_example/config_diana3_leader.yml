@@ -1,0 +1,21 @@
+LEFT:
+  namespace: leader_left
+  robot_ip: "192.168.10.75"
+  robot_type: diana3
+  mock_hardware: false
+  load_gripper: false
+  controller_names:
+    - gravity_compensation_controller
+  target_topic_name: ""
+  activate_controller: false
+
+RIGHT:
+  namespace: leader_right
+  robot_ip: "192.168.10.77"
+  robot_type: diana3
+  mock_hardware: false
+  load_gripper: false
+  controller_names:
+    - gravity_compensation_controller
+  target_topic_name: ""
+  activate_controller: false
