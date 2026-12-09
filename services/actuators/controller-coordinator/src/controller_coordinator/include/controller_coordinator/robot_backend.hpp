@@ -11,7 +11,6 @@
 
 #include <rclcpp/rclcpp.hpp>
 #include <rclcpp_action/rclcpp_action.hpp>
-#include <std_msgs/msg/string.hpp>
 #include <std_srvs/srv/trigger.hpp>
 
 namespace controller_coordinator {
@@ -30,17 +29,11 @@ class RobotBackend {
   // Called after the shared callback groups and clients are initialized.
   virtual void initialize() = 0;
 
-  // The shared coordinator calls these three methods while holding state_mutex_.
+  // The shared coordinator calls these hooks while holding state_mutex_.
   // Implementations must not acquire the same mutex again.
   virtual bool before_ready();
   virtual bool after_ready();
   virtual bool before_syncing();
-
-  // Called before shared controller state handling.
-  // true: the message was handled; the shared coordinator returns immediately.
-  // false: continue with shared state handling.
-  virtual bool handle_controller_state(
-      const std_msgs::msg::String& msg);
 
   // The shared coordinator updates the state message receive time first.
   // The caller does not hold state_mutex_.

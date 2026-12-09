@@ -42,11 +42,6 @@ bool RobotBackend::before_syncing() {
   return true;
 }
 
-bool RobotBackend::handle_controller_state(
-    const std_msgs::msg::String&) {
-  return false;
-}
-
 void RobotBackend::on_reflex() {
   auto& c = coordinator_;
   std::lock_guard<std::mutex> lock(c.state_mutex_);
@@ -212,6 +207,10 @@ void RobotBackend::monitor() {
     return;
   }
 
+  if (state == CoordinatorState::READY && !c.use_arm_leader_controller_) {
+    return;
+  }
+
   const std::string& controller_to_check =
       state == CoordinatorState::READY
           ? c.ready_controller_name_
@@ -283,6 +282,10 @@ void RobotBackend::enter_autorecovery_locked(
 
 bool RobotBackend::transition_autorecovery_to_ready() {
   auto& c = coordinator_;
+
+  if (!c.use_arm_leader_controller_) {
+    return stop();
+  }
 
   RCLCPP_INFO(
       c.get_logger(),

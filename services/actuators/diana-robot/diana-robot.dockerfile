@@ -56,7 +56,7 @@ RUN apt-get update && \
 
 ####################################################################################################
 # Stage: dev
-FROM deps AS dev
+FROM deps AS dev-base
 
 # Add development and debugging tools
 RUN apt-get update && \
@@ -68,6 +68,28 @@ RUN apt-get update && \
     && apt-get clean && \
     rm -rf /var/lib/apt/lists/*
 
+COPY entrypoint.sh entrypoint.sh
+
+ARG BUILD_CREATED
+ARG BUILD_TARGET
+ARG BUILD_VERSION
+ARG GIT_COMMIT
+LABEL \
+    de.agile.image.build-target=$BUILD_TARGET \
+    de.agile.image.created=$BUILD_CREATED \
+    de.agile.image.git-commit=$GIT_COMMIT \
+    de.agile.image.title="Diana Robot Follower" \
+    de.agile.image.version=$BUILD_VERSION \
+    de.agile.service.name="diana-robot"
+ENV BUILD_CREATED=$BUILD_CREATED \
+    BUILD_TARGET=$BUILD_TARGET \
+    BUILD_VERSION=$BUILD_VERSION \
+    GIT_COMMIT=$GIT_COMMIT
+
+CMD ["./entrypoint.sh"]
+
+FROM dev-base AS dev
+
 COPY src/third_party/diana_follower_controllers /workspace/src/third_party/diana_follower_controllers
 
 RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
@@ -75,6 +97,25 @@ RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
     cd /workspace/src && \
     colcon build --symlink-install --packages-select diana_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
 
+FROM dev-base AS leader-dev
+
+COPY src/third_party/diana_leader_controllers /workspace/src/third_party/diana_leader_controllers
+
+RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
+    source /workspace/src/install/setup.bash && \
+    cd /workspace/src && \
+    colcon build --symlink-install \
+        --packages-select diana_leader_controllers \
+        --cmake-args -DCMAKE_BUILD_TYPE=Release
+
+COPY --chmod=755 entrypoint-leader.sh entrypoint.sh
+
+LABEL de.agile.image.title="Diana Robot Leader"
+
+####################################################################################################
+# Stage: prod
+FROM deps AS prod-base
+
 COPY entrypoint.sh entrypoint.sh
 
 ARG BUILD_CREATED
@@ -95,9 +136,21 @@ ENV BUILD_CREATED=$BUILD_CREATED \
 
 CMD ["./entrypoint.sh"]
 
-####################################################################################################
-# Stage: prod
-FROM deps AS prod
+FROM prod-base AS leader-prod
+
+COPY src/third_party/diana_leader_controllers /workspace/src/third_party/diana_leader_controllers
+
+RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
+    source /workspace/src/install/setup.bash && \
+    cd /workspace/src && \
+    colcon build --packages-select diana_leader_controllers \
+        --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+
+COPY --chmod=755 entrypoint-leader.sh entrypoint.sh
+
+LABEL de.agile.image.title="Diana Robot Leader"
+
+FROM prod-base AS prod
 
 COPY src/third_party/diana_follower_controllers /workspace/src/third_party/diana_follower_controllers
 
@@ -105,23 +158,3 @@ RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
     source /workspace/src/install/setup.bash && \
     cd /workspace/src && \
     colcon build --packages-select diana_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
-
-COPY entrypoint.sh entrypoint.sh
-
-ARG BUILD_CREATED
-ARG BUILD_TARGET
-ARG BUILD_VERSION
-ARG GIT_COMMIT
-LABEL \
-    de.agile.image.build-target=$BUILD_TARGET \
-    de.agile.image.created=$BUILD_CREATED \
-    de.agile.image.git-commit=$GIT_COMMIT \
-    de.agile.image.title="Diana Robot Follower" \
-    de.agile.image.version=$BUILD_VERSION \
-    de.agile.service.name="diana-robot"
-ENV BUILD_CREATED=$BUILD_CREATED \
-    BUILD_TARGET=$BUILD_TARGET \
-    BUILD_VERSION=$BUILD_VERSION \
-    GIT_COMMIT=$GIT_COMMIT
-
-CMD ["./entrypoint.sh"]
