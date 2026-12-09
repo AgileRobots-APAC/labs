@@ -1,0 +1,29 @@
+LEADER_LEFT:
+  namespace: "leader_left"
+  robot_family: "diana"
+  robot_type: "diana7g2"
+  ready_controller: "move_to_position_controller"
+  operating_controller: "joint_leader_controller"
+
+# LEADER_RIGHT:
+#   namespace: "leader_right"
+#   robot_family: "diana"
+#   robot_type: "diana7g2"
+#   ready_controller: "move_to_position_controller"
+#   operating_controller: "joint_leader_controller"
+
+FOLLOWER_LEFT:
+  namespace: "follower_left"
+  robot_family: "diana"
+  robot_type: "diana3"
+  ready_controller: "move_to_position_controller"
+  operating_controller: "joint_follower_controller"
+  paired_leader_namespace: "leader_left"
+  alignment_position_tolerances_rad: [0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02]
+
+# FOLLOWER_RIGHT:
+#   namespace: "follower_right"
+#   robot_family: "diana"
+#   robot_type: "diana3"
+#   ready_controller: "move_to_position_controller"
+#   operating_controller: "joint_follower_controller"

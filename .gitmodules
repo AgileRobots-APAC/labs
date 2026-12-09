@@ -23,4 +23,3 @@
 [submodule "services/actuators/diana-robot/src/third_party/diana_leader_controllers/src"]
 	path = services/actuators/diana-robot/src/third_party/diana_leader_controllers/src
 	url = http://10.11.0.11/agileapac/dianaros2/diana_leader_controllers.git
-	branch = main

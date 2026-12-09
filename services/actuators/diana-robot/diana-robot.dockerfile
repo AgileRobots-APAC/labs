@@ -108,7 +108,7 @@ RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
 
 ####################################################################################################
 # Stage: prod
-FROM deps AS prod
+FROM deps AS prod-base
 
 COPY src/third_party/diana_follower_controllers /workspace/src/third_party/diana_follower_controllers
 
@@ -136,3 +136,15 @@ ENV BUILD_CREATED=$BUILD_CREATED \
     GIT_COMMIT=$GIT_COMMIT
 
 CMD ["./entrypoint.sh"]
+
+FROM prod-base AS leader-prod
+
+COPY src/third_party/diana_leader_controllers /workspace/src/third_party/diana_leader_controllers
+
+RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
+    source /workspace/src/install/setup.bash && \
+    cd /workspace/src && \
+    colcon build --packages-select diana_leader_controllers \
+        --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+
+FROM prod-base AS prod

@@ -360,14 +360,16 @@ bool ControllerCoordinator::transition_to_ready() {
     return false;
   }
 
-  if (current_state_ == CoordinatorState::FOLLOWING ||
-      current_state_ == CoordinatorState::SYNCING) {
+  const bool use_local_ready = robot_->uses_local_ready_controller();
+  if (use_local_ready &&
+      (current_state_ == CoordinatorState::FOLLOWING ||
+       current_state_ == CoordinatorState::SYNCING)) {
     // Deactivate the operating controller and activate the ready controller.
     if (!switch_controllers({ready_controller_name_}, {operating_controller_name_}, false)) {
       RCLCPP_ERROR(this->get_logger(), "Failed to switch from operating to ready controller");
       return false;
     }
-  } else {
+  } else if (use_local_ready) {
     if (!wait_for_controller_loaded(ready_controller_name_)) {
       return false;
     }
@@ -416,18 +418,24 @@ bool ControllerCoordinator::transition_to_syncing() {
     return false;
   }
 
-  if (!switch_controllers({operating_controller_name_}, {ready_controller_name_})) {
+  const bool use_local_ready = robot_->uses_local_ready_controller();
+  std::vector<std::string> deactivate_controllers;
+  if (use_local_ready) {
+    deactivate_controllers.push_back(ready_controller_name_);
+  }
+  if (!switch_controllers({operating_controller_name_}, deactivate_controllers)) {
     RCLCPP_ERROR(this->get_logger(), "Failed to switch to operating controller");
     return false;
   }
 
   // If the controller already reported FOLLOWING (e.g. sync_after_activation is disabled),
   // transition directly to FOLLOWING without publishing the transient SYNCING state.
-  if (last_controller_state_ == "FOLLOWING") {
+  if (use_local_ready && last_controller_state_ == "FOLLOWING") {
     current_state_ = CoordinatorState::FOLLOWING;
   } else {
     current_state_ = CoordinatorState::SYNCING;
   }
+  robot_->after_syncing();
   publish_state();
   return true;
 }

@@ -5,12 +5,12 @@ LEADER_LEFT:
   ready_controller: "move_to_position_controller"
   operating_controller: "joint_leader_controller"
 
-LEADER_RIGHT:
-  namespace: "leader_right"
-  robot_family: "diana"
-  robot_type: "diana3"
-  ready_controller: "move_to_position_controller"
-  operating_controller: "joint_leader_controller"
+# LEADER_RIGHT:
+#   namespace: "leader_right"
+#   robot_family: "diana"
+#   robot_type: "diana3"
+#   ready_controller: "move_to_position_controller"
+#   operating_controller: "joint_leader_controller"
 
 FOLLOWER_LEFT:
   namespace: "follower_left"
@@ -18,10 +18,11 @@ FOLLOWER_LEFT:
   robot_type: "diana7g2"
   ready_controller: "move_to_position_controller"
   operating_controller: "joint_follower_controller"
+  paired_leader_namespace: "leader_left"
 
-FOLLOWER_RIGHT:
-  namespace: "follower_right"
-  robot_family: "diana"
-  robot_type: "diana7g2"
-  ready_controller: "move_to_position_controller"
-  operating_controller: "joint_follower_controller"
+# FOLLOWER_RIGHT:
+#   namespace: "follower_right"
+#   robot_family: "diana"
+#   robot_type: "diana7g2"
+#   ready_controller: "move_to_position_controller"
+#   operating_controller: "joint_follower_controller"

@@ -2,6 +2,7 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "controller_coordinator/robot_backend.hpp"
+#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <mutex>
@@ -171,6 +172,35 @@ bool RobotBackend::stop() {
   return true;
 }
 
+bool RobotBackend::deactivate_active_motion_controllers() {
+  auto& c = coordinator_;
+  const std::vector<std::string> motion_controllers{
+      c.ready_controller_name_, c.operating_controller_name_};
+  std::vector<std::string> active_controllers;
+  for (const auto& name : motion_controllers) {
+    const auto active = c.is_controller_active(name);
+    if (!active.has_value()) {
+      return false;
+    }
+    if (*active && std::find(active_controllers.begin(), active_controllers.end(),
+                             name) == active_controllers.end()) {
+      active_controllers.push_back(name);
+    }
+  }
+
+  if (active_controllers.empty()) {
+    return true;
+  }
+  if (!c.switch_controllers({}, active_controllers, false)) {
+    return false;
+  }
+
+  return std::none_of(motion_controllers.begin(), motion_controllers.end(),
+                      [&c](const std::string& name) {
+                        return c.is_controller_active(name).value_or(true);
+                      });
+}
+
 void RobotBackend::monitor() {
   auto& c = coordinator_;
 
@@ -209,6 +239,10 @@ void RobotBackend::monitor() {
         to_string(state).c_str());
 
     enter_autorecovery_locked(false);
+    return;
+  }
+
+  if (state == CoordinatorState::READY && !uses_local_ready_controller()) {
     return;
   }
 
@@ -282,6 +316,10 @@ void RobotBackend::enter_autorecovery_locked(
 }
 
 bool RobotBackend::transition_autorecovery_to_ready() {
+  if (!uses_local_ready_controller()) {
+    return stop();
+  }
+
   auto& c = coordinator_;
 
   RCLCPP_INFO(
