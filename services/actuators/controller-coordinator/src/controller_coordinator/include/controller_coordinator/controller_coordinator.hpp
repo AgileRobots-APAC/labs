@@ -168,6 +168,7 @@ class ControllerCoordinator : public rclcpp::Node {
   std::string robot_type_;
   std::string ready_controller_name_;
   std::string operating_controller_name_;
+  bool use_arm_leader_controller_{true};
   std::string controller_manager_namespace_;
   double monitor_rate_hz_;
   std::chrono::milliseconds service_timeout_;

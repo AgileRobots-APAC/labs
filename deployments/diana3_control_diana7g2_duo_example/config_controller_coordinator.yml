@@ -4,6 +4,7 @@ LEADER_LEFT:
   robot_type: "diana3"
   ready_controller: "move_to_position_controller"
   operating_controller: "joint_leader_controller"
+  use_arm_leader_controller: true
 
 # LEADER_RIGHT:
 #   namespace: "leader_right"
@@ -18,6 +19,7 @@ FOLLOWER_LEFT:
   robot_type: "diana7g2"
   ready_controller: "move_to_position_controller"
   operating_controller: "joint_follower_controller"
+  use_arm_leader_controller: false
   paired_leader_namespace: "leader_left"
 
 # FOLLOWER_RIGHT:

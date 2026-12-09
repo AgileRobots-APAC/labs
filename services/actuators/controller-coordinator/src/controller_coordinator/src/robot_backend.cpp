@@ -2,7 +2,6 @@
 // SPDX-License-Identifier: Apache-2.0
 
 #include "controller_coordinator/robot_backend.hpp"
-#include <algorithm>
 #include <atomic>
 #include <chrono>
 #include <mutex>
@@ -41,11 +40,6 @@ bool RobotBackend::after_ready() {
 
 bool RobotBackend::before_syncing() {
   return true;
-}
-
-bool RobotBackend::handle_controller_state(
-    const std_msgs::msg::String&) {
-  return false;
 }
 
 void RobotBackend::on_reflex() {
@@ -172,35 +166,6 @@ bool RobotBackend::stop() {
   return true;
 }
 
-bool RobotBackend::deactivate_active_motion_controllers() {
-  auto& c = coordinator_;
-  const std::vector<std::string> motion_controllers{
-      c.ready_controller_name_, c.operating_controller_name_};
-  std::vector<std::string> active_controllers;
-  for (const auto& name : motion_controllers) {
-    const auto active = c.is_controller_active(name);
-    if (!active.has_value()) {
-      return false;
-    }
-    if (*active && std::find(active_controllers.begin(), active_controllers.end(),
-                             name) == active_controllers.end()) {
-      active_controllers.push_back(name);
-    }
-  }
-
-  if (active_controllers.empty()) {
-    return true;
-  }
-  if (!c.switch_controllers({}, active_controllers, false)) {
-    return false;
-  }
-
-  return std::none_of(motion_controllers.begin(), motion_controllers.end(),
-                      [&c](const std::string& name) {
-                        return c.is_controller_active(name).value_or(true);
-                      });
-}
-
 void RobotBackend::monitor() {
   auto& c = coordinator_;
 
@@ -242,7 +207,7 @@ void RobotBackend::monitor() {
     return;
   }
 
-  if (state == CoordinatorState::READY && !uses_local_ready_controller()) {
+  if (state == CoordinatorState::READY && !c.use_arm_leader_controller_) {
     return;
   }
 
@@ -316,11 +281,11 @@ void RobotBackend::enter_autorecovery_locked(
 }
 
 bool RobotBackend::transition_autorecovery_to_ready() {
-  if (!uses_local_ready_controller()) {
+  auto& c = coordinator_;
+
+  if (!c.use_arm_leader_controller_) {
     return stop();
   }
-
-  auto& c = coordinator_;
 
   RCLCPP_INFO(
       c.get_logger(),

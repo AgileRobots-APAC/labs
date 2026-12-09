@@ -32,14 +32,6 @@ services:
     volumes:
       - ./config_diana3_leader.yml:/workspace/config_diana_robot.yml:ro
       - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
-    command:
-      - /bin/bash
-      - -c
-      - >-
-        source /opt/ros/jazzy/setup.bash &&
-        source /workspace/src/install/setup.bash &&
-        exec ros2 launch diana_leader_controllers leader.launch.py
-        config_file:=/workspace/config_diana_robot.yml
 
   diana7g2-follower:
     <<: *diana-runtime
