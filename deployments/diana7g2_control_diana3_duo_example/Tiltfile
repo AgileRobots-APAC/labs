@@ -1,0 +1,13 @@
+analytics_settings(enable=False)
+docker_prune_settings(disable=True)
+
+docker_compose("docker-compose.yml", project_name="diana7g2-3-teleop")
+
+dc_resource("diana7g2-leader", labels=["actuators"])
+dc_resource("diana3-follower", labels=["actuators"])
+dc_resource("controller-coordinator", labels=["actuators"])
+
+dc_resource("data-collection", labels=["pipeline"])
+dc_resource("data-collection-ui", labels=["pipeline"])
+dc_resource("data-recorder", labels=["pipeline"])
+dc_resource("data-processor", labels=["pipeline"])

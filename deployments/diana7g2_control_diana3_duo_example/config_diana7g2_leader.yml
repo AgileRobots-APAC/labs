@@ -1,0 +1,50 @@
+LEFT:
+  namespace: leader_left
+  robot_ip: "192.168.10.77"
+  robot_type: diana7g2
+  mock_hardware: false
+  load_gripper: false
+
+  controller_names:
+    - move_to_position_controller
+    - gravity_compensation_controller
+    - joint_leader_controller
+
+  reset_position: [0.0, -0.7853981634, 0.0, 2.3561944902, 0.0, 1.5707963268, 0.0]
+
+  leader_controller:
+    update_rate: 1000
+    use_input_topic: true
+    input_topic: "/follower_left/diana_robot_state_broadcaster/external_joint_torques"
+
+    input_topic_timeout: 100000000
+    feedback_avoidance_alpha: [3.0, 3.0, 3.0, 3.0, 1.0, 1.0, 1.0]
+    max_feedback_effort: 0.0
+    max_torque_rate: 1500.0
+
+  activate_controller: false
+
+# RIGHT:
+#   namespace: leader_right
+#   robot_ip: "192.168.10.78"
+#   robot_type: diana7g2
+#   mock_hardware: false
+#   load_gripper: false
+
+#   controller_names:
+#     - move_to_position_controller
+#     - gravity_compensation_controller
+#     - joint_leader_controller
+
+#   reset_position: [0.0, -0.7853981634, 0.0, 2.3561944902, 0.0, 1.5707963268, 0.0]
+
+#   leader_controller:
+#     update_rate: 1000
+#     use_input_topic: true
+#     input_topic: "/follower_right/diana_robot_state_broadcaster/external_joint_torques"
+
+#     input_topic_timeout: 100000000
+#     feedback_avoidance_alpha: [3.0, 3.0, 3.0, 3.0, 1.0, 1.0, 1.0]
+#     max_torque_rate: 1500.0
+
+#   activate_controller: false
