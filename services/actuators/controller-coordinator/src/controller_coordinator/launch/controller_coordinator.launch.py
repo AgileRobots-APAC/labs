@@ -51,29 +51,30 @@ def generate_robot_nodes(context):
     config_file = os.path.join(package_config_dir, "config", config_file_name)
     configs = load_yaml(config_file)
     nodes = []
-    for item_name, config in configs.items():
-        namespace = config["namespace"]
-
+    for config in configs.values():
+        namespace = config["namespace"].strip("/")
         coordinator_namespace = f"/{namespace}" if namespace else ""
+        parameters = {
+            "robot_family": config.get("robot_family", "franka"),
+            "robot_type": config.get("robot_type", ""),
+            "ready_controller": config["ready_controller"],
+            "operating_controller": config["operating_controller"],
+            "use_arm_leader_controller": config.get("use_arm_leader_controller", True),
+            "controller_manager_namespace": f"{coordinator_namespace}/controller_manager",
+            "monitor_rate_hz": 10.0,
+            "service_timeout_ms": 5000,
+        }
+
+        paired_leader = (config.get("paired_leader_namespace") or "").strip("/")
+        if paired_leader:
+            parameters["paired_leader_namespace"] = paired_leader
+
         nodes.append(
             Node(
                 package="controller_coordinator",
                 executable="controller_coordinator_node",
                 namespace=namespace,
-                parameters=[
-                    {
-                        "robot_family": config.get("robot_family", "franka"),
-                        "robot_type": config.get("robot_type", ""),
-                        "ready_controller": config["ready_controller"],
-                        "operating_controller": config["operating_controller"],
-                        "use_arm_leader_controller": config.get(
-                            "use_arm_leader_controller", True
-                        ),
-                        "controller_manager_namespace": f"{coordinator_namespace}/controller_manager",
-                        "monitor_rate_hz": 10.0,
-                        "service_timeout_ms": 5000,
-                    }
-                ],
+                parameters=[parameters],
                 output="screen",
             )
         )

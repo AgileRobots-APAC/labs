@@ -26,6 +26,8 @@ services:
       context: ../../services/actuators/diana-robot
       dockerfile: diana-robot.dockerfile
       target: leader-dev
+      additional_contexts:
+        diana_leader_src: ../../services/input/diana-leader/src/third_party/diana_leader_controllers
       args:
         ROS2_VERSION: ${ROS2_VERSION:-jazzy}
         ROBOT_TYPE: diana7g2
@@ -72,7 +74,7 @@ services:
       - |
         source /opt/ros/jazzy/setup.bash
         source /workspace/src/install/setup.bash
-        exec ros2 launch controller_coordinator diana_controller_coordinator.launch.py \
+        exec ros2 launch controller_coordinator controller_coordinator.launch.py \
           config_file:=/workspace/config_controller_coordinator.yml
 
   data-collection:

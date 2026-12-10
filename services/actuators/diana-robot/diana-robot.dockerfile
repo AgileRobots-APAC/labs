@@ -99,7 +99,7 @@ RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
 
 FROM dev-base AS leader-dev
 
-COPY src/third_party/diana_leader_controllers /workspace/src/third_party/diana_leader_controllers
+COPY --from=diana_leader_src /src/ /workspace/src/third_party/diana_leader_controllers/src/
 
 RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
     source /workspace/src/install/setup.bash && \
@@ -138,7 +138,7 @@ CMD ["./entrypoint.sh"]
 
 FROM prod-base AS leader-prod
 
-COPY src/third_party/diana_leader_controllers /workspace/src/third_party/diana_leader_controllers
+COPY --from=diana_leader_src /src/ /workspace/src/third_party/diana_leader_controllers/src/
 
 RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
     source /workspace/src/install/setup.bash && \
