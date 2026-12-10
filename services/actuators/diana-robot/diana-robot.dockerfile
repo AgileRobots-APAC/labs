@@ -99,7 +99,7 @@ RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
 
 FROM dev-base AS leader-dev
 
-COPY --from=diana_leader_src /src/ /workspace/src/third_party/diana_leader_controllers/src/
+COPY --from=diana_leader_src /src/third_party/diana_leader_controllers/src/ /workspace/src/third_party/diana_leader_controllers/src/
 
 RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
     source /workspace/src/install/setup.bash && \
@@ -108,7 +108,7 @@ RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
         --packages-select diana_leader_controllers \
         --cmake-args -DCMAKE_BUILD_TYPE=Release
 
-COPY --chmod=755 entrypoint-leader.sh entrypoint.sh
+COPY --from=diana_leader_src --chmod=755 /entrypoint-leader.sh entrypoint.sh
 
 LABEL de.agile.image.title="Diana Robot Leader"
 
@@ -138,7 +138,7 @@ CMD ["./entrypoint.sh"]
 
 FROM prod-base AS leader-prod
 
-COPY --from=diana_leader_src /src/ /workspace/src/third_party/diana_leader_controllers/src/
+COPY --from=diana_leader_src /src/third_party/diana_leader_controllers/src/ /workspace/src/third_party/diana_leader_controllers/src/
 
 RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
     source /workspace/src/install/setup.bash && \
@@ -146,7 +146,7 @@ RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
     colcon build --packages-select diana_leader_controllers \
         --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
 
-COPY --chmod=755 entrypoint-leader.sh entrypoint.sh
+COPY --from=diana_leader_src --chmod=755 /entrypoint-leader.sh entrypoint.sh
 
 LABEL de.agile.image.title="Diana Robot Leader"
 

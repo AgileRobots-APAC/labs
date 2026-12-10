@@ -25,7 +25,7 @@ services:
       dockerfile: diana-robot.dockerfile
       target: leader-dev
       additional_contexts:
-        diana_leader_src: ../../services/input/diana-leader/src/third_party/diana_leader_controllers
+        diana_leader_src: ../../services/input/diana-leader
       args:
         ROS2_VERSION: ${ROS2_VERSION:-jazzy}
         ROBOT_TYPE: diana3
