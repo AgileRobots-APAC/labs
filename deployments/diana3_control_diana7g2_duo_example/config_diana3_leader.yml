@@ -1,6 +1,6 @@
 LEFT:
   namespace: leader_left
-  robot_ip: "192.168.10.75"
+  robot_ip: "add_robot_address_here"
   robot_type: diana3
   mock_hardware: false
   load_gripper: false
@@ -26,7 +26,7 @@ LEFT:
 
 # RIGHT:
 #   namespace: leader_right
-#   robot_ip: "192.168.10.77"
+#   robot_ip: "add_robot_address_here"
 #   robot_type: diana3
 #   mock_hardware: false
 #   load_gripper: false

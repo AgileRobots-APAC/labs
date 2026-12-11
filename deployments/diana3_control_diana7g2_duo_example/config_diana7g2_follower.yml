@@ -1,6 +1,6 @@
 LEFT:
   namespace: follower_left
-  robot_ip: "192.168.10.77"
+  robot_ip: "add_robot_address_here"
   robot_type: diana7g2
   mock_hardware: false
   load_gripper: false
@@ -20,7 +20,7 @@ LEFT:
 
 # RIGHT:
 #   namespace: follower_right
-#   robot_ip: "192.168.10.78"
+#   robot_ip: "add_robot_address_here"
 #   robot_type: diana7g2
 #   mock_hardware: false
 #   load_gripper: false

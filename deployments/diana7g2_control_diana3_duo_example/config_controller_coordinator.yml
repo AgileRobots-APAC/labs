@@ -21,7 +21,6 @@ FOLLOWER_LEFT:
   operating_controller: "joint_follower_controller"
   use_arm_leader_controller: false
   paired_leader_namespace: "leader_left"
-  alignment_position_tolerances_rad: [0.02, 0.02, 0.02, 0.02, 0.02, 0.02, 0.02]
 
 # FOLLOWER_RIGHT:
 #   namespace: "follower_right"
