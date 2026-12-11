@@ -1,17 +1,21 @@
 services:
   diana-robot:
-    image: ${DOCKER_REGISTRY:-registry.localhost}/labs/diana-robot:${DOCKER_TAG:-latest}
+    image: "${DIANA_ROBOT_IMAGE:-${DOCKER_REGISTRY:-registry.localhost}/labs/diana-robot:${DOCKER_TAG:-latest}}"
     build:
       context: .
       dockerfile: diana-robot.dockerfile
-      target: ${BUILD_TARGET:-dev}
+      target: "${DIANA_BUILD_TARGET:-${BUILD_TARGET:-dev}}"
+      additional_contexts:
+        diana_leader_src: ../../input/diana-leader
+      secrets:
+        - gitlab_netrc
       args:
+        ROS2_VERSION: ${ROS2_VERSION}
         BUILD_TARGET: ${BUILD_TARGET:-dev}
         BUILD_CREATED: ${BUILD_CREATED:-}
         BUILD_VERSION: ${BUILD_VERSION:-}
         GIT_COMMIT: ${GIT_COMMIT:-}
         ROBOT_TYPE: ${ROBOT_TYPE:-diana3}
-        ROS2_VERSION: ${ROS2_VERSION:-jazzy}
 
     container_name: diana-robot
     network_mode: host

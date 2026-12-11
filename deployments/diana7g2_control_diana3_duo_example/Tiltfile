@@ -3,6 +3,141 @@ docker_prune_settings(disable=True)
 
 docker_compose("docker-compose.yml", project_name="diana7g2-3-teleop")
 
+git_commit = str(local("git -C ../../ rev-parse HEAD")).strip()
+common_build_args = {
+    "BUILD_TARGET": "dev",
+    "BUILD_VERSION": git_commit,
+    "GIT_COMMIT": git_commit,
+    "BUILDKIT_INLINE_CACHE": "1",
+}
+
+def read_dotenv(path):
+    # Minimal KEY=VALUE parser so the Diana build args can come from .env without
+    # fetching the ext://dotenv extension (keeps air-gapped deployments working).
+    values = {}
+    for line in str(read_file(path, "")).splitlines():
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        key, value = line.split("=", 1)
+        values[key.strip()] = value.strip().strip('"').strip("'")
+    return values
+
+
+station_env = read_dotenv(".env")
+ros2_version = os.getenv("ROS2_VERSION") or station_env.get("ROS2_VERSION") or "jazzy"
+ros_build_args = dict(common_build_args, ROS_DISTRO=ros2_version)
+
+pipeline = "../../services/pipeline"
+actuators = "../../services/actuators"
+packages = os.path.join(pipeline, "packages")
+robot = os.path.join(actuators, "diana-robot")
+robot_dockerfile = os.path.join(robot, "diana-robot.dockerfile")
+leader = "../../services/input/diana-leader"
+netrc_secret = "id=gitlab_netrc,src=" + os.path.join(
+    os.getenv("HOME"), ".config", "labs", "gitlab.netrc"
+)
+
+
+def named_context_build(
+    ref, context, dockerfile, target, build_args,
+    context_name, context_path, secret="", live_update=[],
+):
+    command = [
+        "docker", "build",
+        "--build-context", context_name + "=" + context_path,
+        "--target", target,
+        "-f", dockerfile,
+    ]
+    for key, value in build_args.items():
+        command += ["--build-arg", key + "=" + value]
+    if secret:
+        command += ["--secret", secret]
+
+    build_command = " ".join([shlex.quote(arg) for arg in command])
+    build_command += ' -t "$EXPECTED_REF" ' + shlex.quote(context)
+    custom_build(
+        ref=ref,
+        command=build_command,
+        deps=[context, context_path],
+        live_update=live_update,
+    )
+
+
+for service in ["data-collection", "data-recorder"]:
+    context = os.path.join(pipeline, service)
+    named_context_build(
+        ref="registry.localhost/labs/" + service + ":latest",
+        context=context,
+        dockerfile=os.path.join(context, service + ".dockerfile"),
+        target="dev",
+        build_args=ros_build_args,
+        context_name="packages",
+        context_path=packages,
+        live_update=[
+            sync(os.path.join(context, "src"), "/workspace/src"),
+            restart_container(),
+        ],
+    )
+
+named_context_build(
+    ref="labs/diana-robot:diana7g2-" + ros2_version + "-leader",
+    context=robot,
+    dockerfile=robot_dockerfile,
+    target="leader-dev",
+    build_args=dict(common_build_args, ROBOT_TYPE="diana7g2", ROS2_VERSION=ros2_version),
+    context_name="diana_leader_src",
+    context_path=leader,
+    secret=netrc_secret,
+)
+
+docker_build(
+    ref="labs/diana-robot:diana3-" + ros2_version + "-follower",
+    context=robot,
+    dockerfile=robot_dockerfile,
+    target="dev",
+    build_args=dict(common_build_args, ROBOT_TYPE="diana3", ROS2_VERSION=ros2_version),
+    cache_from="labs/diana-robot:diana3-" + ros2_version + "-follower",
+    secret=netrc_secret,
+)
+
+coordinator = os.path.join(actuators, "controller-coordinator")
+docker_build(
+    ref="registry.localhost/labs/controller-coordinator:latest",
+    context=coordinator,
+    dockerfile=os.path.join(coordinator, "controller-coordinator.dockerfile"),
+    target="dev",
+    build_args=ros_build_args,
+    cache_from="registry.localhost/labs/controller-coordinator:latest",
+    network="host",
+    secret=netrc_secret,
+)
+
+processor = os.path.join(pipeline, "data-processor")
+docker_build(
+    ref="registry.localhost/labs/data-processor:latest",
+    context=processor,
+    dockerfile=os.path.join(processor, "data-processor.dockerfile"),
+    target="dev",
+    build_args=common_build_args,
+    cache_from="registry.localhost/labs/data-processor:latest",
+    live_update=[
+        sync(os.path.join(processor, "src"), "/workspace/src"),
+        restart_container(),
+    ],
+)
+
+ui = os.path.join(pipeline, "data-collection-ui")
+docker_build(
+    ref="registry.localhost/labs/data-collection-ui:latest",
+    context=ui,
+    dockerfile=os.path.join(ui, "data-collection-ui.dockerfile"),
+    target="dev",
+    build_args=common_build_args,
+    cache_from="registry.localhost/labs/data-collection-ui:latest",
+    live_update=[sync(os.path.join(ui, "app"), "/workspace/app")],
+)
+
 dc_resource("diana7g2-leader", labels=["actuators"])
 dc_resource("diana3-follower", labels=["actuators"])
 dc_resource("controller-coordinator", labels=["actuators"])

@@ -1,7 +1,7 @@
 ####################################################################################################
 # Stage: deps
 ARG UV_VERSION=0.8.22
-ARG ROS_DISTRO=jazzy
+ARG ROS_DISTRO
 ARG ROS_PYTHON_VERSION=3.12
 
 FROM ghcr.io/astral-sh/uv:${UV_VERSION} as uv
@@ -36,10 +36,7 @@ RUN apt-get update && apt-get install -y \
   libeigen3-dev \
   libfmt-dev \
   libpoco-dev \
-  #ros-jazzy-pinocchio \
   ros-${ROS_DISTRO}-pinocchio \
-  # Install ros packages
-  #ros-jazzy-rqt-common-plugins \
   ros-${ROS_DISTRO}-rqt-common-plugins \
   python3-colcon-common-extensions \
   python3-colcon-mixin \
@@ -58,7 +55,6 @@ RUN apt-get update \
 
 WORKDIR /workspace
 
-#ENV PYTHONPATH="/opt/ros/jazzy/lib/python3.12/site-packages:${PYTHONPATH}:/workspace/src"
 ENV PYTHONPATH="${PYTHONPATH}:/workspace/src"
 
 # Copy the necessary files
@@ -75,9 +71,6 @@ RUN --mount=type=cache,target=/root/.cache/uv \
 # Build diana_gello_state_publisher
 SHELL ["/bin/bash", "-c"]
 COPY src/third_party src/third_party
-# RUN cd /workspace/src/third_party/gello_software/ros2 && \
-#     source /opt/ros/jazzy/setup.bash && \
-#     colcon build --packages-select diana_gello_state_publisher
 RUN cd /workspace/src/third_party/gello_software/ros2 && \
     source /opt/ros/${ROS_DISTRO}/setup.bash && \
     colcon build --packages-select diana_gello_state_publisher

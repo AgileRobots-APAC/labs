@@ -21,34 +21,14 @@ x-diana-runtime: &diana-runtime
 services:
   diana7g2-leader:
     <<: *diana-runtime
-    image: labs/diana-robot:diana7g2-jazzy-leader
-    build:
-      context: ../../services/actuators/diana-robot
-      dockerfile: diana-robot.dockerfile
-      target: leader-dev
-      additional_contexts:
-        diana_leader_src: ../../services/input/diana-leader
-      args:
-        ROS2_VERSION: ${ROS2_VERSION:-jazzy}
-        ROBOT_TYPE: diana7g2
-      secrets:
-        - gitlab_netrc
+    image: labs/diana-robot:diana7g2-${ROS2_VERSION}-leader
     volumes:
       - ./config_diana7g2_leader.yml:/workspace/config_diana_robot.yml:ro
       - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
 
   diana3-follower:
     <<: *diana-runtime
-    image: labs/diana-robot:diana3-jazzy-follower
-    build:
-      context: ../../services/actuators/diana-robot
-      dockerfile: diana-robot.dockerfile
-      target: dev
-      args:
-        ROS2_VERSION: ${ROS2_VERSION:-jazzy}
-        ROBOT_TYPE: diana3
-      secrets:
-        - gitlab_netrc
+    image: labs/diana-robot:diana3-${ROS2_VERSION}-follower
     volumes:
       - ./config_diana3_follower.yml:/workspace/config_diana_robot.yml:ro
       - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
@@ -56,15 +36,6 @@ services:
   controller-coordinator:
     <<: *ros-runtime
     image: registry.localhost/labs/controller-coordinator:latest
-    build:
-      context: ../../services/actuators/controller-coordinator
-      dockerfile: controller-coordinator.dockerfile
-      network: host
-      target: dev
-      args:
-        ROS_DISTRO: jazzy
-        ROS_PYTHON_VERSION: "3.12"
-      secrets: [gitlab_netrc]
     volumes:
       - ./config_controller_coordinator.yml:/workspace/config_controller_coordinator.yml:ro
       - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
@@ -72,7 +43,7 @@ services:
       - /bin/bash
       - -ec
       - |
-        source /opt/ros/jazzy/setup.bash
+        source /opt/ros/$${ROS_DISTRO}/setup.bash
         source /workspace/src/install/setup.bash
         exec ros2 launch controller_coordinator controller_coordinator.launch.py \
           config_file:=/workspace/config_controller_coordinator.yml
@@ -81,15 +52,6 @@ services:
     <<: *ros-runtime
     image: registry.localhost/labs/data-collection:latest
     container_name: data-collection
-    build:
-      context: ../../services/pipeline/data-collection
-      dockerfile: data-collection.dockerfile
-      target: dev
-      additional_contexts:
-        packages: ../../services/pipeline/packages
-      args:
-        ROS_DISTRO: jazzy
-        ROS_PYTHON_VERSION: "3.12"
     volumes:
       - /var/run/docker.sock:/var/run/docker.sock:ro
       - ./config_station.yml:/workspace/config_station.yml:ro
@@ -101,15 +63,6 @@ services:
   data-recorder:
     <<: *ros-runtime
     image: registry.localhost/labs/data-recorder:latest
-    build:
-      context: ../../services/pipeline/data-recorder
-      dockerfile: data-recorder.dockerfile
-      target: dev
-      additional_contexts:
-        packages: ../../services/pipeline/packages
-      args:
-        ROS_DISTRO: jazzy
-        ROS_PYTHON_VERSION: "3.12"
     volumes:
       - ./config_station.yml:/workspace/config_station.yml:ro
       - ./config_data_recorder.yml:/workspace/config_data_recorder.yml:ro
@@ -119,10 +72,6 @@ services:
   data-processor:
     image: registry.localhost/labs/data-processor:latest
     network_mode: host
-    build:
-      context: ../../services/pipeline/data-processor
-      dockerfile: data-processor.dockerfile
-      target: dev
     volumes:
       - ./config_data_processor.yml:/workspace/config_data_processor.yml:ro
       - ${DATA_ROOT:-../../data}:/workspace/data
@@ -130,13 +79,5 @@ services:
   data-collection-ui:
     image: registry.localhost/labs/data-collection-ui:latest
     network_mode: host
-    build:
-      context: ../../services/pipeline/data-collection-ui
-      dockerfile: data-collection-ui.dockerfile
-      target: dev
     volumes:
       - ./config_data_collection.yml:/workspace/config_data_collection.yml:ro
-
-secrets:
-  gitlab_netrc:
-    file: "${HOME}/.config/labs/gitlab.netrc"

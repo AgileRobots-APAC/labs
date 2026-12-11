@@ -55,52 +55,45 @@ def read_dotenv(path):
 
 # Shell environment > local .env > example defaults.
 dotenv_values = read_dotenv(".env.example")
-dotenv_values.update(read_dotenv(".env"))
-robot_profile_script = "../../services/pipeline/data-collection/src/services/robot_profiles.py"
-
-watch_file(robot_profile_script)
-robot_profile = decode_json(local(
-    [
-        "python3", robot_profile_script,
-        "--robot-type", os.getenv("ROBOT_TYPE", dotenv_values.get("ROBOT_TYPE", "diana3")),
-        "--ros-version", os.getenv("ROS2_VERSION", dotenv_values.get("ROS2_VERSION", "jazzy")),
-    ],
-    quiet=True,
-    echo_off=True,
-))
+station_env = read_dotenv(".env")
+dotenv_values.update(station_env)
+ros2_version = os.getenv("ROS2_VERSION") or station_env.get("ROS2_VERSION") or "jazzy"
+ros_build_args = dict(common_build_args, ROS_DISTRO=ros2_version)
 diana_build_args = dict(
     common_build_args,
-    ROBOT_TYPE=robot_profile["ROBOT_TYPE"],
-    ROS2_VERSION=robot_profile["ROS2_VERSION"],
+    ROS2_VERSION=ros2_version,
+    ROBOT_TYPE=os.getenv("ROBOT_TYPE", dotenv_values.get("ROBOT_TYPE", "diana3")).strip().lower(),
 )
-ros_build_args = dict(
-    common_build_args,
-    ROS_DISTRO=robot_profile["ROS_DISTRO"],
-    ROS_PYTHON_VERSION=robot_profile["ROS_PYTHON_VERSION"],
-)
-profile_deps = [".env.example", robot_profile_script]
 
 
-def packages_context_custom_build(ref, context, dockerfile, build_args):
+netrc_secret = "id=gitlab_netrc,src=" + os.path.join(
+    os.getenv("HOME"), ".config", "labs", "gitlab.netrc"
+)
+
+
+def packages_context_custom_build(ref, context, dockerfile):
     # Some pipeline services COPY --from=packages, a buildx *named* build context
     # (services/pipeline/packages, shared by all pipeline services and declared in
     # each service's own docker-compose.yml as `additional_contexts: packages`).
     # Tilt's docker_build() can't declare named contexts, so it would resolve
     # `packages` as an image ("docker.io/library/packages:latest") and fail the pull.
     # custom_build lets us pass --build-context explicitly and still live_update.
-    build_arg_flags = ["--build-arg %s=%s" % (k, v) for k, v in build_args.items()]
+    build_arg_flags = [
+        "--build-arg " + shlex.quote("%s=%s" % (key, value))
+        for key, value in ros_build_args.items()
+    ]
     custom_build(
         ref=ref,
         command=" ".join([
             "docker build",
             "--build-context packages=../../services/pipeline/packages",
             ] + build_arg_flags + [
-            "--target " + build_args["BUILD_TARGET"],
+            "--target " + common_build_args["BUILD_TARGET"],
             "-f " + dockerfile,
             "-t $EXPECTED_REF",
             context,
         ]),
-        deps=[context, "../../services/pipeline/packages"] + profile_deps,
+        deps=[context, "../../services/pipeline/packages"],
         live_update=[
             sync(context + "/src", "/workspace/src"),
             # Restart the process to pick up the changed files.
@@ -114,14 +107,12 @@ packages_context_custom_build(
     ref="registry.localhost/labs/data-collection:latest",
     context="../../services/pipeline/data-collection",
     dockerfile="../../services/pipeline/data-collection/data-collection.dockerfile",
-    build_args=ros_build_args,
 )
 
 packages_context_custom_build(
     ref="registry.localhost/labs/data-recorder:latest",
     context="../../services/pipeline/data-recorder",
     dockerfile="../../services/pipeline/data-recorder/data-recorder.dockerfile",
-    build_args=ros_build_args,
 )
 
 docker_build(
@@ -165,28 +156,19 @@ docker_build(
     build_args=diana_build_args,
     target="dev",
     cache_from="registry.localhost/labs/diana-robot:latest",
+    secret=netrc_secret,
     # No live_update: purely a C++ ROS 2 service. Any source changes require a full image rebuild.
 )
 
-custom_build(
+docker_build(
     ref="registry.localhost/labs/controller-coordinator:latest",
-    command=" ".join(
-        [
-            "docker build",
-            "--network=host",
-        ]
-        + ["--build-arg %s=%s" % (k, v) for k, v in ros_build_args.items()]
-        + [
-            "--target " + ros_build_args["BUILD_TARGET"],
-            "--cache-from registry.localhost/labs/controller-coordinator:latest",
-            "-f ../../services/actuators/controller-coordinator/controller-coordinator.dockerfile",
-            '-t "$EXPECTED_REF"',
-            "../../services/actuators/controller-coordinator",
-        ]
-    ),
-    deps=[
-        "../../services/actuators/controller-coordinator",
-    ] + profile_deps,
+    context="../../services/actuators/controller-coordinator",
+    dockerfile="../../services/actuators/controller-coordinator/controller-coordinator.dockerfile",
+    build_args=ros_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/controller-coordinator:latest",
+    network="host",
+    secret=netrc_secret,
 )
 
 docker_build(

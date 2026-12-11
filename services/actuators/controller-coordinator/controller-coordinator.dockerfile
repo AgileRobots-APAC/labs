@@ -28,7 +28,7 @@ RUN --mount=type=secret,id=gitlab_netrc,target=/root/.netrc,required=true \
     git clone --depth 1 --branch v3.6.1 \
         https://github.com/frankarobotics/franka_ros2.git \
         /tmp/coordinator-franka-source && \
-    git clone --depth 1 --branch jazzy \
+    git clone --depth 1 --branch 0.2.1 \
         https://github.com/AgileRobots-APAC/diana_ros2.git \
         /tmp/coordinator-diana-source && \
     cp -a /tmp/coordinator-franka-source/franka_msgs \

@@ -6,8 +6,7 @@ services:
       dockerfile: diana-gello.dockerfile
       target: ${BUILD_TARGET:-dev}
       args:
-        ROS_DISTRO: ${ROS_DISTRO:-jazzy}
-        ROS_PYTHON_VERSION: ${ROS_PYTHON_VERSION:-3.12}
+        ROS_DISTRO: ${ROS2_VERSION}
         BUILD_TARGET: ${BUILD_TARGET:-dev}
         BUILD_CREATED: ${BUILD_CREATED:-}
         BUILD_VERSION: ${BUILD_VERSION:-}

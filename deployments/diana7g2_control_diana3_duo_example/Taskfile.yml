@@ -5,42 +5,31 @@ dotenv: ['.env', '.env.example']
 vars:
   COMPOSE: docker compose -p diana7g2-3-teleop -f docker-compose.yml
 
+  SERVICES:
+    - controller-coordinator
+    - data-collection
+    - data-collection-ui
+    - data-processor
+    - data-recorder
+    - diana7g2-leader
+    - diana3-follower
+
   PROD_OVERRIDE: |
-    x-prod-build: &prod-build
-      target: prod
-      args:
-        BUILD_TARGET: prod
-
     services:
-      diana7g2-leader:
-        image: labs/diana-robot:diana7g2-jazzy-leader-prod
-        build:
-          <<: *prod-build
-          target: leader-prod
-
-      diana3-follower:
-        image: labs/diana-robot:diana3-jazzy-follower-prod
-        build: *prod-build
-
+      diana3-leader:
+        image: labs/diana-robot:diana3-${ROS2_VERSION}-duo-prod
+      diana7g2-follower:
+        image: labs/diana-robot:diana7g2-${ROS2_VERSION}-duo-prod
       controller-coordinator:
         image: registry.localhost/labs/controller-coordinator:prod
-        build: *prod-build
-
       data-collection:
         image: registry.localhost/labs/data-collection:prod
-        build: *prod-build
-
       data-collection-ui:
         image: registry.localhost/labs/data-collection-ui:prod
-        build: *prod-build
-
       data-processor:
         image: registry.localhost/labs/data-processor:prod
-        build: *prod-build
-
       data-recorder:
         image: registry.localhost/labs/data-recorder:prod
-        build: *prod-build
 
   COMPOSE_PROD: >-
     printf '%s\n' '{{.PROD_OVERRIDE}}' | {{.COMPOSE}} -f -
@@ -51,24 +40,45 @@ tasks:
       - |
         docker pull ghcr.io/astral-sh/uv:0.8.22 || true &
         docker pull node:22 || true &
-        docker pull ros:jazzy-ros-base || true &
+        docker pull "ros:${ROS2_VERSION}-ros-base" || true &
         wait
 
   build:
     desc: "Build all station images (default: dev, BUILD_TARGET=prod for production)"
     deps: [_cache-deps]
     cmds:
-      - |
-        set --
-        if [ "$NO_CACHE" = "1" ]; then
-          set -- --no-cache
-        fi
+      - for: {var: SERVICES}
+        cmd: |
+          set -eu
+          mode="${BUILD_TARGET:-dev}"
+          tag=latest
+          suffix=
+          if [ "$mode" = "prod" ]; then
+            tag=prod
+            suffix=-prod
+          fi
 
-        if [ "$BUILD_TARGET" = "prod" ]; then
-          {{.COMPOSE_PROD}} build "$@"
-        else
-          {{.COMPOSE}} build "$@"
-        fi
+          case "{{.ITEM}}" in
+            diana7g2-leader)
+              model=diana7g2
+              stage="leader-$mode"
+              image=labs/diana-robot:diana7g2-${ROS2_VERSION}-leader
+              ;;
+            diana3-follower)
+              model=diana3
+              stage="$mode"
+              image=labs/diana-robot:diana3-${ROS2_VERSION}-follower
+              ;;
+            *)
+              BUILD_TARGET="$mode" DOCKER_REGISTRY=registry.localhost DOCKER_TAG="$tag" \
+                NO_CACHE="${NO_CACHE:-0}" task -d ../../ build SERVICE="{{.ITEM}}"
+              exit 0
+              ;;
+          esac
+          
+          ROS2_VERSION="${ROS2_VERSION}" \
+            BUILD_TARGET="$mode" DIANA_BUILD_TARGET="$stage" DIANA_ROBOT_IMAGE="$image$suffix" \
+            ROBOT_TYPE="$model" NO_CACHE="${NO_CACHE:-0}" task -d ../../ build SERVICE=diana-robot
 
   start:
     desc: Start the station with Tilt

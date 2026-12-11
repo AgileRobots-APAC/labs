@@ -6,9 +6,10 @@ services:
       network: host
       dockerfile: controller-coordinator.dockerfile
       target: ${BUILD_TARGET:-dev}
+      secrets:
+        - gitlab_netrc
       args:
-        ROS_DISTRO: ${COORDINATOR_ROS_DISTRO:-jazzy}
-        ROS_PYTHON_VERSION: ${COORDINATOR_ROS_PYTHON_VERSION:-3.12}
+        ROS_DISTRO: ${ROS2_VERSION:-jazzy}
         BUILD_TARGET: ${BUILD_TARGET:-dev}
         BUILD_CREATED: ${BUILD_CREATED:-}
         BUILD_VERSION: ${BUILD_VERSION:-}
