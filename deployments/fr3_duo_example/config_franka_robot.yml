@@ -1,6 +1,6 @@
 LEFT:
   namespace: "left"
-  robot_ip: "xxx.xxx.xxx.xxx"
+  robot_ip: "172.16.0.2"
   robot_type: "fr3"
   mock_hardware: false
   load_gripper: false
@@ -78,7 +78,7 @@ LEFT:
 
 RIGHT:
   namespace: "right"
-  robot_ip: "xxx.xxx.xxx.xxx"
+  robot_ip: "172.16.0.3"
   robot_type: "fr3"
   mock_hardware: false
   load_gripper: false

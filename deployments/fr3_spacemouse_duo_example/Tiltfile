@@ -1,0 +1,184 @@
+# pyright: reportUndefinedVariable=false, reportUnknownMemberType=false
+# ruff: noqa:E501,F821
+
+# Settings
+# https://docs.tilt.dev/api.html
+analytics_settings(enable=False)
+ci_settings(timeout="30m")
+
+docker_prune_settings(
+    disable=True
+)
+
+update_settings(
+    max_parallel_updates=10,
+    k8s_upsert_timeout_secs=30,
+    suppress_unused_image_warnings=None,
+)
+
+version_settings(check_updates=False)
+
+# The ZED camera is GPU-only (runtime: nvidia). Only enable it when the NVIDIA
+# container runtime is present so the rest of the stack still comes up on
+# GPU-less machines.
+has_nvidia_runtime = str(local(
+    "docker info 2>/dev/null | grep -i runtimes | grep -qi nvidia && echo yes || echo no",
+    quiet=True,
+    echo_off=True,
+)).strip() == "yes"
+
+# Same selection as plain `docker compose`
+compose_files = (os.getenv("COMPOSE_FILE") or "docker-compose.yml").split(":")
+nomadic_selected = "docker-compose.nomadic.yml" in [os.path.basename(f) for f in compose_files]
+
+if has_nvidia_runtime:
+    docker_compose(compose_files, profiles=["gpu"])
+else:
+    print("NVIDIA runtime not detected - ZED camera service disabled.")
+    docker_compose(compose_files)
+
+git_commit = str(local("git -C ../../ rev-parse HEAD")).strip()
+common_build_args = {
+    "BUILD_TARGET": "dev",
+    "BUILD_VERSION": git_commit,
+    "GIT_COMMIT": git_commit,
+    "BUILDKIT_INLINE_CACHE": "1",
+}
+
+
+def packages_context_custom_build(ref, context, dockerfile):
+    # Some pipeline services COPY --from=packages, a buildx *named* build context
+    # (services/pipeline/packages, shared by all pipeline services and declared in
+    # each service's own docker-compose.yml as `additional_contexts: packages`).
+    # Tilt's docker_build() can't declare named contexts, so it would resolve
+    # `packages` as an image ("docker.io/library/packages:latest") and fail the pull.
+    # custom_build lets us pass --build-context explicitly and still live_update.
+    build_arg_flags = ["--build-arg %s=%s" % (k, v) for k, v in common_build_args.items()]
+    custom_build(
+        ref=ref,
+        command=" ".join([
+            "docker build",
+            "--build-context packages=../../services/pipeline/packages",
+            ] + build_arg_flags + [
+            "--target " + common_build_args["BUILD_TARGET"],
+            "-f " + dockerfile,
+            "-t $EXPECTED_REF",
+            context,
+        ]),
+        deps=[context, "../../services/pipeline/packages"],
+        live_update=[
+            sync(context + "/src", "/workspace/src"),
+            # Restart the process to pick up the changed files.
+            restart_container(),
+        ],
+    )
+
+
+# Docker builds
+packages_context_custom_build(
+    ref="registry.localhost/labs/data-collection:latest",
+    context="../../services/pipeline/data-collection",
+    dockerfile="../../services/pipeline/data-collection/data-collection.dockerfile",
+)
+
+packages_context_custom_build(
+    ref="registry.localhost/labs/data-recorder:latest",
+    context="../../services/pipeline/data-recorder",
+    dockerfile="../../services/pipeline/data-recorder/data-recorder.dockerfile",
+)
+
+docker_build(
+    ref="registry.localhost/labs/spacemouse:latest",
+    context="../../services/input/spacemouse",
+    dockerfile="../../services/input/spacemouse/spacemouse.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/spacemouse:latest",
+)
+
+docker_build(
+    ref="registry.localhost/labs/robotiq-gripper:latest",
+    context="../../services/actuators/robotiq-gripper",
+    dockerfile="../../services/actuators/robotiq-gripper/robotiq-gripper.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/robotiq-gripper:latest",
+    # No live_update: purely a C++ ROS 2 service compiled at image build time.
+    # Any changes require a full image rebuild.
+)
+
+docker_build(
+    ref="registry.localhost/labs/zed-camera:latest",
+    context="../../services/sensors/zed-camera",
+    dockerfile="../../services/sensors/zed-camera/zed-camera.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/zed-camera:latest",
+    live_update=[
+        sync(
+            "../../services/sensors/zed-camera/src",
+            "/workspace/src",
+        ),
+        # Restart the process to pick up the changed files.
+        # NOTE: Only Python files in src/ benefit from live_update.
+        # C++ changes in the ZED ROS 2 wrapper or submodule commit updates will be synced but
+        # NOT recompiled — a full image rebuild is required for those.
+        restart_container(),
+    ],
+) if has_nvidia_runtime else None
+
+docker_build(
+    ref="registry.localhost/labs/realsense-camera:latest",
+    context="../../services/sensors/realsense-camera",
+    dockerfile="../../services/sensors/realsense-camera/realsense-camera.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/realsense-camera:latest",
+    live_update=[
+        sync(
+            "../../services/sensors/realsense-camera/src",
+            "/workspace/src",
+        ),
+        # Restart the process to pick up the changed files.
+        restart_container(),
+    ],
+)
+
+docker_build(
+    ref="registry.localhost/labs/data-collection-ui:latest",
+    context="../../services/pipeline/data-collection-ui",
+    dockerfile="../../services/pipeline/data-collection-ui/data-collection-ui.dockerfile",
+    build_args=common_build_args,
+    target="dev",
+    cache_from="registry.localhost/labs/data-collection-ui:latest",
+    live_update=[
+        sync(
+            "../../services/pipeline/data-collection-ui/app",
+            "/workspace/app",
+        ),
+        # Restart the process to pick up the changed files.
+        # Not required due to Vite HMR
+        # restart_container(),
+    ],
+)
+
+packages_context_custom_build(
+    ref="registry.localhost/labs/nomadic-episode-annotator:latest",
+    context="../../services/pipeline/nomadic-episode-annotator",
+    dockerfile="../../services/pipeline/nomadic-episode-annotator/nomadic-episode-annotator.dockerfile",
+) if nomadic_selected else None
+
+# Resource groups in the Tilt sidebar
+dc_resource("data-collection", labels=["pipeline"])
+dc_resource("data-collection-ui", labels=["pipeline"])
+dc_resource("data-processor", labels=["pipeline"])
+dc_resource("data-recorder", labels=["pipeline"])
+if nomadic_selected:
+    dc_resource("nomadic-episode-annotator", labels=["pipeline"])
+dc_resource("realsense-camera-wrist", labels=["sensors"])
+if has_nvidia_runtime:
+    dc_resource("zed-camera-head", labels=["sensors"])
+dc_resource("controller-coordinator", labels=["actuators"])
+dc_resource("franka-robot", labels=["actuators"])
+dc_resource("robotiq-gripper", labels=["actuators"])
+dc_resource("spacemouse", labels=["input"])
