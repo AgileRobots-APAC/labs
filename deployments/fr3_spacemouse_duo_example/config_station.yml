@@ -13,6 +13,36 @@ embodiment:
         follower_topic: follower/spacemouse/target_twist
         follower_device: franka_fr3
 
+    - id: left_gripper
+      type: TELEOP_ROBOT
+      config:
+        namespace: left
+        ros_message_type: std_msgs/Float32
+        leader_topic: gripper_client/target_gripper_width_percent
+        leader_device: spacemouse
+        follower_topic: follower/gripper/gripper_client/target_gripper_width_percent
+        follower_device: robotiq_2f_85
+
+    - id: right_arm
+      type: TELEOP_ROBOT
+      config:
+        namespace: right
+        ros_message_type: geometry_msgs/TwistStamped
+        leader_topic: franka_controller/target_cartesian_velocity_percent
+        leader_device: spacemouse
+        follower_topic: follower/spacemouse/target_twist
+        follower_device: franka_fr3
+
+    - id: right_gripper
+      type: TELEOP_ROBOT
+      config:
+        namespace: right
+        ros_message_type: std_msgs/Float32
+        leader_topic: gripper_client/target_gripper_width_percent
+        leader_device: spacemouse
+        follower_topic: follower/gripper/gripper_client/target_gripper_width_percent
+        follower_device: robotiq_2f_85
+
   observer_devices:
     - id: head
       type: ZED_CAMERA
@@ -46,6 +76,15 @@ embodiment:
           - /left/follower/gripper/joint_states
           - /left/franka_robot_state_broadcaster/external_joint_torques
           - /left/franka_robot_state_broadcaster/external_wrench_in_stiffness_frame
+
+    - id: franka_robot_right
+      type: ROBOT_OBSERVER
+      config:
+        topics:
+          - /right/franka_robot_state_broadcaster/measured_joint_states
+          - /right/follower/gripper/joint_states
+          - /right/franka_robot_state_broadcaster/external_joint_torques
+          - /right/franka_robot_state_broadcaster/external_wrench_in_stiffness_frame
 
   # Topics bound to no device: recorded as-is, never mapped into a dataset.
   # Add USER_TOPICS entries for anything else you want in the recordings.

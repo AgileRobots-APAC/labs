@@ -87,7 +87,16 @@ services:
     restart: unless-stopped
     stop_signal: SIGINT
     devices:
-      - "${SPACEMOUSE_DEVICE:-/dev/hidraw0}:/dev/hidraw0"
+      - "${SPACEMOUSE_LEFT_DEVICE:?set the left SpaceMouse device}:/dev/hidraw6"
+      - "${SPACEMOUSE_RIGHT_DEVICE:?set the right SpaceMouse device}:/dev/hidraw7"
+    command:
+      - /bin/bash
+      - -ec
+      - |
+        source /opt/ros/humble/setup.bash
+        source /opt/ros/humble/franka/setup.bash
+        source /workspace/install/setup.bash
+        exec ros2 launch spacemouse_publisher spacemouse_publisher.launch.py config_file:=example_fr3_duo_config.yaml
     volumes:
       - /etc/localtime:/etc/localtime:ro
       - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
@@ -110,6 +119,7 @@ services:
     volumes:
       - /tmp/.X11-unix:/tmp/.X11-unix
       - ./config_franka_robot.yml:/workspace/config_franka_robot.yml
+      - ./config_spacemouse_follower.yml:/workspace/config_spacemouse_follower.yml:ro
       - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
     environment:
       <<: [*common-ros-env, *common-app-env]
@@ -119,7 +129,7 @@ services:
       PYTHONPATH: /opt/openrobots/lib/python3.10/site-packages:/usr/local/lib/python3.10/site-packages
       CMAKE_PREFIX_PATH: /opt/openrobots:/usr/local
       COLLISION_SCALE: '1.5'
-      CONTROLLER_TYPE: ${CONTROLLER_TYPE:-joint}
+      CONTROLLER_TYPE: spacemouse
     cap_add:
       - SYS_NICE
     ulimits:

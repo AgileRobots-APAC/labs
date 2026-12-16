@@ -1,7 +1,7 @@
 LEFT:
   namespace: "left/leader"
   # You can find the port by running `ls /dev/serial/by-id/` in the terminal.
-  com_port: "usb-ROBOTIS_OpenRB-150_71A986255157375037202020FF111913-if00"
+  com_port: "usb-ROBOTIS_OpenRB-150_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-if00"
   num_arm_joints: 7
   joint_signs: [1, -1, 1, -1, 1, 1, 1]
   gripper: true
@@ -21,7 +21,7 @@ LEFT:
 RIGHT:
   namespace: "right/leader"
   # You can find the port by running `ls /dev/serial/by-id/` in the terminal.
-  com_port: "usb-ROBOTIS_OpenRB-150_89A022225157375037202020FF0A2F15-if00"
+  com_port: "usb-ROBOTIS_OpenRB-150_xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx-if00"
   num_arm_joints: 7
   joint_signs: [1, -1, 1, -1, 1, 1, 1]
   gripper: true

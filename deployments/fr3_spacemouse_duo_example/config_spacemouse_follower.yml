@@ -1,0 +1,29 @@
+/left/gravity_compensation_controller:
+  ros__parameters:
+    robot_type: fr3
+
+/left/joint_impedance_ik_controller:
+  ros__parameters:
+    target_twist_topic: /left/follower/spacemouse/target_twist
+    arm_id: fr3
+    tip_link: left_fr3_link8
+    arm_mounting_orientation: [0.0, 0.0, 0.0]
+    k_gains: [240.0, 240.0, 240.0, 240.0, 100.0, 60.0, 20.0]
+    d_gains: [20.0, 20.0, 20.0, 10.0, 10.0, 10.0, 5.0]
+    input_timeout_s: 0.2
+    input_deadband: 0.02
+
+/right/gravity_compensation_controller:
+  ros__parameters:
+    robot_type: fr3
+
+/right/joint_impedance_ik_controller:
+  ros__parameters:
+    target_twist_topic: /right/follower/spacemouse/target_twist
+    arm_id: fr3
+    tip_link: right_fr3_link8
+    arm_mounting_orientation: [0.0, 0.0, 0.0]
+    k_gains: [240.0, 240.0, 240.0, 240.0, 100.0, 60.0, 20.0]
+    d_gains: [20.0, 20.0, 20.0, 10.0, 10.0, 10.0, 5.0]
+    input_timeout_s: 0.2
+    input_deadband: 0.02

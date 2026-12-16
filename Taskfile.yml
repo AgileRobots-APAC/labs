@@ -52,7 +52,7 @@ tasks:
         SERVICE_PATH="$SERVICE_PATHS"
         cd "$SERVICE_PATH"
 
-        DOCKER_BUILDKIT=1 docker compose build $([ "${NO_CACHE}" = "1" ] && echo "--no-cache") \
+        DOCKER_BUILDKIT=1 docker compose -f docker-compose.yml build $([ "${NO_CACHE}" = "1" ] && echo "--no-cache") \
           --build-arg BUILDKIT_INLINE_CACHE=1 \
           --build-arg BUILD_TARGET={{.BUILD_TARGET}} \
           --build-arg BUILD_VERSION={{.BUILD_VERSION}} \
