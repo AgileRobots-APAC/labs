@@ -59,15 +59,10 @@ def generate_robot_nodes(context):
             "robot_type": config.get("robot_type", ""),
             "ready_controller": config["ready_controller"],
             "operating_controller": config["operating_controller"],
-            "use_arm_leader_controller": config.get("use_arm_leader_controller", True),
             "controller_manager_namespace": f"{coordinator_namespace}/controller_manager",
             "monitor_rate_hz": 10.0,
             "service_timeout_ms": 5000,
         }
-
-        paired_leader = (config.get("paired_leader_namespace") or "").strip("/")
-        if paired_leader:
-            parameters["paired_leader_namespace"] = paired_leader
 
         nodes.append(
             Node(

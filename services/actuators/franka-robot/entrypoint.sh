@@ -18,12 +18,6 @@ echo "source /opt/ros/jazzy/setup.bash" >>~/.bashrc
 source /workspace/src/install/setup.bash
 echo "source /workspace/src/install/setup.bash" >>~/.bashrc
 
-if [[ "${CONTROLLER_TYPE:-joint}" == "spacemouse" ]]; then
-    exec ros2 launch spacemouse_follower_controller joint_impedance_ik_controller.launch.py \
-        robot_config_file:=/workspace/config_franka_robot.yml \
-        controller_config_file:=/workspace/config_spacemouse_follower.yml
-fi
-
 # Copy config file to the appropriate location before running this script so that ros2 launch command can find it.
 # Note that yml is also renamed to yaml
 cp config_franka_robot.yml /workspace/src/install/franka_follower_controllers/share/franka_follower_controllers/config/config_franka_robot.yaml

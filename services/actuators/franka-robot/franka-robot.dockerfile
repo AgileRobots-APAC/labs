@@ -35,19 +35,14 @@ RUN mkdir -p /workspace/src/third_party && \
     vcs import < franka_ros2/dependency.repos && \
     find . -name ".git" -type d -execdir git submodule update --init --recursive \;
 
-COPY src/third_party/spacemouse_follower_controller/package.xml \
-    /tmp/rosdep/spacemouse_follower_controller/package.xml
-
+# Install dependencies and build third-party packages
 RUN apt-get update && \
     rosdep update && \
-    rosdep install --from-paths \
-        /workspace/src/third_party \
-        /tmp/rosdep/spacemouse_follower_controller \
-        --ignore-src -r -y && \
+    rosdep install --from-paths /workspace/src/third_party --ignore-src -r -y && \
     rm -rf /var/lib/apt/lists/* && \
     source /opt/ros/jazzy/setup.bash && \
     cd /workspace/src && \
-    colcon build --symlink-install --packages-skip franka_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF -DBUILD_TESTS=OFF
+    colcon build --symlink-install --packages-skip franka_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
 
 ####################################################################################################
 # Stage: dev
@@ -64,14 +59,11 @@ RUN apt-get update && \
     rm -rf /var/lib/apt/lists/*
 
 COPY src/third_party/franka_follower_controllers /workspace/src/third_party/franka_follower_controllers
-COPY src/third_party/spacemouse_follower_controller /workspace/src/third_party/spacemouse_follower_controller
 
 RUN source /opt/ros/jazzy/setup.bash && \
     source /workspace/src/install/setup.bash && \
     cd /workspace/src && \
-    colcon build --symlink-install \
-        --packages-select franka_follower_controllers spacemouse_follower_controller \
-        --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+    colcon build --symlink-install --packages-select franka_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
 
 COPY entrypoint.sh entrypoint.sh
 
@@ -98,14 +90,11 @@ CMD ["./entrypoint.sh"]
 FROM deps AS prod
 
 COPY src/third_party/franka_follower_controllers /workspace/src/third_party/franka_follower_controllers
-COPY src/third_party/spacemouse_follower_controller /workspace/src/third_party/spacemouse_follower_controller
 
 RUN source /opt/ros/jazzy/setup.bash && \
     source /workspace/src/install/setup.bash && \
     cd /workspace/src && \
-    colcon build \
-        --packages-select franka_follower_controllers spacemouse_follower_controller \
-        --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
+    colcon build --packages-select franka_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
 
 COPY entrypoint.sh entrypoint.sh
 

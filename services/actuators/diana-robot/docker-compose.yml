@@ -1,12 +1,10 @@
 services:
   diana-robot:
-    image: "${DIANA_ROBOT_IMAGE:-${DOCKER_REGISTRY:-registry.localhost}/labs/diana-robot:${DOCKER_TAG:-latest}}"
+    image: "${DOCKER_REGISTRY:-registry.localhost}/labs/diana-robot:${DOCKER_TAG:-latest}"
     build:
       context: .
       dockerfile: diana-robot.dockerfile
-      target: "${DIANA_BUILD_TARGET:-${BUILD_TARGET:-dev}}"
-      additional_contexts:
-        diana_leader_src: ../../input/diana-leader
+      target: "${BUILD_TARGET:-dev}"
       secrets:
         - gitlab_netrc
       args:

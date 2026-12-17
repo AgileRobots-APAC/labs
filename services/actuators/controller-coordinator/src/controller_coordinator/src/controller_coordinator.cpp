@@ -148,7 +148,6 @@ void ControllerCoordinator::declare_parameters() {
   this->declare_parameter("robot_type", "");
   this->declare_parameter("ready_controller", "ready_controller");
   this->declare_parameter("operating_controller", "operating_controller");
-  this->declare_parameter("use_arm_leader_controller", true);
   this->declare_parameter("controller_manager_namespace", "/controller_manager");
   this->declare_parameter("monitor_rate_hz", 10.0);
   this->declare_parameter("service_timeout_ms",
@@ -163,7 +162,6 @@ void ControllerCoordinator::declare_parameters() {
 
   ready_controller_name_ = this->get_parameter("ready_controller").as_string();
   operating_controller_name_ = this->get_parameter("operating_controller").as_string();
-  use_arm_leader_controller_ = this->get_parameter("use_arm_leader_controller").as_bool();
   controller_manager_namespace_ = this->get_parameter("controller_manager_namespace").as_string();
   monitor_rate_hz_ = this->get_parameter("monitor_rate_hz").as_double();
   service_timeout_ = std::chrono::milliseconds(this->get_parameter("service_timeout_ms").as_int());
@@ -362,16 +360,14 @@ bool ControllerCoordinator::transition_to_ready() {
     return false;
   }
 
-  const bool use_local_ready = use_arm_leader_controller_;
-  if (use_local_ready &&
-      (current_state_ == CoordinatorState::FOLLOWING ||
-       current_state_ == CoordinatorState::SYNCING)) {
+  if (current_state_ == CoordinatorState::FOLLOWING ||
+      current_state_ == CoordinatorState::SYNCING) {
     // Deactivate the operating controller and activate the ready controller.
     if (!switch_controllers({ready_controller_name_}, {operating_controller_name_}, false)) {
       RCLCPP_ERROR(this->get_logger(), "Failed to switch from operating to ready controller");
       return false;
     }
-  } else if (use_local_ready) {
+  } else {
     if (!wait_for_controller_loaded(ready_controller_name_)) {
       return false;
     }
@@ -420,12 +416,7 @@ bool ControllerCoordinator::transition_to_syncing() {
     return false;
   }
 
-  const bool use_local_ready = use_arm_leader_controller_;
-  std::vector<std::string> deactivate_controllers;
-  if (use_local_ready) {
-    deactivate_controllers.push_back(ready_controller_name_);
-  }
-  if (!switch_controllers({operating_controller_name_}, deactivate_controllers)) {
+  if (!switch_controllers({operating_controller_name_}, {ready_controller_name_})) {
     RCLCPP_ERROR(this->get_logger(), "Failed to switch to operating controller");
     return false;
   }

@@ -95,21 +95,6 @@ RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
     cd /workspace/src && \
     colcon build --symlink-install --packages-select diana_follower_controllers --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTS=OFF
 
-FROM dev-base AS leader-dev
-
-COPY --from=diana_leader_src /src/third_party/diana_leader_controllers/src/ /workspace/src/third_party/diana_leader_controllers/src/
-
-RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
-    source /workspace/src/install/setup.bash && \
-    cd /workspace/src && \
-    colcon build --symlink-install \
-        --packages-select diana_leader_controllers \
-        --cmake-args -DCMAKE_BUILD_TYPE=Release
-
-COPY --from=diana_leader_src --chmod=755 /entrypoint-leader.sh entrypoint.sh
-
-LABEL de.agile.image.title="Diana Robot Leader"
-
 ####################################################################################################
 # Stage: prod
 FROM deps AS prod-base
@@ -133,20 +118,6 @@ ENV BUILD_CREATED=$BUILD_CREATED \
     GIT_COMMIT=$GIT_COMMIT
 
 CMD ["./entrypoint.sh"]
-
-FROM prod-base AS leader-prod
-
-COPY --from=diana_leader_src /src/third_party/diana_leader_controllers/src/ /workspace/src/third_party/diana_leader_controllers/src/
-
-RUN source /opt/ros/${ROS2_VERSION}/setup.bash && \
-    source /workspace/src/install/setup.bash && \
-    cd /workspace/src && \
-    colcon build --packages-select diana_leader_controllers \
-        --cmake-args -DCMAKE_BUILD_TYPE=Release -DBUILD_TESTING=OFF
-
-COPY --from=diana_leader_src --chmod=755 /entrypoint-leader.sh entrypoint.sh
-
-LABEL de.agile.image.title="Diana Robot Leader"
 
 FROM prod-base AS prod
 

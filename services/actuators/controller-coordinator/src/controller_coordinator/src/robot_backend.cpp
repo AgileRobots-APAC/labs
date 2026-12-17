@@ -207,10 +207,6 @@ void RobotBackend::monitor() {
     return;
   }
 
-  if (state == CoordinatorState::READY && !c.use_arm_leader_controller_) {
-    return;
-  }
-
   const std::string& controller_to_check =
       state == CoordinatorState::READY
           ? c.ready_controller_name_
@@ -282,10 +278,6 @@ void RobotBackend::enter_autorecovery_locked(
 
 bool RobotBackend::transition_autorecovery_to_ready() {
   auto& c = coordinator_;
-
-  if (!c.use_arm_leader_controller_) {
-    return stop();
-  }
 
   RCLCPP_INFO(
       c.get_logger(),

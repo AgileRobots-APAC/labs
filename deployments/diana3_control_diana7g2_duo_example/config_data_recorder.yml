@@ -1,3 +1,0 @@
-url: "0.0.0.0:3002"
-output_path: "/workspace/data/raw_episodes"
-# Recorded topics are only configured in config_station.yml

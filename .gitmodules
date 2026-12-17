@@ -20,12 +20,3 @@
 [submodule "services/input/diana-gello/src/third_party/gello_software"]
 	path = services/input/diana-gello/src/third_party/gello_software
 	url = https://github.com/AgileRobots-APAC/gello_software.git
-[submodule "services/actuators/diana-robot/src/third_party/diana_leader_controllers/src"]
-	path = services/input/diana-leader/src/third_party/diana_leader_controllers/src
-	url = http://10.11.0.11/agileapac/dianaros2/diana_leader_controllers.git
-[submodule "services/input/spacemouse/src/third_party/franka_spacemouse"]
-	path = services/input/spacemouse/src/third_party/franka_spacemouse
-	url = http://10.11.0.11/agileapac/teleop/spacemouse_teleop.git
-[submodule "services/actuators/franka-robot/src/third_party/spacemouse_follower_controller"]
-	path = services/actuators/franka-robot/src/third_party/spacemouse_follower_controller
-	url = http://10.11.0.11/agileapac/dianaros2/spacemouse_follower_controller.git
