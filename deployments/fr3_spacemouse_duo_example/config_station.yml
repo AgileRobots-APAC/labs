@@ -8,7 +8,7 @@ embodiment:
       config:
         namespace: left
         ros_message_type: geometry_msgs/TwistStamped
-        leader_topic: franka_controller/target_cartesian_velocity_percent
+        leader_topic: leader/spacemouse/target_twist
         leader_device: spacemouse
         follower_topic: follower/spacemouse/target_twist
         follower_device: franka_fr3
@@ -18,7 +18,7 @@ embodiment:
       config:
         namespace: left
         ros_message_type: std_msgs/Float32
-        leader_topic: gripper_client/target_gripper_width_percent
+        leader_topic: leader/gripper/gripper_client/target_gripper_width_percent
         leader_device: spacemouse
         follower_topic: follower/gripper/gripper_client/target_gripper_width_percent
         follower_device: robotiq_2f_85
@@ -28,7 +28,7 @@ embodiment:
       config:
         namespace: right
         ros_message_type: geometry_msgs/TwistStamped
-        leader_topic: franka_controller/target_cartesian_velocity_percent
+        leader_topic: leader/spacemouse/target_twist
         leader_device: spacemouse
         follower_topic: follower/spacemouse/target_twist
         follower_device: franka_fr3
@@ -38,7 +38,7 @@ embodiment:
       config:
         namespace: right
         ros_message_type: std_msgs/Float32
-        leader_topic: gripper_client/target_gripper_width_percent
+        leader_topic: leader/gripper/gripper_client/target_gripper_width_percent
         leader_device: spacemouse
         follower_topic: follower/gripper/gripper_client/target_gripper_width_percent
         follower_device: robotiq_2f_85

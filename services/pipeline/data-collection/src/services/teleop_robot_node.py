@@ -1,4 +1,4 @@
-from geometry_msgs.msg import TwistStamped  # type: ignore
+from geometry_msgs.msg import PoseStamped, TwistStamped  # type: ignore
 from loguru import logger
 from pipeline_configs.station import Identity, Noop, ROSMessageType
 from rclpy.node import Node
@@ -23,8 +23,8 @@ class TeleopRobotNode(Node):
         super().__init__(name)
         self.transformations: list[Noop | Identity] | None = transformations
         self.ros_message_type: ROSMessageType = ros_message_type
-        ros_msg_type: type[TwistStamped] | type[JointState] | type[Float32] = self._get_ros_message_type(
-            ros_message_type
+        ros_msg_type: type[PoseStamped] | type[TwistStamped] | type[JointState] | type[Float32] = (
+            self._get_ros_message_type(ros_message_type)
         )
         self.publisher: Publisher = self.create_publisher(ros_msg_type, follower_topic, 10)
         self.subscription: Subscription = self.create_subscription(
@@ -37,12 +37,14 @@ class TeleopRobotNode(Node):
 
     def _get_ros_message_type(
         self, ros_message_type: ROSMessageType
-    ) -> type[TwistStamped] | type[JointState] | type[Float32]:
+    ) -> type[PoseStamped] | type[TwistStamped] | type[JointState] | type[Float32]:
         """Get the ROS2 message class for the message type."""
         logger.info(f"node={self.get_name()}, resolving ros_message_type={ros_message_type}")
         match ROSMessageType(ros_message_type):
             case ROSMessageType.TWIST_STAMPED:
                 return TwistStamped  # type: ignore[no-any-return]
+            case ROSMessageType.POSE_STAMPED:
+                return PoseStamped  # type: ignore[no-any-return]
             case ROSMessageType.JOINT_STATE:
                 return JointState  # type: ignore[no-any-return]
             case ROSMessageType.FLOAT32:
@@ -53,14 +55,14 @@ class TeleopRobotNode(Node):
 
     def listener_callback(
         self,
-        msg: TwistStamped | JointState | Float32,
+        msg: PoseStamped | TwistStamped | JointState | Float32,
     ) -> None:
         """Callback for receiving teleop messages."""
         # logger.debug(
         #     f"node={self.get_name()}, topic={self.subscription.topic_name}, "
         #     f"received_type={type(msg).__name__}, msg={msg}"
         # )
-        data: TwistStamped | JointState | Float32 = (
+        data: PoseStamped | TwistStamped | JointState | Float32 = (
             self._apply_transformations(msg, self.transformations) if self.transformations else msg
         )
         # logger.debug(
@@ -71,13 +73,16 @@ class TeleopRobotNode(Node):
 
     def _apply_transformations(
         self,
-        data: TwistStamped | JointState | Float32,
+        data: PoseStamped | TwistStamped | JointState | Float32,
         transformations: list[Noop | Identity],
-    ) -> TwistStamped | JointState | Float32:
+    ) -> PoseStamped | TwistStamped | JointState | Float32:
         """Apply transformations to the incoming teleop data."""
         # TwistStamped logic
         if isinstance(data, TwistStamped):
             # Placeholder for transformation logic
+            return data
+
+        if isinstance(data, PoseStamped):
             return data
 
         # JointState logic
