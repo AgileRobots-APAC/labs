@@ -616,10 +616,10 @@ void FrankaControllerCoordinator::monitor_autorecovery_cycle() {
   RCLCPP_INFO(this->get_logger(),
               "Autorecovery: Reactivating hardware interface if not active ...");
 
-  if (!reactivate_hardware_interface()) {
-    RCLCPP_WARN(this->get_logger(),
-                "Autorecovery: failed to reactivate hardware interface, will retry on next monitor cycle");
-    autorecovery_retry_not_before_ = std::chrono::steady_clock::now() + kAutorecoveryRetryBackoff;
+  bool reactivated = reactivate_hardware_interface();
+  if (!reactivated) {
+    RCLCPP_ERROR(this->get_logger(), "Autorecovery: failed to reactivate hardware interface, transitioning to IDLE");
+    transition_to_idle();
     return;
   }
 

@@ -47,8 +47,11 @@ embodiment:
     - id: head
       type: ZED_CAMERA
       config:
+        # rgb and left carry identical images
         rgb:
           topic: /head_camera/zed_node/rgb/image_rect_color
+        rgb_right:
+          topic: /head_camera/zed_node/right/image_rect_color
         info:
           topic: /head_camera/zed_node/rgb/camera_info
 

@@ -50,7 +50,7 @@ services:
     # https://robotics.stackexchange.com/questions/87845/ros2-connectivity-across-docker-containers-via-host-driver
     ipc: host
     pid: host
-    shm_size: '1gb'
+    shm_size: "1gb"
     stdin_open: true # docker run -i
     tty: true # docker run -t
     volumes:
@@ -87,7 +87,7 @@ services:
     privileged: true
     ipc: host
     pid: host
-    shm_size: '1gb'
+    shm_size: "1gb"
     stdin_open: true # docker run -i
     tty: true # docker run -t
     volumes:
@@ -100,7 +100,7 @@ services:
     environment:
       <<: [*common-ros-env, *common-app-env]
       DISPLAY: ${DISPLAY}
-      QT_X11_NO_MITSH: '1'
+      QT_X11_NO_MITSH: "1"
       XAUTHORITY: /tmp/.docker.xauth
 
   franka-robot:
@@ -127,7 +127,7 @@ services:
       LD_LIBRARY_PATH: /opt/openrobots/lib:/usr/local/lib:/usr/lib
       PYTHONPATH: /opt/openrobots/lib/python3.10/site-packages:/usr/local/lib/python3.10/site-packages
       CMAKE_PREFIX_PATH: /opt/openrobots:/usr/local
-      COLLISION_SCALE: '1.5'
+      COLLISION_SCALE: "1.5"
       CONTROLLER_TYPE: ${CONTROLLER_TYPE:-joint}
     cap_add:
       - SYS_NICE
@@ -193,7 +193,7 @@ services:
     privileged: true
     ipc: host
     pid: host
-    shm_size: '1gb'
+    shm_size: "1gb"
     stdin_open: true # docker run -i
     tty: true # docker run -t
     environment:
@@ -214,6 +214,12 @@ services:
     network_mode: host
     volumes:
       - ./config_data_collection.yml:/workspace/config_data_collection.yml
+      - ./config_inference.yml:/workspace/config_inference.yml
+      - ./config_training.yml:/workspace/config_training.yml:ro
+      # Read by the UI server only; it never reaches the browser
+      - ./.secrets/training-operator-token:/run/secrets/training-operator-token:ro
+    environment:
+      TRAINING_OPERATOR_TOKEN_FILE: /run/secrets/training-operator-token
 
   controller-coordinator:
     image: registry.localhost/labs/controller-coordinator:latest
@@ -226,7 +232,7 @@ services:
     # https://robotics.stackexchange.com/questions/87845/ros2-connectivity-across-docker-containers-via-host-driver
     ipc: host
     pid: host
-    shm_size: '1gb'
+    shm_size: "1gb"
     stdin_open: true # docker run -i
     tty: true # docker run -t
     volumes:
@@ -242,3 +248,108 @@ services:
       TERM: ${TERM}
       QT_X11_NO_MITSHM: 1
       TF_CPP_MIN_LOG_LEVEL: 1
+
+  inference:
+    image: registry.localhost/labs/inference:latest
+    container_name: inference
+    network_mode: host
+    restart: unless-stopped
+    stop_signal: SIGINT
+    privileged: true
+    # Solution for dds connectivity between different containers (ipc and pid set to host)
+    # https://robotics.stackexchange.com/questions/87845/ros2-connectivity-across-docker-containers-via-host-driver
+    ipc: host
+    pid: host
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config_station.yml:/workspace/config_station.yml
+      - ./config_inference.yml:/workspace/config_inference.yml
+      # Per-policy I/O contracts; the engine resolves the one matching the hot-loaded policy_type,
+      # so all of them must be mounted up front
+      - ./config_contract_gr00t.yml:/workspace/config_contract_gr00t.yml:ro
+      - ./config_contract_pi05.yml:/workspace/config_contract_pi05.yml:ro
+      - ./config_contract_molmoact2.yml:/workspace/config_contract_molmoact2.yml:ro
+      - ${DATA_ROOT:-../../data}:/workspace/data
+      - ./cyclonedds.xml:/workspace/cyclonedds.xml:ro
+      # Checkpoints root, RW (engine stages <root>/<type>/)
+      - ${CHECKPOINTS_DIR:-${PWD}/../../data/checkpoints}:${CHECKPOINTS_MOUNT_DIR:-/data/checkpoints}
+    environment:
+      <<: [*common-ros-env, *common-app-env]
+      CHECKPOINTS_MOUNT_DIR: ${CHECKPOINTS_MOUNT_DIR:-/data/checkpoints}
+      # Token for HF gated downloads
+      HF_TOKEN: ${HF_TOKEN:-}
+
+  # Training control plane. It starts trainer containers over the host daemon, so its roots are mounted at their
+  # host paths. The Taskfile exports them realpath-normalised
+  training:
+    image: registry.localhost/labs/training:latest
+    container_name: training
+    network_mode: host
+    restart: unless-stopped
+    # nvidia-smi sees host PIDs for the station check
+    pid: host
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+      - ./config_training.yml:/workspace/config_training.yml:ro
+      - ./.secrets/training-operator-token:/run/secrets/training-operator-token:ro
+      - ${DATA_ROOT:-../../data}/training:/data/training
+      - ${TRAINING_DATASETS_ROOT:?run through task, which exports it}:${TRAINING_DATASETS_ROOT}:ro
+      # The checkpoints root inference lists, so a published output is loadable in place
+      - ${CHECKPOINTS_DIR:?run through task, which exports it}:${CHECKPOINTS_DIR}
+    environment:
+      <<: *common-app-env
+      TRAINING_DATA_DIR: /data/training
+      TRAINING_DATASETS_ROOT: ${TRAINING_DATASETS_ROOT}
+      TRAINING_ARTIFACTS_ROOT: ${CHECKPOINTS_DIR}
+      TRAINING_OPERATOR_TOKEN_FILE: /run/secrets/training-operator-token
+      HF_TOKEN: ${HF_TOKEN:-}
+    deploy:
+      resources:
+        reservations:
+          devices:
+            # utility injects nvidia-smi only, so the image stays CUDA-free
+            - driver: nvidia
+              count: all
+              capabilities: [utility]
+
+  # LeRobot policy-tier sidecar (gRPC, GPU) — GR00T N1.7, pi05, MolmoAct2 and other LeRobot-native policies.
+  # Weights load in-process
+  lerobot:
+    image: registry.localhost/labs/lerobot:latest
+    container_name: lerobot
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    stop_signal: SIGINT
+    stdin_open: true # docker run -i
+    tty: true # docker run -t
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ${DATA_ROOT:-../../data}:/workspace/data
+      - ./config_lerobot.yml:/workspace/config_lerobot.yml:ro
+      - ./config_contract_gr00t.yml:/workspace/config_contract_gr00t.yml:ro
+      - ./config_contract_pi05.yml:/workspace/config_contract_pi05.yml:ro
+      - ./config_contract_molmoact2.yml:/workspace/config_contract_molmoact2.yml:ro
+      # Checkpoints root, read-only (Load joins <policy_type>/<ref>). Same env pair as the engine
+      - ${CHECKPOINTS_DIR:-${PWD}/../../data/checkpoints}:${CHECKPOINTS_MOUNT_DIR:-/data/checkpoints}:ro
+      # Persistent HF cache. HF_HOME below points to in-container mount. Bind mount so the download
+      # is browsable on the host and can be pre-populated for air-gapped bring-up
+      - ${HF_CACHE_DIR:-../../data/.cache/huggingface}:/workspace/.cache/huggingface
+    environment:
+      <<: *common-app-env
+      CHECKPOINTS_MOUNT_DIR: ${CHECKPOINTS_MOUNT_DIR:-/data/checkpoints}
+      HF_TOKEN: ${HF_TOKEN:-}
+      HF_HOME: /workspace/.cache/huggingface
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]
+
+volumes:
+  labs_postgres_data:

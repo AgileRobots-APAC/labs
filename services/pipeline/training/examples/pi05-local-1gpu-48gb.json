@@ -1,0 +1,28 @@
+{
+  "recipe_id": "pi05",
+  "dataset": "local:<dataset-name>",
+  "output": "pi05-<dataset-name>",
+  "owner": "operator",
+  "resources": {
+    "gpu_count": 1
+  },
+  "split": {
+    "eval_fraction": 0.05,
+    "seed": 0
+  },
+  "hyperparams": {
+    "learning_rate": 2.5e-5,
+    "num_workers": 8,
+    "dtype": "bfloat16",
+    "steps": 15000,
+    "save_freq": 3000,
+    "eval_steps": 3000,
+    "max_eval_samples": 2048,
+    "batch_size": 16,
+    "gradient_checkpointing": true,
+    "freeze_vision_encoder": true
+  },
+  "tracking": {
+    "project": "labs-training"
+  }
+}

@@ -22,9 +22,16 @@ vars:
     - data-recorder
     - franka-gello
     - franka-robot
+    - lerobot
+    - inference
+    - migrate
     - realsense-camera
     - robotiq-gripper
+    - training
     - zed-camera
+  # Normalised host roots and the compose files; every compose or tilt call needs them
+  ENV: eval "$(scripts/env.sh)"
+  TRAINING_TOKEN_FILE: .secrets/training-operator-token
 
 tasks:
   _cache-deps:
@@ -51,9 +58,39 @@ tasks:
           else
             task -d ../../ build SERVICE={{.ITEM}} BUILD_TARGET=${BUILD_TARGET:-dev} NO_CACHE=${NO_CACHE:-0}
           fi
+      - task: _training-image
+
+  build-training-image:
+    desc: Rebuild the lerobot image and the local trainer image from it
+    cmds:
+      - task -d ../../ build SERVICE=lerobot BUILD_TARGET=${BUILD_TARGET:-dev} NO_CACHE=${NO_CACHE:-0}
+      - task: _training-image
+
+  _training-image:
+    # From the lerobot image just built, so the service and its trainer always come from one commit
+    cmds:
+      - |
+        docker build -f ../../services/pipeline/training/lerobot-training.dockerfile \
+          --build-context packages=../../services/pipeline/packages \
+          --build-arg LEROBOT_BASE_IMAGE=registry.localhost/labs/lerobot:latest \
+          -t labs-lerobot-train:local ../../services/pipeline/training
+
+  _training-token:
+    status:
+      - test -f {{.TRAINING_TOKEN_FILE}} && test -s {{.TRAINING_TOKEN_FILE}}
+    preconditions:
+      # a compose run without the file leaves a root-owned directory at the mount path
+      - sh: '[ ! -d {{.TRAINING_TOKEN_FILE}} ]'
+        msg: "{{.TRAINING_TOKEN_FILE}} is a directory docker created; remove it with: sudo rm -r {{.TRAINING_TOKEN_FILE}}"
+    cmds:
+      - mkdir -p -m 700 "$(dirname {{.TRAINING_TOKEN_FILE}})"
+      # Restricted before the secret is written; Task's shell has no umask
+      - touch {{.TRAINING_TOKEN_FILE}} && chmod 600 {{.TRAINING_TOKEN_FILE}}
+      - openssl rand -hex 32 > {{.TRAINING_TOKEN_FILE}}
 
   start:
     desc: Start the services with tilt
+    deps: [_training-token]
     cmds:
       - |
         if [ -n "${DISPLAY:-}" ] && command -v xhost >/dev/null 2>&1 && xhost >/dev/null 2>&1; then
@@ -63,12 +100,12 @@ tasks:
           echo "No X server detected (DISPLAY='${DISPLAY:-}'); skipping xhost."
           echo "Native GUI apps are disabled; use the browser UI on http://<host>:10360 (Tilt) / the data-collection-ui port."
         fi
-      - tilt up --port 10360 --host 0.0.0.0
+      - '{{.ENV}} && tilt up --port 10360 --host 0.0.0.0'
 
   stop:
     desc: Stop the services with tilt
     cmds:
-      - tilt down
+      - '{{.ENV}} && tilt down'
 
   restart:
     desc: Restart the services with tilt
@@ -83,14 +120,15 @@ tasks:
 
   start-prod:
     desc: Start production services with docker compose
+    deps: [_training-token]
     cmds:
       # Removes the containers of a deselected override
-      - COMPOSE_PROFILES={{.GPU_PROFILE}} docker compose up -d --remove-orphans
+      - '{{.ENV}} && COMPOSE_PROFILES={{.GPU_PROFILE}} docker compose up -d --remove-orphans'
 
   stop-prod:
     desc: Stop production services
     cmds:
-      - COMPOSE_PROFILES={{.GPU_PROFILE}} docker compose down
+      - '{{.ENV}} && COMPOSE_PROFILES={{.GPU_PROFILE}} docker compose down'
 
   restart-prod:
     desc: Restart production services
@@ -102,6 +140,7 @@ tasks:
     desc: "Show container logs (usage: task logs [SERVICE=name])"
     cmds:
       - |
+        {{.ENV}}
         if [[ -n "{{.SERVICE}}" ]]; then
           docker compose logs -f {{.SERVICE}}
         else
@@ -114,4 +153,15 @@ tasks:
       - sh: '[ -n "{{.SERVICE}}" ]'
         msg: "SERVICE is required. Usage: task exec SERVICE=name"
     cmds:
-      - docker compose exec {{.SERVICE}} bash
+      - '{{.ENV}} && docker compose exec {{.SERVICE}} bash'
+
+  train:
+    desc: "Run labs-train against this deployment's training service (usage: task train -- <args>)"
+    # Preset paths such as examples/gr00t-local-1gpu-96gb.json resolve as in the training README
+    dir: ../../services/pipeline/training
+    cmds:
+      - |
+        eval "$({{.TASKFILE_DIR}}/scripts/env.sh)"
+        TRAINING_ARTIFACTS_ROOT="$CHECKPOINTS_DIR" \
+        TRAINING_OPERATOR_TOKEN_FILE="{{.TASKFILE_DIR}}/{{.TRAINING_TOKEN_FILE}}" \
+          uv run --frozen labs-train {{.CLI_ARGS}}

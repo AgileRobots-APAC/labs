@@ -27,7 +27,17 @@ has_nvidia_runtime = str(local(
     echo_off=True,
 )).strip() == "yes"
 
-# Same selection as plain `docker compose`
+def require_normalised_roots():
+    # Training's same-path mounts need the roots `task start` exports (scripts/env.sh), never a relative default
+    for name in ("DATA_ROOT", "CHECKPOINTS_DIR", "TRAINING_DATASETS_ROOT"):
+        value = os.getenv(name, "")
+        if not value or value != os.path.abspath(value):
+            fail("%s=%r is not an absolute, normalised path: start the stack with `task start`" % (name, value))
+
+
+require_normalised_roots()
+
+# Same selection as plain `docker compose`, AWS overrides included (scripts/env.sh)
 compose_files = (os.getenv("COMPOSE_FILE") or "docker-compose.yml").split(":")
 nomadic_selected = "docker-compose.nomadic.yml" in [os.path.basename(f) for f in compose_files]
 
@@ -46,7 +56,7 @@ common_build_args = {
 }
 
 
-def packages_context_custom_build(ref, context, dockerfile):
+def packages_context_custom_build(ref, context, dockerfile, ignore=[]):
     # Some pipeline services COPY --from=packages, a buildx *named* build context
     # (services/pipeline/packages, shared by all pipeline services and declared in
     # each service's own docker-compose.yml as `additional_contexts: packages`).
@@ -66,6 +76,7 @@ def packages_context_custom_build(ref, context, dockerfile):
             context,
         ]),
         deps=[context, "../../services/pipeline/packages"],
+        ignore=ignore,
         live_update=[
             sync(context + "/src", "/workspace/src"),
             # Restart the process to pick up the changed files.
@@ -208,6 +219,36 @@ docker_build(
 )
 
 packages_context_custom_build(
+    ref="registry.localhost/labs/inference:latest",
+    context="../../services/pipeline/inference",
+    dockerfile="../../services/pipeline/inference/inference.dockerfile",
+)
+
+packages_context_custom_build(
+    ref="registry.localhost/labs/lerobot:latest",
+    context="../../services/pipeline/lerobot",
+    dockerfile="../../services/pipeline/lerobot/lerobot.dockerfile",
+)
+
+# Restarting mid-job is safe: trainer containers outlive the service and publication is re-entrant
+packages_context_custom_build(
+    ref="registry.localhost/labs/training:latest",
+    context="../../services/pipeline/training",
+    dockerfile="../../services/pipeline/training/training.dockerfile",
+    # Test and local-run by-products, which would otherwise rebuild the image on every pytest run
+    ignore=[".venv", ".coverage", ".*_cache", ".training-*", "tests"],
+)
+
+# Manual: the trainer image is over 20 GB and must not rebuild on every source save
+local_resource(
+    "training-image",
+    cmd="task build-training-image",
+    trigger_mode=TRIGGER_MODE_MANUAL,
+    auto_init=False,
+    labels=["pipeline"],
+)
+
+packages_context_custom_build(
     ref="registry.localhost/labs/nomadic-episode-annotator:latest",
     context="../../services/pipeline/nomadic-episode-annotator",
     dockerfile="../../services/pipeline/nomadic-episode-annotator/nomadic-episode-annotator.dockerfile",
@@ -218,6 +259,9 @@ dc_resource("data-collection", labels=["pipeline"])
 dc_resource("data-collection-ui", labels=["pipeline"])
 dc_resource("data-processor", labels=["pipeline"])
 dc_resource("data-recorder", labels=["pipeline"])
+dc_resource("inference", labels=["pipeline"])
+dc_resource("lerobot", labels=["pipeline"])
+dc_resource("training", labels=["pipeline"])
 if nomadic_selected:
     dc_resource("nomadic-episode-annotator", labels=["pipeline"])
 dc_resource("realsense-camera-wrist", labels=["sensors"])

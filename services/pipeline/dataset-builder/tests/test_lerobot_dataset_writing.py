@@ -12,14 +12,20 @@ import pandas as pd
 import pytest
 import yaml
 from lerobot.datasets.lerobot_dataset import LeRobotDataset  # type: ignore[import-untyped]
+from pipeline_artifacts.dataset_reader import read_local_dataset_inventory
 from pipeline_configs import PolicyContract
 
-from lerobot_conversion.lerobot_converter import LeRobotConverter
+from lerobot_conversion import episode_encoding
+from lerobot_conversion.lerobot_converter import LeRobotConverter, convert_mcaps_to_lerobot
 from lerobot_conversion.lerobot_features import build_modality_config
+from lerobot_conversion.video_integrity import local_undecodable_frames
+from models.dataset_build_request import DatasetBuildRequest
+from models.episode_metadata import EpisodeMetadata
 from models.observation import Observation
 from models.observation_action import ObservationAction
 from models.observation_image import ObservationImage
 from models.observation_state import ObservationState
+from services.undecodable_frames import find_undecodable_frames
 
 FPS = 20
 HEIGHT, WIDTH = 64, 96
@@ -54,13 +60,17 @@ def _observation(frame_index: int) -> Observation:
     )
 
 
-def _build(root: Path, contract_data: dict[str, Any], policy_type: str, episodes: tuple[tuple[str, int], ...]) -> Path:
+def _write_contract(root: Path, contract_data: dict[str, Any]) -> Path:
     contract_data = copy.deepcopy(contract_data)
     for camera in contract_data["cameras"]:
         camera["shape"] = [HEIGHT, WIDTH, 3]
     contract_path = root / "contract.yml"
     contract_path.write_text(yaml.safe_dump(contract_data))
+    return contract_path
 
+
+def _build(root: Path, contract_data: dict[str, Any], policy_type: str, episodes: tuple[tuple[str, int], ...]) -> Path:
+    contract_path = _write_contract(root, contract_data)
     output = root / "dataset"
     converter = LeRobotConverter(output, contract_path, dataset_name="labs/roundtrip", policy_type=policy_type)
     try:
@@ -174,3 +184,53 @@ def test_lerobot_reads_back_the_recorded_vectors_and_colours(dataset_dir: Path) 
     written = expected.image["wrist"].image
     for channel in range(3):
         assert decoded[channel].mean() * 255 == pytest.approx(written[..., channel].mean(), abs=6)
+
+
+def test_every_encoded_frame_decodes(dataset_dir: Path) -> None:
+    inventory = read_local_dataset_inventory(dataset_dir)
+
+    assert find_undecodable_frames(inventory, local_undecodable_frames(dataset_dir)) == []
+
+
+def test_lerobot_encodes_each_camera_video_through_the_decode_check(
+    tmp_path: Path, contract_data: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    checked: list[str] = []
+
+    def first_attempt_undecodable(video: Path) -> list[float]:
+        checked.append(video.name)
+        return [0.0] if len(checked) == 1 else []
+
+    monkeypatch.setattr(episode_encoding, "undecodable_frame_timestamps", first_attempt_undecodable)
+
+    dataset = _build(tmp_path, copy.deepcopy(contract_data), "gr00t", (("Pick", 2),))
+
+    # the first camera's video is encoded twice, the second's once
+    assert checked == ["observation.images.head_000.mp4"] * 2 + ["observation.images.wrist_000.mp4"]
+    assert _meta(dataset, "info.json")["total_frames"] == 2
+
+
+def test_a_build_reports_its_episodes_as_a_lerobot_dataset_of_the_written_codebase_version(
+    tmp_path: Path, contract_data: dict[str, Any], monkeypatch: pytest.MonkeyPatch
+) -> None:
+    def convert_episode(converter: LeRobotConverter, mcap_file: Path) -> EpisodeMetadata:
+        converter.record_episode([_observation(i) for i in range(3)], "Pick")
+        return EpisodeMetadata(
+            episode_index=0, frame_count=3, duration_seconds=0.1, start_timestamp_ns=0, end_timestamp_ns=1
+        )
+
+    monkeypatch.setattr(LeRobotConverter, "convert_episode", convert_episode)
+    request = DatasetBuildRequest(
+        mcap_files=(tmp_path / "episode.mcap",),
+        output_dir=tmp_path / "dataset",
+        target_format="lerobot",
+        dataset_name="labs/result",
+        policy_contract_path=_write_contract(tmp_path, contract_data),
+        policy_type="gr00t",
+    )
+
+    result = convert_mcaps_to_lerobot(request)
+
+    assert result.format == "lerobot"
+    assert result.format_version == _meta(request.output_dir, "info.json")["codebase_version"]
+    assert [episode.frame_count for episode in result.episode_metadata] == [3]

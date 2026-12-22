@@ -2,11 +2,11 @@
 
 from collections.abc import Callable
 from importlib import import_module
-from typing import Any
 
+from models.build_result import BuildResult
 from models.dataset_build_request import DatasetBuildRequest
 
-DatasetBuilder = Callable[[DatasetBuildRequest], dict[str, Any]]
+DatasetBuilder = Callable[[DatasetBuildRequest], BuildResult]
 DatasetBuilderLoader = Callable[[], DatasetBuilder]
 
 
@@ -30,7 +30,7 @@ def list_supported_formats() -> tuple[str, ...]:
     return tuple(sorted(BUILDERS.keys()))
 
 
-def build_dataset(request: DatasetBuildRequest) -> dict[str, Any]:
+def build_dataset(request: DatasetBuildRequest) -> BuildResult:
     """Build a dataset from one or more MCAP files."""
     builder_loader = BUILDERS.get(request.target_format)
     if builder_loader is None:

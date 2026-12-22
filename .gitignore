@@ -123,6 +123,8 @@ celerybeat.pid
 
 # Environments
 .env
+# Deployment secrets such as the training operator token
+.secrets/
 .venv
 env/
 venv/
@@ -229,6 +231,11 @@ deployments/*
 tmp
 *.db
 *.tar
+
+# Training operator-generated state (image and input refs, digests)
+services/pipeline/training/.training-inputs.env
+services/pipeline/training/.training-image.env
+services/pipeline/training/iam/rendered/
 
 # Structurizr Lite cache
 docs/.structurizr/

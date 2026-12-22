@@ -1,0 +1,92 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "RunControlPlaneAsServiceRole",
+      "Effect": "Allow",
+      "Action": "sts:AssumeRole",
+      "Resource": "arn:aws:iam::${AWS_ACCOUNT_ID}:role/${TRAINING_SERVICE_ROLE_NAME}"
+    },
+    {
+      "Sid": "LoginToEcr",
+      "Effect": "Allow",
+      "Action": "ecr:GetAuthorizationToken",
+      "Resource": "*"
+    },
+    {
+      "Sid": "PublishTrainingImages",
+      "Effect": "Allow",
+      "Action": [
+        "ecr:DescribeRepositories",
+        "ecr:DescribeImages",
+        "ecr:BatchCheckLayerAvailability",
+        "ecr:GetDownloadUrlForLayer",
+        "ecr:BatchGetImage",
+        "ecr:InitiateLayerUpload",
+        "ecr:UploadLayerPart",
+        "ecr:CompleteLayerUpload",
+        "ecr:PutImage"
+      ],
+      "Resource": "arn:aws:ecr:${AWS_REGION}:${AWS_ACCOUNT_ID}:repository/labs/*"
+    },
+    {
+      "Sid": "ListTrainingStorage",
+      "Effect": "Allow",
+      "Action": "s3:ListBucket",
+      "Resource": [
+        "arn:aws:s3:::${DATASET_BUCKET}",
+        "arn:aws:s3:::${BASE_MODEL_BUCKET}",
+        "arn:aws:s3:::${TRAINING_S3_PRIVATE_BUCKET}",
+        "arn:aws:s3:::${TRAINING_S3_PUBLISHED_BUCKET}"
+      ],
+      "Condition": {
+        "StringLike": {
+          "s3:prefix": [
+            "${DATASET_PREFIX}/*",
+            "${BASE_MODEL_PREFIX}/*",
+            "${TRAINING_S3_PRIVATE_RUNS_PREFIX}/*",
+            "${TRAINING_S3_PUBLISHED_PREFIX}/*"
+          ]
+        }
+      }
+    },
+    {
+      "Sid": "StageTrainingInputs",
+      "Effect": "Allow",
+      "Action": ["s3:PutObject", "s3:AbortMultipartUpload", "s3:ListMultipartUploadParts"],
+      "Resource": [
+        "arn:aws:s3:::${DATASET_BUCKET}/${DATASET_PREFIX}/*",
+        "arn:aws:s3:::${BASE_MODEL_BUCKET}/${BASE_MODEL_PREFIX}/*"
+      ]
+    },
+    {
+      "Sid": "DownloadInputsRunsAndCheckpoints",
+      "Effect": "Allow",
+      "Action": "s3:GetObject",
+      "Resource": [
+        "arn:aws:s3:::${DATASET_BUCKET}/${DATASET_PREFIX}/*",
+        "arn:aws:s3:::${BASE_MODEL_BUCKET}/${BASE_MODEL_PREFIX}/*",
+        "arn:aws:s3:::${TRAINING_S3_PRIVATE_BUCKET}/${TRAINING_S3_PRIVATE_RUNS_PREFIX}/*",
+        "arn:aws:s3:::${TRAINING_S3_PUBLISHED_BUCKET}/${TRAINING_S3_PUBLISHED_PREFIX}/*"
+      ]
+    },
+    {
+      "Sid": "InspectBatchJobs",
+      "Effect": "Allow",
+      "Action": [
+        "batch:DescribeJobs",
+        "batch:ListJobs",
+        "batch:DescribeJobQueues",
+        "batch:DescribeComputeEnvironments",
+        "batch:DescribeJobDefinitions"
+      ],
+      "Resource": "*"
+    },
+    {
+      "Sid": "ReadBatchLogs",
+      "Effect": "Allow",
+      "Action": "logs:GetLogEvents",
+      "Resource": "arn:aws:logs:${AWS_REGION}:${AWS_ACCOUNT_ID}:log-group:/aws/batch/job:log-stream:*"
+    }
+  ]
+}

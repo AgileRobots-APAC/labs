@@ -1,0 +1,29 @@
+{
+  "recipe_id": "pi05",
+  "dataset": "s3:<dataset-bucket>/datasets/<dataset-version>",
+  "output": "pi05-<dataset-version>",
+  "owner": "operator",
+  "recommended_instance": "g7e.48xlarge",
+  "resources": {
+    "gpu_count": 8
+  },
+  "runtime_timeout_seconds": 144000,
+  "split": {
+    "eval_fraction": 0.05,
+    "seed": 0
+  },
+  "hyperparams": {
+    "learning_rate": 2.5e-5,
+    "num_workers": 8,
+    "dtype": "bfloat16",
+    "steps": 15000,
+    "save_freq": 3000,
+    "eval_steps": 3000,
+    "max_eval_samples": 2048,
+    "batch_size": 64,
+    "gradient_checkpointing": true
+  },
+  "tracking": {
+    "project": "labs-training"
+  }
+}

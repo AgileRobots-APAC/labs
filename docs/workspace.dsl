@@ -5,7 +5,7 @@ workspace {
     model {
         user = person "Operator" "Human operator controlling the robot system and data recording workflow"
 
-        group "LABS" {
+        group "Station Hardware" {
             # External teleoperation devices
             teleopSystem = softwareSystem "Teleoperation Devices" "External control devices and their ROS interfaces" {
                 tags "TeleopDevice"
@@ -54,162 +54,6 @@ workspace {
                 }
             }
 
-            dataCollectionPlatform = softwareSystem "LABS" "Microservice-driven robotics data orchestration platform" {
-                tags "FrankaSWSystem"
-
-                dataCollectionUI = container "Data Collection UI" "Dashboard for device health check monitoring, teleoperation, live camera streaming and session management" "React/Vite" {
-                    tags "WebApp"
-                }
-
-                dataCollectionService = container "Data Collection Service" "FastAPI services that coordinates teleop workflow, device health, and recorder commands." "FastAPI/Python" {
-                    tags "Service"
-
-                    episodeHandlers = component "Episode & Teleop APIs" "FastAPI endpoints for tasks, devices, teleop" "FastAPI" {
-                        tags "Service"
-                    }
-                    deviceMonitor = component "Device Monitor" "Background ROS device/topic health monitor thread" "Python" {
-                        tags "Service"
-                    }
-                }
-
-                // NOTE: workflowSM and recordingSM are logical components of dataCollectionService,
-                // but are modelled as containers so that dedicated component views can be rendered for their state diagrams.
-                // They are excluded from DataCollection-Containers to avoid cluttering that view.
-                workflowSM = container "Workflow State Machine" "Manages robot lifecycle transitions: idle → ready → syncing → following with autorecovery on controller loss (workflow.py)" "Python" {
-                    tags "StateMachine"
-
-                    wfIdle = component "IDLE" "System inactive, no robot controller running" "Python" {
-                        tags "StateIdle"
-                    }
-                    wfReady = component "READY" "Robot active but not accepting command input" "Python" {
-                        tags "StateReady"
-                    }
-                    wfSyncing = component "SYNCING" "Robot aligning with teleop device pose" "Python" {
-                        tags "StateSyncing"
-                    }
-                    wfFollowing = component "FOLLOWING" "Robot following teleop device" "Python" {
-                        tags "StateFollowing"
-                    }
-                    wfAutorecovery = component "AUTORECOVERY" "A controller died; attempting to restore the ready controller" "Python" {
-                        tags "StateAutorecovery"
-                    }
-                    wfIdle -> wfReady "get_ready"
-                    wfReady -> wfSyncing "start_syncing"
-                    wfSyncing -> wfFollowing "start_following"
-                    wfFollowing -> wfReady "get_ready"
-                    wfSyncing -> wfReady "get_ready"
-                    wfReady -> wfIdle "get_idle"
-                    wfFollowing -> wfAutorecovery "start_autorecovery"
-                    wfSyncing -> wfAutorecovery "start_autorecovery"
-                    wfReady -> wfAutorecovery "start_autorecovery"
-                    wfAutorecovery -> wfReady "get_ready (recovery ok)"
-                    wfAutorecovery -> wfIdle "get_idle (recovery failed)"
-                }
-
-                recordingSM = container "Recording State Machine" "Manages per-episode recording lifecycle: idle → recording → reviewing (recording.py)" "Python" {
-                    tags "StateMachine"
-
-                    recIdle = component "IDLE" "Waiting for the operator to start a new episode recording" "Python" {
-                        tags "StateIdle"
-                    }
-                    recRecording = component "RECORDING" "Capturing ROS topics in MCAP for the current episode" "Python" {
-                        tags "StateRecording"
-                    }
-                    recReviewing = component "REVIEWING" "Episode recorded and waiting for label (success, failure, or deletion)" "Python" {
-                        tags "StateReviewing"
-                    }
-
-                    recIdle -> recRecording "start_recording"
-                    recRecording -> recReviewing "stop_recording"
-                    recReviewing -> recIdle "mark_success"
-                    recReviewing -> recIdle "mark_failure"
-                    recReviewing -> recIdle "delete"
-                }
-
-                dataRecorderService = container "Data Recorder Service" "ROS 2 microservice for capturing and recording data streams to MCAP format" "ROS 2/FastAPI" {
-                    tags "Service"
-                }
-
-                dataProcessorService = container "Data Processor Service" "Batch processing daemon for storage-efficient format conversion" "Python" {
-                    tags "Service"
-                }
-
-                datasetBuilder = container "Dataset Builder" "Export tooling to specific format (e.g., LeRobot)" "Python CLI" {
-                    tags "Tooling"
-                }
-
-                stationConfig = container "Station Config & Metadata" "Configuration files for the robot, cameras, teleoperation devices and collected task" "YAML/JSON" {
-                    tags "Config"
-                }
-
-                rawStorage = container "Raw Episode Storage" "Raw data based on ROS 2 bags" "File System" {
-                    tags "FileStorage"
-                }
-
-                processedStorage = container "Processed Episode Storage" "Processed data based on AV1 videos in MCAP format" "File System" {
-                    tags "FileStorage"
-                }
-            }
-        }
-
-        group "Model Training Pipeline" {
-
-            modelTraining = softwareSystem "Model Training" "VLA model training framework" {
-                tags "AISystem"
-                vlaContainer = container "VLA model" "VLA model training framework" "Python/PyTorch" {
-                    tags "VLA"
-                    dataConfig = component "Data Config" "Training data configuration" "Python" {
-                        tags "ConfigComponent"
-                    }
-                    vlaModel = component "VLA Model" "Vision-language foundation model" "PyTorch" {
-                        tags "AIModel"
-                    }
-                    trainingScripts = component "Training Scripts" "Model fine-tuning scripts" "Python" {
-                        tags "TrainingScript"
-                    }
-                }
-                
-                lerobotContainer = container "LeRobot Training" "Alternative LeRobot training pipeline" "Python/PyTorch" {
-                    tags "TrainingFramework"
-                }
-                tensorrtContainer = container "TensorRT Engine" "Optimized inference engine" "TensorRT" {
-                    tags "TensorRT"
-                }
-            }
-
-            storageSystem = softwareSystem "Data Storage" "Dataset and model storage" {
-                tags "StorageSystem"
-                datasets = container "Datasets" "Formatted robot episodes for model training" "File System" {
-                    tags "FileStorage"
-                }
-                checkpoints = container "Model Checkpoints" "Fine-tuned model weights" "File System" {
-                    tags "FileStorage"
-                }
-                huggingface = container "Hugging Face Hub" "Model and dataset repository" "Cloud" {
-                    tags "HuggingFace"
-                }
-            }
-        }
-
-        group "Inference Pipeline" {
-
-            inference = softwareSystem "Franka Inference" "Inference for the VLA model at 20Hz based in ROS 2" {
-                tags "FrankaSWSystem"
-                vlaInferenceContainer = container "franka_learning_vla" "VLA model based inference system" "ROS 2/Python" {
-                    tags "ROSPackage"
-                    inferenceNode = component "Inference Node" "Main inference control node" "ROS 2/Python" {
-                        tags "ROSNode"
-                    }
-                    policyLoader = component "Policy Loader" "Model checkpoint loader" "Python" {
-                        tags "ModelLoader"
-                    }
-                    actionQueue = component "Action Queue" "Action smoothing and queueing" "Python" {
-                        tags "ActionQueue"
-                    }
-                }
-            }
-
-
             frankaRobots = softwareSystem "Franka Robot" "Franka FR3, FR3 Duo or Mobile FR3 Duo robot system with its ROS 2 interface" {
                 tags "RobotSystem"
                 fr3Robot = container "FR3 Robot" "Single arm Franka FR3 robot" "Physical Robot" {
@@ -217,6 +61,211 @@ workspace {
                 }
                 fr3DuoRobot = container "FR3 Duo" "Dual arm Franka FR3 robot system" "Physical Robot" {
                     tags "PhysicalRobot"
+                }
+            }
+        }
+
+        dataCollectionPlatform = softwareSystem "Data Collection" "Records teleoperated demonstrations, processes the episodes and builds datasets from them" {
+            tags "FrankaSWSystem"
+
+            dataCollectionUI = container "Data Collection UI" "Dashboard for device health check monitoring, teleoperation, live camera streaming and session management" "React/Vite" {
+                tags "WebApp"
+            }
+
+            dataCollectionService = container "Data Collection Service" "FastAPI services that coordinates teleop workflow, device health, and recorder commands." "FastAPI/Python" {
+                tags "Service"
+
+                episodeHandlers = component "Episode & Teleop APIs" "FastAPI endpoints for tasks, devices, teleop" "FastAPI" {
+                    tags "Service"
+                }
+                deviceMonitor = component "Device Monitor" "Background ROS device/topic health monitor thread" "Python" {
+                    tags "Service"
+                }
+            }
+
+            // NOTE: workflowSM and recordingSM are logical components of dataCollectionService,
+            // but are modelled as containers so that dedicated component views can be rendered for their state diagrams.
+            // They are excluded from DataCollection-Containers to avoid cluttering that view.
+            workflowSM = container "Workflow State Machine" "Manages robot lifecycle transitions: idle → ready → syncing → following with autorecovery on controller loss (workflow.py)" "Python" {
+                tags "StateMachine"
+
+                wfIdle = component "IDLE" "System inactive, no robot controller running" "Python" {
+                    tags "StateIdle"
+                }
+                wfReady = component "READY" "Robot active but not accepting command input" "Python" {
+                    tags "StateReady"
+                }
+                wfSyncing = component "SYNCING" "Robot aligning with teleop device pose" "Python" {
+                    tags "StateSyncing"
+                }
+                wfFollowing = component "FOLLOWING" "Robot following teleop device" "Python" {
+                    tags "StateFollowing"
+                }
+                wfAutorecovery = component "AUTORECOVERY" "A controller died; attempting to restore the ready controller" "Python" {
+                    tags "StateAutorecovery"
+                }
+                wfIdle -> wfReady "get_ready"
+                wfReady -> wfSyncing "start_syncing"
+                wfSyncing -> wfFollowing "start_following"
+                wfFollowing -> wfReady "get_ready"
+                wfSyncing -> wfReady "get_ready"
+                wfReady -> wfIdle "get_idle"
+                wfSyncing -> wfIdle "get_idle"
+                wfFollowing -> wfIdle "get_idle"
+                wfFollowing -> wfAutorecovery "start_autorecovery"
+                wfSyncing -> wfAutorecovery "start_autorecovery"
+                wfReady -> wfAutorecovery "start_autorecovery"
+                wfAutorecovery -> wfReady "get_ready (recovery ok)"
+                wfAutorecovery -> wfIdle "get_idle (recovery failed)"
+            }
+
+            recordingSM = container "Recording State Machine" "Manages per-episode recording lifecycle: idle → recording → reviewing (recording.py)" "Python" {
+                tags "StateMachine"
+
+                recIdle = component "IDLE" "Waiting for the operator to start a new episode recording" "Python" {
+                    tags "StateIdle"
+                }
+                recRecording = component "RECORDING" "Capturing ROS topics in MCAP for the current episode" "Python" {
+                    tags "StateRecording"
+                }
+                recReviewing = component "REVIEWING" "Episode recorded and waiting for label (success, failure, or deletion)" "Python" {
+                    tags "StateReviewing"
+                }
+
+                recIdle -> recRecording "start_recording"
+                recRecording -> recReviewing "stop_recording"
+                recReviewing -> recIdle "save (REVIEW_SUCCESS)"
+                recReviewing -> recIdle "save (REVIEW_FAILED)"
+                recReviewing -> recIdle "discard"
+            }
+
+            dataRecorderService = container "Data Recorder Service" "ROS 2 microservice for capturing and recording data streams to MCAP format" "ROS 2/FastAPI" {
+                tags "Service"
+            }
+
+            dataProcessorService = container "Data Processor Service" "Batch processing daemon for storage-efficient format conversion" "Python" {
+                tags "Service"
+            }
+
+            datasetBuilder = container "Dataset Builder" "Export tooling to specific format (e.g., LeRobot)" "Python CLI" {
+                tags "Tooling"
+            }
+
+            stationConfig = container "Station Config & Metadata" "Configuration files for the robot, cameras, teleoperation devices and collected task" "YAML/JSON" {
+                tags "Config"
+            }
+
+            rawStorage = container "Raw Episode Storage" "Raw data based on ROS 2 bags" "File System" {
+                tags "FileStorage"
+            }
+
+            processedStorage = container "Processed Episode Storage" "Processed data based on AV1 videos in MCAP format" "File System" {
+                tags "FileStorage"
+            }
+        }
+
+        training = softwareSystem "Training" "Fine-tunes policies on LABS datasets, on the station's GPUs or on AWS Batch, and publishes checkpoints inference can load" {
+            tags "FrankaSWSystem"
+
+            trainingService = container "Training Service" "Control plane: validates jobs before any GPU time, runs them on a backend, tracks and publishes them" "FastAPI/Python" {
+                tags "Service"
+
+                jobApi = component "Job API" "Submit, list, follow, cancel and copy jobs; catalogs of recipes, presets, datasets and models" "FastAPI" {
+                    tags "Service"
+                }
+                orchestrator = component "Job Orchestrator" "Resolves a request into an immutable JobSpec and runs the preflight checks" "Python" {
+                    tags "Service"
+                }
+                recipeRegistry = component "Recipe Registry" "GR00T N1.7 and pi0.5 recipes: hyperparameter bounds, trainer argv, supported backends" "Python" {
+                    tags "ConfigComponent"
+                }
+                localBackend = component "Local Docker Backend" "Starts trainer containers on the station's Docker daemon" "Python" {
+                    tags "Service"
+                }
+                batchBackend = component "AWS Batch Backend" "Registers job definitions and submits, polls and cancels Batch jobs" "Python/boto3" {
+                    tags "Service"
+                }
+                reconciler = component "Reconciler" "Polls each running job's backend and writes state, progress and publication back" "Python" {
+                    tags "Service"
+                }
+                jobStore = component "Job Store" "One JSON record per job, written atomically" "File System" {
+                    tags "FileStorage"
+                }
+                artifactStore = component "Artifact Store" "Resolves local:, s3: and hub: refs and publishes outputs with a manifest" "Python" {
+                    tags "DataHandler"
+                }
+            }
+
+            trainerContainer = container "Trainer" "Verifies the dataset against its manifest, runs lerobot-train unmodified, and commits checkpoints" "LeRobot/PyTorch" {
+                tags "VLA"
+            }
+
+            labsTrain = container "labs-train CLI" "Command-line client of the training API" "Python CLI" {
+                tags "Tooling"
+            }
+        }
+
+        inference = softwareSystem "Inference" "Runs robotic foundation-model policies on the FR3 station through a per-policy contract" {
+            tags "FrankaSWSystem"
+
+            policyRuntime = container "LeRobot Sidecar" "Holds the GR00T N1.7 and pi0.5 weights on the GPU and serves predictions" "gRPC/LeRobot/PyTorch" {
+                tags "VLA"
+            }
+
+            inferenceEngine = container "Inference Engine" "Orchestrates observation -> policy prediction -> command at the contract's control rate; holds no weights" "ROS 2/FastAPI" {
+                tags "Service"
+
+                inferenceOrchestrator = component "Inference Orchestrator" "Engine state machine, input readiness, coordinator handshake, reset-to-home and the control loop" "Python" {
+                    tags "Service"
+                }
+                policyLoader = component "Checkpoint Stager" "Stages local:, hub: and s3: refs into the shared checkpoints root and checks their manifest" "Python" {
+                    tags "ModelLoader"
+                }
+                observationAdapter = component "Observation-Action Adapter" "Maps observation topics to the model input" "ROS 2/Python" {
+                    tags "DataHandler"
+                }
+                policyClient = component "Policy Client" "Builds the policy from a staged checkpoint ref and forwards calls to the sidecar over gRPC" "Python" {
+                    tags "ThinClient"
+                }
+                actionBuffer = component "Blended Action Buffer" "Blends overlapping chunks and decouples policy predict rate from control rate" "Python" {
+                    tags "ActionQueue"
+                }
+                actionRemapping = component "Action Remapping" "Maps model output to the contract's follower topics and publishes them" "ROS 2 / Python" {
+                    tags "DataHandler"
+                }
+
+                inferenceOrchestrator -> observationAdapter "Drives step loop"
+                inferenceOrchestrator -> policyLoader "Provides checkpoint information"
+                policyLoader -> policyClient "Provides checkpoint reference"
+                observationAdapter -> policyClient "Provides model-ready observation"
+                policyClient -> policyRuntime "Load, reset and predict over gRPC"
+                policyClient -> actionBuffer "Fills action chunks"
+                actionBuffer -> actionRemapping "Emits action at control rate"
+            }
+        }
+
+        group "Storage" {
+            awsCloud = softwareSystem "AWS" "Optional cloud backend for training and checkpoint storage" {
+                tags "StorageSystem"
+
+                awsBatch = container "AWS Batch" "GPU compute environment and job queue" "AWS Batch/EC2" {
+                    tags "Service"
+                }
+                s3 = container "S3" "Staged datasets and base models, private run checkpoints, published outputs" "S3" {
+                    tags "FileStorage"
+                }
+            }
+
+            storageSystem = softwareSystem "Data Storage" "Dataset and model storage" {
+                tags "StorageSystem"
+                datasets = container "Datasets" "LeRobot v3.0 datasets with a manifest" "File System" {
+                    tags "FileStorage"
+                }
+                checkpoints = container "Model Checkpoints" "Base models, run checkpoints and published outputs, shared by training and inference" "File System" {
+                    tags "FileStorage"
+                }
+                huggingface = container "Hugging Face Hub" "Model and dataset repository" "Cloud" {
+                    tags "HuggingFace"
                 }
             }
         }
@@ -229,6 +278,10 @@ workspace {
         user -> stationConfig "Sets station-specific configuration"
 
         dataCollectionUI -> dataCollectionService "Start/stop teleop and recording, assign tasks and episode management"
+        dataCollectionUI -> jobApi "Submits and follows training jobs from the UI"
+        dataCollectionUI -> inferenceOrchestrator "Loads, starts, pauses and resets policies"
+        user -> labsTrain "Submits and follows training jobs"
+        labsTrain -> jobApi "Calls the training API"
         dataCollectionService -> dataCollectionUI "Streams live device health and episode event updates"
 
         # Core service interactions
@@ -258,28 +311,47 @@ workspace {
         dataProcessorService -> rawStorage "Reads raw ROS 2 bag data"
         dataProcessorService -> processedStorage "Writes processed MCAP data"
         datasetBuilder -> processedStorage "Reads processed episodes"
-        datasetBuilder -> datasets "Uploads formatted datasets"
+        datasetBuilder -> datasets "Writes LeRobot v3.0 datasets with a manifest"
         datasetBuilder -> huggingface "Publishes public dataset releases"
 
         # Training flow
-        datasets -> dataConfig "Loads training data"
-        trainingScripts -> vlaModel "Fine-tunes model"
-        vlaModel -> checkpoints "Saves model weights"
-        checkpoints -> huggingface "Uploads checkpoints"
-        checkpoints -> tensorrtContainer "Creates optimized engine"
+        jobApi -> orchestrator "Submits, dry-runs and cancels jobs"
+        orchestrator -> recipeRegistry "Resolves hyperparameters and argv"
+        orchestrator -> artifactStore "Verifies dataset and base-model refs"
+        orchestrator -> jobStore "Creates the job record"
+        orchestrator -> localBackend "Starts local jobs"
+        orchestrator -> batchBackend "Starts AWS Batch jobs"
+        reconciler -> localBackend "Polls state and progress"
+        reconciler -> batchBackend "Polls state and logs"
+        reconciler -> jobStore "Writes state and progress"
+        reconciler -> artifactStore "Publishes finished outputs"
+        jobApi -> inferenceOrchestrator "Asks which published outputs are staged or loaded"
+        localBackend -> trainerContainer "Runs on the station GPUs (Docker)"
+        batchBackend -> awsBatch "Registers definitions, submits jobs"
+        awsBatch -> trainerContainer "Runs on GPU instances"
+        trainerContainer -> datasets "Reads the dataset (local)"
+        trainerContainer -> checkpoints "Commits run checkpoints (local)"
+        trainerContainer -> s3 "Stages inputs and commits run checkpoints (AWS)"
+        artifactStore -> datasets "Reads dataset manifests"
+        artifactStore -> checkpoints "Publishes local outputs"
+        artifactStore -> s3 "Reads dataset manifests, publishes S3 outputs"
+        artifactStore -> huggingface "Fetches base models"
 
         # Inference flow
-        checkpoints -> policyLoader "Loads fine-tuned model"
-        cameraDrivers -> inferenceNode "Provides visual input"
-        inferenceNode -> actionQueue "Generates actions"
-        fr3DuoRobot -> vlaInferenceContainer "Reports current state"
-        vlaInferenceContainer -> fr3DuoRobot "Executes control actions"
+        policyLoader -> checkpoints "Stages and lists checkpoints"
+        policyLoader -> huggingface "Downloads hub: checkpoints"
+        policyLoader -> s3 "Downloads s3: checkpoints"
+        policyRuntime -> checkpoints "Reads staged checkpoints (read-only)"
+        cameraDrivers -> observationAdapter "Provides visual input"
+        fr3DuoRobot -> observationAdapter "Reports current state"
+        actionRemapping -> fr3DuoRobot "Publishes follower targets"
+        inferenceOrchestrator -> fr3DuoRobot "Drives the controller-coordinator handshake"
     }
 
     views {
         systemLandscape "SystemLandscape" {
             include *
-            autoLayout tb
+            // manual layout in workspace.json reads storage, pipeline and station hardware as three rows
         }
 
         systemContext dataCollectionPlatform "DataCollection-Context" {
@@ -300,6 +372,8 @@ workspace {
             include *
             exclude workflowSM
             exclude recordingSM
+            // one view per pipeline; the landscape shows how they connect
+            exclude training inference
             // autoLayout lr
         }
 
@@ -308,9 +382,15 @@ workspace {
             autoLayout lr
         }
 
-        container modelTraining "Training-Containers" {
+        container training "Training-Containers" {
             include *
             autoLayout lr
+        }
+
+        component trainingService "Training-Components" {
+            include * user
+            exclude inference dataCollectionPlatform
+            // manual layout in workspace.json keeps AWS outside the Training boundary
         }
 
         component dataCollectionService "DataCollectionService-Components" {
@@ -328,9 +408,10 @@ workspace {
             autoLayout lr
         }
 
-        component vlaInferenceContainer "Inference-Components" {
+        component inferenceEngine "Inference-Components" {
             include *
-            autoLayout lr
+            exclude training dataCollectionPlatform
+            // manual layout in workspace.json keeps the control loop on one row
         }
 
         dynamic dataCollectionPlatform "DataRecording-Flow" "Data recording workflow" {
@@ -345,18 +426,23 @@ workspace {
             autoLayout lr
         }
 
-        dynamic modelTraining "Training-Flow" "Model training workflow" {
-            datasets -> vlaContainer "Loads demonstration data"
-            vlaContainer -> checkpoints "Saves fine-tuned model"
-            checkpoints -> tensorrtContainer "Optimizes for inference"
+        dynamic training "Training-Flow" "Model training workflow" {
+            dataCollectionUI -> trainingService "Submits a job"
+            trainingService -> datasets "Verifies the dataset manifest"
+            trainingService -> trainerContainer "Starts the trainer"
+            trainerContainer -> datasets "Reads the dataset"
+            trainerContainer -> checkpoints "Commits checkpoints"
+            trainingService -> checkpoints "Publishes the output with a manifest"
             autoLayout lr
         }
 
         dynamic inference "Inference-Flow" "Autonomous execution workflow" {
-            checkpoints -> vlaInferenceContainer "Loads fine-tuned policy"
-            cameraDrivers -> vlaInferenceContainer "Provides visual input"
-            fr3DuoRobot -> vlaInferenceContainer "Reports current state"
-            vlaInferenceContainer -> fr3DuoRobot "Executes action"
+            inferenceEngine -> checkpoints "Stages the published checkpoint"
+            inferenceEngine -> policyRuntime "Loads the policy"
+            cameraDrivers -> inferenceEngine "Provides visual input"
+            fr3DuoRobot -> inferenceEngine "Reports current state"
+            inferenceEngine -> policyRuntime "Predicts an action chunk"
+            inferenceEngine -> fr3DuoRobot "Executes action"
             autoLayout lr
         }
 
@@ -463,16 +549,16 @@ workspace {
                 background #ff7043
                 color #ffffff
             }
-            element "TensorRT" {
-                background #762a83
-                color #ffffff
-            }
             element "TrainingScript" {
                 background #ff7043
                 color #ffffff
             }
             element "ModelLoader" {
                 background #ff7043
+                color #ffffff
+            }
+            element "ThinClient" {
+                background #78909c
                 color #ffffff
             }
             element "ActionQueue" {

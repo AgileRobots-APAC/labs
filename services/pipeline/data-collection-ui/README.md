@@ -28,6 +28,13 @@ and Tailwind CSS. It enables episode management (create, record, replay, delete)
 
 All configuration is loaded from `deployments/<station>/config_data_collection.yml` (mounted to `/workspace/config_data_collection.yml`). The `data_collection.url` field determines which port the UI connects to. See [Deployment README](../../../deployments/README.md).
 
+The `/training` section reads `training.url` and `training.allow_cloud_submit` from `config_training.yml`, and the
+training operator token from `TRAINING_OPERATOR_TOKEN_FILE` (default `/run/secrets/training-operator-token`). The token
+stays in this server: every training call goes through a loader or action, and the browser never receives it. Local submissions are refused while inference has a policy loaded or the station check reports a GPU consumer or
+another training container. AWS Batch submissions need `allow_cloud_submit` and a confirmation.
+The submit gates and form rules live in `app/training/`, which does no IO (`app/architecture.test.ts` checks it);
+`npm test` runs their unit tests.
+
 The following environment variables can be set under the `data-collection-ui` service in `docker-compose.dev.yml` if needed:
 
 - `PORT`: Server listen port (default `4000`)
@@ -36,6 +43,9 @@ The following environment variables can be set under the `data-collection-ui` se
   annotation panel
 
 ### Regenerating API Types
+
+The training types in `app/api/training/types.d.ts` come from the training service the same way:
+`npx openapi-typescript http://localhost:3003/openapi.json -o app/api/training/types.d.ts`.
 
 The typed API client uses `app/api/data-collection/types.d.ts`, which is auto-generated from the data-collection service's OpenAPI spec using [openapi-typescript](https://openapi-ts.dev/). To regenerate it after backend API changes:
 

@@ -1,0 +1,7 @@
+# Added when INFERENCE_AWS_PROFILE is set: inference stages s3: checkpoints, so it needs only published-prefix reads
+services:
+  inference:
+    volumes:
+      - ${AWS_CONFIG_DIR:-${HOME}/.aws}:/root/.aws:ro
+    environment:
+      AWS_PROFILE: ${INFERENCE_AWS_PROFILE:?set in .env}

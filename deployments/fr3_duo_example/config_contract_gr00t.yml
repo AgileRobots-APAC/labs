@@ -22,17 +22,27 @@ _definitions:
 policy:
   # Rate the policy is trained at: the inference loop period and dataset-builder's resampling
   # target. Sole owner of this value - config_inference.yml must not also declare control_hz
-  control_rate_hz: 20
+  control_rate_hz: 30
   # dtype of every state/action segment, and of the generated LeRobot features
   dtype: float32
+
+# GR00T returns a real chunk (T>1); overlap blends chunk boundaries instead of re-predicting every
+# tick. chunk_size is the model's nominal horizon, overlap a fraction of it (here 1/2).
+action_buffer:
+  chunk_size: 16
+  overlap: 8
+
+# LeRobot batch key the sidecar writes the live instruction text under
+instruction_key: task
 
 # note for dataset-builder: topic is the live image topic; processed episodes carry data-processor's
 # re-encoded .../compressed_video, which dataset-builder derives from topic itself
 cameras:
   - policy_key: head
     topic: /head_camera/zed_node/rgb/image_rect_color
-    shape: [720, 1280, 3]
-    resize: false
+    # matches the wrists: LeRobot's gr00t stacks cameras before resizing (lerobot#4117, fix in #4333)
+    shape: [480, 640, 3]
+    resize: true
   - policy_key: wrist_left
     topic: /wrist_camera_left/camera/color/image_raw
     shape: [480, 640, 3]

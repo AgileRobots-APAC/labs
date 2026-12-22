@@ -11,7 +11,7 @@ vars:
   PRETTIER_VERSION: 3.6.2
   RUFF_VERSION: 0.12.1
   RUFF_THIRD_PARTY_EXCLUDE: "**/third_party/**"
-  SHFMT_EXCLUDE_REGEX: "(^|/)tmp/|(^|/)third_party/|(^|/)\\.venv/"
+  SHFMT_EXCLUDE_REGEX: "(^|/)tmp/|(^|/)third_party/|(^|/)\\.venv/|(^|/)node_modules/"
 
   # Docker vars
   BUILD_CREATED:
@@ -32,7 +32,7 @@ tasks:
         find services -name "docker-compose.yml" -type f | grep -v "third_party" | xargs -I{} dirname {} | xargs -I{} basename {} | sort
 
   build:
-    desc: "Build service container (usage: task build SERVICE=name)"
+    desc: "Build service container (usage: task build SERVICE=name [COMPOSE_SERVICES='a b'])"
     preconditions:
       - sh: '[ -n "{{.SERVICE}}" ]'
         msg: "SERVICE is required. Usage: task build SERVICE=name"
@@ -55,7 +55,8 @@ tasks:
           --build-arg BUILDKIT_INLINE_CACHE=1 \
           --build-arg BUILD_TARGET={{.BUILD_TARGET}} \
           --build-arg BUILD_VERSION={{.BUILD_VERSION}} \
-          --build-arg GIT_COMMIT={{.GIT_COMMIT}}
+          --build-arg GIT_COMMIT={{.GIT_COMMIT}} \
+          {{.COMPOSE_SERVICES}}
 
   start:
     desc: "Start service container (usage: task start SERVICE=name)"
@@ -137,6 +138,14 @@ tasks:
         fi
         docker exec -it {{.SERVICE}} bash
 
+  docker-clean:
+    desc: "Remove stale LABS tilt-* images (usage: task docker-clean [DRY_RUN=1] [KEEP=1])"
+    preconditions:
+      - sh: '[ -z "{{.DRY_RUN}}" ] || [ "{{.DRY_RUN}}" = 1 ]'
+        msg: "DRY_RUN must be 1 or unset; refusing to guess whether DRY_RUN={{.DRY_RUN}} means a dry run"
+    cmds:
+      - scripts/docker-clean-tilt.sh {{if eq .DRY_RUN "1"}}--dry-run{{end}} --keep {{.KEEP | default "1"}}
+
   format-check:
     desc: Check file formatting
     cmds:
@@ -185,11 +194,18 @@ tasks:
           uvx ruff@{{.RUFF_VERSION}} check --exclude "{{.RUFF_THIRD_PARTY_EXCLUDE}}" --fix .
         fi
 
+  pin-check:
+    desc: Check that pipeline services lock each shared model library at one version
+    cmds:
+      - uv run --isolated --no-project --python 3.12 --with pytest pytest -q -p no:cacheprovider -o pythonpath=scripts scripts/tests
+      - uv run --isolated --no-project --python 3.12 python scripts/pin_check.py
+
   pre-commit-check:
     desc: Pre commit check
     cmds:
       - task: format-check
       - task: lint-check
+      - task: pin-check
 
   # ---------------------------------------------------------------------------
   # Dataset Builder
@@ -197,21 +213,22 @@ tasks:
   #
   # Quick usage — build a dataset from processed episodes:
   #
-  #   task dataset-builder-create DATASET_NAME=<dataset-name>
+  #   task dataset-builder-create DATASET_NAME=<dataset-name> POLICY_TYPE=<policy-type>
   #
-  # Filter by date range, task description, or explicit file:
+  # Filter by date range, task description, episode IDs, or explicit file:
   #
-  #   task dataset-builder-create DATASET_NAME=may-data FROM=2026-05-01 TO=2026-05-31
-  #   task dataset-builder-create DATASET_NAME=pick TASK_DESC="Pick red box"
-  #   task dataset-builder-create DATASET_NAME=single INPUT_MCAP=/workspace/data/.../mcap_0.mcap
-  #   task dataset-builder-create DATASET_NAME=my-dataset DRY_RUN=1
-  #   task dataset-builder-create DATASET_NAME=my-dataset INCLUDE_FAILED=1
+  #   task dataset-builder-create DATASET_NAME=may-data POLICY_TYPE=gr00t FROM=2026-05-01 TO=2026-05-31
+  #   task dataset-builder-create DATASET_NAME=pick POLICY_TYPE=gr00t TASK_DESC="Pick red box"
+  #   task dataset-builder-create DATASET_NAME=clean POLICY_TYPE=gr00t EXCLUDE_ID=<uuid-1>,<uuid-2>
+  #   task dataset-builder-create DATASET_NAME=single POLICY_TYPE=gr00t INPUT_MCAP=/workspace/data/.../mcap_0.mcap
+  #   task dataset-builder-create DATASET_NAME=my-dataset POLICY_TYPE=gr00t DRY_RUN=1
+  #   task dataset-builder-create DATASET_NAME=my-dataset POLICY_TYPE=gr00t INCLUDE_FAILED=1
   #
-  # The output is written to /workspace/data/datasets/lerobot/<dataset-name>.
-  # Override with OUTPUT_DIR if a non-standard path is needed.
+  # FORMAT (default lerobot) also picks the image: each model family has its own
+  # The output is written to /workspace/data/datasets/<format>/<dataset-name>
   # DEPLOYMENT_DIR defaults to /workspace/deployments/fr3_duo_example.
   # EPISODES_DIR overrides where processed episodes are discovered.
-  # Pass extra CLI flags via CLI_ARGS, e.g. CLI_ARGS="--fps 30".
+  # Pass extra CLI flags after --, e.g. task dataset-builder-create ... -- --verbose
   # Override data paths via DATA_ROOT (default ./data) and DEPLOYMENTS_ROOT (default ./deployments).
   # ---------------------------------------------------------------------------
 
@@ -219,21 +236,27 @@ tasks:
     desc: "Run a command inside the dataset-builder container (usage: task dataset-builder-run CMD='uv run pytest')"
     vars:
       CMD: '{{.CMD | default "/bin/bash"}}'
+      FORMAT: '{{.FORMAT | default "lerobot"}}'
+      MODEL_FAMILY: '{{.FORMAT}}'
+    preconditions:
+      - sh: '[ "{{.FORMAT}}" = lerobot ]'
+        msg: "FORMAT must be lerobot"
     cmds:
       - task: build
-        vars: { SERVICE: dataset-builder }
+        vars: { SERVICE: dataset-builder, COMPOSE_SERVICES: "dataset-builder-{{.MODEL_FAMILY}}" }
       - |
         docker run -it --rm \
           -v {{.DATA_ROOT | default (.Env.DATA_ROOT | default "./data")}}:/workspace/data \
           -v {{.DEPLOYMENTS_ROOT | default (.Env.DEPLOYMENTS_ROOT | default "./deployments")}}:/workspace/deployments \
-          {{.DOCKER_REGISTRY}}/labs/dataset-builder:{{.DOCKER_TAG}} \
+          {{.DOCKER_REGISTRY}}/labs/dataset-builder-{{.MODEL_FAMILY}}:{{.DOCKER_TAG}} \
           {{.CMD}}
 
   dataset-builder-create:
-    desc: "Build a LeRobot dataset from processed episodes (supports filters: FROM, TO, TASK_DESC, EPISODE_ID, EXCLUDE_ID, LIMIT, INCLUDE_FAILED, DRY_RUN; or explicit INPUT_MCAP)"
+    desc: "Build a dataset from processed episodes (DATASET_NAME and POLICY_TYPE required; FORMAT=lerobot; filters: FROM, TO, TASK_DESC, EPISODE_ID, EXCLUDE_ID (comma-separated), LIMIT, INCLUDE_FAILED, DRY_RUN; or explicit INPUT_MCAP)"
     vars:
-      DATASET_NAME: '{{.DATASET_NAME | default (.Env.DATASET_NAME | default "my-dataset")}}'
+      DATASET_NAME: '{{.DATASET_NAME | default (.Env.DATASET_NAME | default "")}}'
       DEPLOYMENT_DIR: '{{.DEPLOYMENT_DIR | default (.Env.DEPLOYMENT_DIR | default "/workspace/deployments/fr3_duo_example")}}'
+      POLICY_TYPE: '{{.POLICY_TYPE | default (.Env.POLICY_TYPE | default "")}}'
       INPUT_MCAP: '{{.INPUT_MCAP | default ""}}'
       EPISODES_DIR: '{{.EPISODES_DIR | default ""}}'
       FROM: '{{.FROM | default ""}}'
@@ -244,30 +267,75 @@ tasks:
       LIMIT: '{{.LIMIT | default ""}}'
       DRY_RUN: '{{.DRY_RUN | default ""}}'
       INCLUDE_FAILED: '{{.INCLUDE_FAILED | default ""}}'
+      FORMAT: '{{.FORMAT | default "lerobot"}}'
+      MODEL_FAMILY: '{{.FORMAT}}'
     preconditions:
       - sh: '[ -n "{{.DATASET_NAME}}" ]'
-        msg: "DATASET_NAME is required. Usage: task dataset-builder-create DATASET_NAME=..."
+        msg: "DATASET_NAME is required. Usage: task dataset-builder-create DATASET_NAME=... POLICY_TYPE=..."
+      # the CLI otherwise falls back to the format's default contract without a warning
+      - sh: '[ -n "{{.POLICY_TYPE}}" ]'
+        msg: "POLICY_TYPE is required (e.g. gr00t); it selects <DEPLOYMENT_DIR>/config_contract_<POLICY_TYPE>.yml"
+      - sh: '[ "{{.FORMAT}}" = lerobot ]'
+        msg: "FORMAT must be lerobot"
     cmds:
       - task: build
-        vars: { SERVICE: dataset-builder }
+        vars: { SERVICE: dataset-builder, COMPOSE_SERVICES: "dataset-builder-{{.MODEL_FAMILY}}" }
       - |
         docker run --rm \
           -v {{.DATA_ROOT | default (.Env.DATA_ROOT | default "./data")}}:/workspace/data \
           -v {{.DEPLOYMENTS_ROOT | default (.Env.DEPLOYMENTS_ROOT | default "./deployments")}}:/workspace/deployments \
-          {{.DOCKER_REGISTRY}}/labs/dataset-builder:{{.DOCKER_TAG}} \
+          {{.DOCKER_REGISTRY}}/labs/dataset-builder-{{.MODEL_FAMILY}}:{{.DOCKER_TAG}} \
           ./entrypoint.sh \
             --dataset-name {{.DATASET_NAME}} \
+            --format {{.FORMAT}} \
             --deployment-dir {{.DEPLOYMENT_DIR}} \
+            --policy-type {{.POLICY_TYPE}} \
             {{if .INPUT_MCAP}}--input {{.INPUT_MCAP}}{{end}} \
             {{if .EPISODES_DIR}}--episodes-dir {{.EPISODES_DIR}}{{end}} \
             {{if .FROM}}--from {{.FROM}}{{end}} \
             {{if .TO}}--to {{.TO}}{{end}} \
             {{if .TASK_DESC}}--task "{{.TASK_DESC}}"{{end}} \
-            {{if .EPISODE_ID}}--episode-id {{.EPISODE_ID}}{{end}} \
-            {{if .EXCLUDE_ID}}--exclude-id {{.EXCLUDE_ID}}{{end}} \
+            {{range splitList "," .EPISODE_ID}}{{if trim .}}--episode-id {{trim .}} {{end}}{{end}} \
+            {{range splitList "," .EXCLUDE_ID}}{{if trim .}}--exclude-id {{trim .}} {{end}}{{end}} \
             {{if .LIMIT}}--limit {{.LIMIT}}{{end}} \
             {{if .DRY_RUN}}--dry-run{{end}} \
             {{if .INCLUDE_FAILED}}--include-failed{{end}} \
+            {{.CLI_ARGS}}
+
+  dataset-import:
+    desc: "Import a dataset dataset-builder did not produce, giving it a verified manifest (usage: task dataset-import SOURCE=... DATASET_NAME=... CONTRACT=... POLICY_TYPE=...; SOURCE and CONTRACT are container paths under /workspace/data or /workspace/deployments)"
+    vars:
+      SOURCE: '{{.SOURCE | default (.Env.SOURCE | default "")}}'
+      DATASET_NAME: '{{.DATASET_NAME | default (.Env.DATASET_NAME | default "")}}'
+      CONTRACT: '{{.CONTRACT | default (.Env.CONTRACT | default "")}}'
+      POLICY_TYPE: '{{.POLICY_TYPE | default (.Env.POLICY_TYPE | default "")}}'
+      SOURCE_HF_REPO: '{{.SOURCE_HF_REPO | default ""}}'
+      SOURCE_HF_REVISION: '{{.SOURCE_HF_REVISION | default ""}}'
+    preconditions:
+      - sh: '[ -n "{{.SOURCE}}" ]'
+        msg: "SOURCE is required. Usage: task dataset-import SOURCE=... DATASET_NAME=... CONTRACT=..."
+      - sh: '[ -n "{{.DATASET_NAME}}" ]'
+        msg: "DATASET_NAME is required. Usage: task dataset-import SOURCE=... DATASET_NAME=... CONTRACT=..."
+      - sh: '[ -n "{{.CONTRACT}}" ]'
+        msg: "CONTRACT is required, e.g. CONTRACT=/workspace/deployments/fr3_duo_example/config_contract_gr00t.yml"
+      # the manifest records it, and training refuses a recipe other than this policy type
+      - sh: '[ -n "{{.POLICY_TYPE}}" ]'
+        msg: "POLICY_TYPE is required: the policy type CONTRACT is written for (gr00t or pi05)"
+    cmds:
+      - task: build
+        vars: { SERVICE: dataset-builder, COMPOSE_SERVICES: dataset-builder-lerobot }
+      - |
+        docker run --rm \
+          -v {{.DATA_ROOT | default (.Env.DATA_ROOT | default "./data")}}:/workspace/data \
+          -v {{.DEPLOYMENTS_ROOT | default (.Env.DEPLOYMENTS_ROOT | default "./deployments")}}:/workspace/deployments \
+          {{.DOCKER_REGISTRY}}/labs/dataset-builder-lerobot:{{.DOCKER_TAG}} \
+          ./entrypoint.sh import \
+            --source {{.SOURCE}} \
+            --dataset-name {{.DATASET_NAME}} \
+            --contract {{.CONTRACT}} \
+            --policy-type {{.POLICY_TYPE}} \
+            {{if .SOURCE_HF_REPO}}--source-hf-repo {{.SOURCE_HF_REPO}}{{end}} \
+            {{if .SOURCE_HF_REVISION}}--source-hf-revision {{.SOURCE_HF_REVISION}}{{end}} \
             {{.CLI_ARGS}}
 
   submodules-update:

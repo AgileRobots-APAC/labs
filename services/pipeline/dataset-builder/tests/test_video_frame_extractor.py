@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 from pipeline_configs import PAD_VALUE, compute_letterbox_geometry
 
-from lerobot_conversion.video_frame_extractor import (
+from episode_extraction.video_frame_extractor import (
     GROW_KERNEL,
     RGB_CHANNELS,
     SHRINK_KERNEL,

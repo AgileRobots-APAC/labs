@@ -8,8 +8,10 @@ from datetime import date
 from pathlib import Path
 from uuid import UUID
 
-import mcap.reader  # type: ignore[import-untyped]
+import mcap.reader
 from loguru import logger
+
+from episode_extraction.recorded_episode import read_review_label
 
 DEFAULT_EPISODES_DIR = Path("/workspace/data/processed_episodes")
 
@@ -106,18 +108,6 @@ def _scan_directory(episodes_dir: Path) -> list[DiscoveredEpisode]:
     return episodes
 
 
-def _read_episode_label(episode_dir: Path) -> str | None:
-    """Read the ``label`` field from *episode_dir*/episode_metadata.json, or None."""
-    metadata_path = episode_dir / "episode_metadata.json"
-    if not metadata_path.exists():
-        return None
-    try:
-        return json.loads(metadata_path.read_text()).get("label")
-    except Exception:
-        logger.warning(f"Could not read episode_metadata.json in {episode_dir}")
-        return None
-
-
 def _apply_path_filters(
     episodes: list[DiscoveredEpisode],
     ef: EpisodeFilter,
@@ -129,7 +119,7 @@ def _apply_path_filters(
     id_blocklist = set(ef.exclude_ids) if ef.exclude_ids else set()
 
     for ep in episodes:
-        label = _read_episode_label(ep.mcap_path.parent.parent)
+        label = read_review_label(ep.mcap_path)
         if label != "REVIEW_SUCCESS" and not (ef.include_failed and label == "REVIEW_FAILED"):
             continue
         if ef.from_date and ep.recorded_date < ef.from_date:
@@ -187,8 +177,8 @@ def _read_task_description(mcap_path: Path) -> str | None:
                 if meta.name == "episode_context":
                     serialized = meta.metadata.get("data")
                     if serialized:
-                        decoded = json.loads(serialized)
-                        return decoded.get("task_description")
+                        task = json.loads(serialized).get("task_description")
+                        return task if isinstance(task, str) else None
     except Exception as exc:
         logger.warning(f"Failed to read metadata from {mcap_path}: {exc}")
 

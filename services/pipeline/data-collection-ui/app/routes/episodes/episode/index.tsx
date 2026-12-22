@@ -19,7 +19,11 @@ import type { Route } from './+types/index'
 
 export async function loader({
   params: { episode_id },
-  context: { DATA_COLLECTION_CLIENT: client, DATA_COLLECTION_URL: url, NOMADIC_EPISODE_ANNOTATOR_URL: annotatorUrl },
+  context: {
+    DATA_COLLECTION_CLIENT: client,
+    DATA_COLLECTION_BROWSER_URL: url,
+    NOMADIC_EPISODE_ANNOTATOR_URL: annotatorUrl,
+  },
 }: Route.LoaderArgs) {
   const episode = await unwrapOrThrow(
     client.GET('/api/v1/episodes/{episode_id}', {

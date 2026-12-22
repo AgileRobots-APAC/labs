@@ -1,0 +1,55 @@
+training:
+  url: '127.0.0.1:3003'
+  # Inference on this host (config_inference.yml); the artifact report asks it what is staged and loaded
+  inference_url: 'http://127.0.0.1:3004'
+  # storage roots come from .env (compose needs them for the same-path mounts)
+
+  # aws_region: eu-central-1
+  poll_interval_seconds: 15
+  call_timeout_seconds: 60
+  publish_min_mbps: 10 # publication fails past (checkpoint bytes / this rate) + 300 s
+  # runnable_timeout_seconds: 1800 # cancels a job still queued (Batch RUNNABLE) past this
+
+  # Gates every AWS Batch submit, CLI included; true lets anyone reaching the UI submit, so harden the network
+  allow_cloud_submit: false
+
+  runtime:
+    # Local stations cap only smoke runs
+    default_seconds: 86400
+    maximum_seconds: 172800
+    smoke_maximum_seconds: 3600
+
+  backends:
+    local:
+      image: labs-lerobot-train:local # built by `task build`
+      host_reserve_gb: 16 # RAM kept for the station; live jobs together may use the rest
+      oom_score_adj: 500
+      # gpu_device_ids: ['0', '1'] # count must equal the job's gpu_count
+      nccl_p2p_disable: true # false for NVLink or P2P, once a 2-GPU --smoke completes
+
+    # Present enables AWS Batch; see "Train on AWS Batch" in the training README for these values
+    # aws_batch:
+    #   job_queue: <your-job-queue-name>
+    #   job_role_arn: arn:aws:iam::<your-account-id>:role/<your-batch-job-role-name>
+    #   image: <ecr-repository-uri>@sha256:<digest> # printed by training/scripts/publish-image.sh
+    #   base_models: # BASE_MODEL_REF printed by training/scripts/stage-inputs.sh, per recipe
+    #     gr00t: s3:<your-checkpoint-bucket>/base-models/gr00t-n1.7-3b-v1
+    #     pi05: s3:<your-checkpoint-bucket>/base-models/pi05-base-v1
+    #     molmoact2: s3:<your-checkpoint-bucket>/base-models/molmoact2-base-v1
+    #   job_definition_prefix: labs-training
+    #   shapes: # GPU count -> vCPU and memory a request that leaves them out gets; defaults fit g6e, g7e, p4d, p5
+    #     1: { vcpu: 16, memory_mib: 120000 }
+    #     2: { vcpu: 23, memory_mib: 180000 }
+    #     4: { vcpu: 46, memory_mib: 360000 }
+    #     8: { vcpu: 92, memory_mib: 1100000 }
+    #   retry_attempts: 1
+    #   spot: false
+    #   # Needed only for gated Hugging Face models (aws-setup step 3b)
+    #   # execution_role_arn: arn:aws:iam::<your-account-id>:role/<your-batch-execution-role-name>
+    #   # hf_token_secret_arn: arn:aws:secretsmanager:<region>:<your-account-id>:secret:<name>
+    #   storage:
+    #     private_bucket: <your-checkpoint-bucket>
+    #     private_runs_prefix: .training/runs
+    #     published_bucket: <your-checkpoint-bucket>
+    #     published_prefix: published
+    #     datasets: s3:<your-dataset-bucket>/datasets # staged by training/scripts/stage-inputs.sh

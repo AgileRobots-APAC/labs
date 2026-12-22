@@ -16,7 +16,8 @@ class DataRecorderConfig(BaseModel):
     # rejects any other fields (e.g. the deprecated ros_topics)
     model_config = ConfigDict(extra="forbid")
 
-    url: str = "0.0.0.0:3002"
+    # Loopback: only data-collection on this host calls it, and the API is unauthenticated
+    url: str = "127.0.0.1:3002"
     output_path: str = "/workspace/data/raw_episodes"
 
     @classmethod

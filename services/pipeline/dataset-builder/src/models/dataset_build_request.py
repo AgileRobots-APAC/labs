@@ -12,4 +12,3 @@ class DatasetBuildRequest:
     dataset_name: str
     policy_contract_path: Path
     policy_type: str
-    target_fps: int | None = None

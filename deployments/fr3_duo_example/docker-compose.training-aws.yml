@@ -1,0 +1,7 @@
+# Added when TRAINING_SERVICE_PROFILE is set: the service re-assumes that profile's role before each session expires
+services:
+  training:
+    volumes:
+      - ${AWS_CONFIG_DIR:-${HOME}/.aws}:/root/.aws:ro
+    environment:
+      AWS_PROFILE: ${TRAINING_SERVICE_PROFILE:?set in .env}

@@ -1,0 +1,8 @@
+lerobot:
+  grpc_endpoint: '127.0.0.1:50252'
+  # checkpoints_mount_dir comes from the CHECKPOINTS_MOUNT_DIR env (default /data/checkpoints).
+  policy:
+    device: cuda
+
+  # Observation/action naming, widths and the instruction key come from the per-policy contract the
+  # sidecar resolves at Load

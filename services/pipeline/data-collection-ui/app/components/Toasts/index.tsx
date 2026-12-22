@@ -140,7 +140,7 @@ export function ToastProvider({ children, defaultDuration = 10000, className }: 
         role={important ? 'alert' : 'status'}
         aria-live={important ? 'assertive' : 'polite'}
         className={clsx(
-          'text inset-auto -top-4 right-4 grid max-w-[min(92vw,420px)] grid-cols-[1fr_auto] gap-3 rounded-sm p-6 font-bold shadow-2xl',
+          'text inset-auto -top-4 right-4 grid max-w-[min(92vw,640px)] grid-cols-[1fr_auto] gap-3 rounded-sm p-6 font-bold shadow-2xl',
           // closed state
           '-translate-y-full',
           // open state
@@ -152,7 +152,7 @@ export function ToastProvider({ children, defaultDuration = 10000, className }: 
           className,
         )}
       >
-        <div className='w-80'>{content}</div>
+        <div className='max-h-[60vh] min-w-0 overflow-y-auto break-words'>{content}</div>
       </div>
     </ToastContext.Provider>
   )

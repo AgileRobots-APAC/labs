@@ -1,0 +1,5 @@
+# Generated gRPC stubs — source of truth is ../packages/pipeline-wire/proto/inference.proto.
+# Regenerated at image build (lerobot.dockerfile) and locally via `make proto`.
+src/*_pb2.py
+src/*_pb2.pyi
+src/*_pb2_grpc.py

@@ -1,0 +1,15 @@
+# Build definition for the root `task build SERVICE=training`; the service runs from the deployment
+services:
+  training:
+    image: ${DOCKER_REGISTRY:-registry.localhost}/labs/training:${DOCKER_TAG:-latest}
+    build:
+      context: .
+      additional_contexts:
+        packages: ../packages
+      dockerfile: training.dockerfile
+      target: ${BUILD_TARGET:-dev}
+      args:
+        BUILD_TARGET: ${BUILD_TARGET:-dev}
+        BUILD_CREATED: ${BUILD_CREATED:-}
+        BUILD_VERSION: ${BUILD_VERSION:-}
+        GIT_COMMIT: ${GIT_COMMIT:-}

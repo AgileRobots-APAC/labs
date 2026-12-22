@@ -1,5 +1,47 @@
 # Changelog
 
+## [0.5.0] - UNRELEASED
+
+- Added the `inference` service, which runs GR00T N1.7, π0.5 and MolmoAct2 policies on the FR3 station through a
+  per-policy contract (`config_contract_<type>.yml`) and the new LeRobot 0.7.0 GPU sidecar (`lerobot`). It supports
+  `local:`, `hub:` and `s3:` checkpoints.
+- Added the `training` service, which fine-tunes GR00T N1.7, π0.5 and MolmoAct2 with LeRobot 0.7.0 on the station's GPUs
+  or on AWS Batch, from the `labs-train` CLI (`task train -- <args>`) or the UI. Jobs are validated before using the
+  GPU, resume from their last checkpoint, and publish a manifested checkpoint that inference loads directly. AWS setup:
+  `services/pipeline/training/docs/aws-setup.md`.
+- Added TRAINING and INFERENCE pages to `data-collection-ui`: submit, follow and copy training jobs with their loss
+  curve, see published outputs and where they are loaded, and load, start, pause, reset and unload a policy with live
+  readiness and camera feeds.
+- dataset-builder writes a `.labs-manifest.json` with every dataset, which training verifies before it trains, and
+  `task dataset-import` gives a dataset dataset-builder did not build a verified manifest. Camera videos are re-encoded
+  until every frame decodes, and an import with undecodable frames is refused.
+- Added the shared `pipeline-artifacts` (refs, manifests, staging), `pipeline-configs` (policy contract) and
+  `pipeline-wire` (the inference gRPC contract) packages.
+- The controller-coordinator now moves to `IDLE` when autorecovery cannot reactivate the hardware interface, instead of
+  retrying indefinitely.
+- **Breaking Change:** deployments start only through `task`: `tilt up` and `docker compose` run directly refuse to
+  start, because the training service needs its host roots as normalised absolute paths (see migration notes below).
+- data-recorder binds `127.0.0.1:3002` instead of `0.0.0.0:3002`, and inference, training and the LeRobot sidecar bind
+  loopback too, since only services on the same host call them. Reach inference or training from another machine through
+  an SSH tunnel (see their READMEs).
+- **Breaking Change:** dataset-builder now supports multiple policy types and no longer guesses one.
+  `task dataset-builder-create` requires `DATASET_NAME` and `POLICY_TYPE`; the CLI, `find_defect_episodes.py` and
+  `task dataset-import`'s CLI require `--policy-type`, and the builder CLI needs `--deployment-dir` or
+  `--policy-contract`. `--input` refuses `--include-failed` and `--episodes-dir` instead of ignoring them, and `--limit`
+  takes only a positive number. `EPISODE_ID` and `EXCLUDE_ID` support a comma-separated list of UUIDs.
+- **Breaking Change:** dataset-builder's build and import CLIs drop `--output`: a dataset is always written to
+  `<datasets root>/<format>/<dataset-name>`, where training finds it. Outside the container, set `DATASETS_ROOT`.
+- **Breaking Change:** dataset-builder drops `--fps` and always resamples to the contract's `policy.control_rate_hz`,
+  the rate the inference engine steps at. Change the rate in the contract instead.
+
+### Migration notes
+
+1. Align `Taskfile.yml`, `Tiltfile`, `docker-compose.yml`, `docker-compose.*-aws.yml`, `scripts/` and `.env.example` in
+   your deployments with `deployments/fr3_duo_example`, and copy `config_inference.yml`, `config_training.yml`,
+   `config_lerobot.yml` and the `config_contract_*.yml` you need. Start and stop the stack with `task start` and
+   `task stop`.
+2. Set `HF_TOKEN` in `.env` and accept the model terms listed in the training README before fetching base models.
+
 ## [0.4.0] - 2026-11-25
 
 - Episode metadata models, device enums and the on-disk episode layout moved from data-collection into a shared
