@@ -1,6 +1,6 @@
 # Changelog
 
-## [0.5.0] - UNRELEASED
+## [0.5.0] - 2026-12-22
 
 - Added the `inference` service, which runs GR00T N1.7, π0.5 and MolmoAct2 policies on the FR3 station through a
   per-policy contract (`config_contract_<type>.yml`) and the new LeRobot 0.7.0 GPU sidecar (`lerobot`). It supports
