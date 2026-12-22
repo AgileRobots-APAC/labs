@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 import os
 from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
@@ -12,6 +14,7 @@ import numpy as np
 from pydantic import (
     BaseModel,
     ConfigDict,
+    NonNegativeInt,
     PositiveInt,
     StringConstraints,
     model_validator,
@@ -20,6 +23,7 @@ from pydantic_yaml import parse_yaml_file_as
 
 from pipeline_configs.ros_messages import ROSMessageType
 
+# dataset-builder's fallback when no deployment dir is given; services name their own contract instead
 POLICY_CONTRACT_FILE = Path(os.getenv("POLICY_CONTRACT_FILE", "/workspace/config_contract_gr00t.yml"))
 
 # suffixes data-processor rewrites when it re-encodes an image stream, longest match first
@@ -32,6 +36,16 @@ _IMAGE_FEATURE_PREFIX = "observation.images."
 
 # a camera/state/action policy_key reaches LeRobot verbatim, so it must need no sanitizing
 SafePolicyKey = Annotated[str, StringConstraints(pattern=r"^[A-Za-z0-9_]+$")]
+
+# Every policy family whose contract a deployment mounts; the filename follows from the type
+_KNOWN_POLICY_TYPES: frozenset[str] = frozenset({"gr00t", "molmoact2", "pi05"})
+
+
+def policy_contract_filename(policy_type: str) -> str:
+    """``/workspace``-mounted contract path (docker-compose.yml convention) for a known ``policy_type``."""
+    if policy_type not in _KNOWN_POLICY_TYPES:
+        raise ValueError(f"No contract for policy type {policy_type!r}; known: {sorted(_KNOWN_POLICY_TYPES)}")
+    return f"/workspace/config_contract_{policy_type}.yml"
 
 
 @dataclass(frozen=True)
@@ -47,6 +61,10 @@ class SegmentType:
     def resolves_by_name(self) -> bool:
         """Whether element names are matched against the message's own name list rather than read as paths."""
         return bool(self.names_field)
+
+    def element_path(self, element: str) -> str:
+        """Attribute path of a fixed-layout ``element`` from the message root."""
+        return f"{self.prefix}.{element}" if self.prefix else element
 
 
 # fixed-layout types (elements/prefix) read named attribute paths off the message;
@@ -74,6 +92,22 @@ class PolicySettings(BaseModel):
     dtype: Literal["float32", "float64"] = "float32"
 
 
+class ActionBufferSettings(BaseModel):
+    """Blending action-buffer sizing the inference engine drains this policy's action chunks with."""
+
+    model_config = ConfigDict(extra="forbid", frozen=True)
+
+    chunk_size: PositiveInt
+    overlap: NonNegativeInt
+
+    @model_validator(mode="after")
+    def _check_overlap_fits_crossfade(self) -> ActionBufferSettings:
+        """The buffer's two-chunk crossfade lags its plan once more than two chunks overlap a step."""
+        if self.overlap > self.chunk_size // 2:
+            raise ValueError(f"overlap {self.overlap} exceeds chunk_size // 2 ({self.chunk_size // 2})")
+        return self
+
+
 class CameraSegment(BaseModel):
     """One camera input: the live image topic and the frame geometry the policy was trained on."""
 
@@ -82,7 +116,7 @@ class CameraSegment(BaseModel):
     policy_key: SafePolicyKey
     topic: str
     shape: tuple[PositiveInt, PositiveInt, PositiveInt]
-    # true stretches a differing source to shape, distorting aspect; false rejects it rather than scaling
+    # true letterboxes a differing source into shape as dataset-builder does; false rejects it
     resize: bool
 
     @property
@@ -151,8 +185,17 @@ class PolicySegment(BaseModel):
         segment_type = self.segment_type
         if segment_type.resolves_by_name:
             return ()
-        prefix = f"{segment_type.prefix}." if segment_type.prefix else ""
-        return tuple(prefix + name for name in self.element_names)
+        return tuple(segment_type.element_path(name) for name in self.element_names)
+
+    @property
+    def field_name(self) -> str:
+        """Message member the decoded vector is cached under, paired with the topic.
+
+        Derived from ``SEGMENT_TYPES`` so a new message type needs no second entry here: array
+        types name their array (``field``), fixed-layout ones their prefix or sole element.
+        """
+        segment_type = self.segment_type
+        return self.field or segment_type.prefix or segment_type.elements[0]
 
     @model_validator(mode="before")
     @classmethod
@@ -218,10 +261,14 @@ class PolicyContract(BaseModel):
 
     version: int
     policy: PolicySettings
+    action_buffer: ActionBufferSettings
     cameras: tuple[CameraSegment, ...]
     state: tuple[PolicySegment, ...]
     action: tuple[PolicySegment, ...]
     annotations: tuple[Annotation, ...] = ()
+    # Observation key the sidecar writes the live instruction text under, distinct from the dataset
+    # annotation column carrying it; None for policy families that take no instruction
+    instruction_key: str | None = None
 
     @model_validator(mode="before")
     @classmethod
@@ -261,6 +308,13 @@ class PolicyContract(BaseModel):
         return tuple(segment.policy_key for segment in self.action)
 
     @property
+    def input_topics(self) -> tuple[str, ...]:
+        """Distinct ROS topics this policy reads (state segments + cameras), in declaration order."""
+        topics = [segment.topic for segment in self.state] + [camera.topic for camera in self.cameras]
+        # Deduplicated because several state segments may share one topic
+        return tuple(dict.fromkeys(topics))
+
+    @property
     def state_width(self) -> int:
         """Total length of the flat state vector."""
         return sum(segment.width for segment in self.state)
@@ -285,7 +339,7 @@ class PolicyContract(BaseModel):
         return self._flatten("state", self.state, values_by_key)
 
     def flatten_action(self, values_by_key: Mapping[str, Sequence[float] | np.ndarray]) -> np.ndarray:
-        """Concatenate per-segment action values into the flat vector ``action_slices`` indexes into."""
+        """Concatenate per-segment action values into the flat vector ``split_action`` cuts back apart."""
         return self._flatten("action", self.action, values_by_key)
 
     def _flatten(
@@ -311,8 +365,19 @@ class PolicyContract(BaseModel):
             parts.append(vector)
         return np.concatenate(parts) if parts else np.zeros(0, dtype=self.policy.dtype)
 
+    def split_action(self, chunk: np.ndarray) -> dict[str, np.ndarray]:
+        """Split a policy's flat ``(T, D)`` action chunk into the per-station ``(T, width)`` slices declared here.
+
+        A single ``(D,)`` step is promoted to ``T=1``. A width mismatch is fatal: splitting a
+        differently-sized vector would hand every station somebody else's joints.
+        """
+        arr = np.atleast_2d(np.asarray(chunk, dtype=np.float32))
+        if arr.shape[-1] != self.action_width:
+            raise ValueError(f"model action width {arr.shape[-1]} != contract action width {self.action_width}")
+        return {key: arr[:, span] for key, span in self.action_slices.items()}
+
     @classmethod
-    def from_yaml(cls, file_path: Path | str = POLICY_CONTRACT_FILE) -> PolicyContract:
+    def from_yaml(cls, file_path: Path | str) -> PolicyContract:
         """Load and validate a contract from a YAML file."""
         return parse_yaml_file_as(cls, file_path)
 
@@ -327,6 +392,30 @@ def _slices(segments: Sequence[PolicySegment]) -> dict[str, slice]:
     return spans
 
 
-def load_policy_contract(file_path: Path | str = POLICY_CONTRACT_FILE) -> PolicyContract:
-    """Load the policy contract, defaulting to the POLICY_CONTRACT_FILE location."""
+# What policy_interface_digest hashes, for operators who see only two digests; edit both together
+POLICY_INTERFACE_SUMMARY = (
+    "camera keys and shapes, state and action segments (key, message type, field, element names) and control rate; "
+    "topics, resize and action_buffer are excluded"
+)
+
+
+def policy_interface_digest(contract: PolicyContract) -> str:
+    """Checkpoint compatibility key; excludes topics, ``resize`` and ``action_buffer`` so rewiring keeps it valid."""
+    interface = {
+        # a checkpoint's action chunks are timed at the rate its dataset was resampled to
+        "control_rate_hz": contract.policy.control_rate_hz,
+        "cameras": [[camera.policy_key, list(camera.shape)] for camera in contract.cameras],
+        "state": [_segment_interface(segment) for segment in contract.state],
+        "action": [_segment_interface(segment) for segment in contract.action],
+    }
+    canonical = json.dumps(interface, sort_keys=True, separators=(",", ":")).encode()
+    return f"sha256:{hashlib.sha256(canonical).hexdigest()}"
+
+
+def _segment_interface(segment: PolicySegment) -> list[object]:
+    return [segment.policy_key, segment.message_type.value, segment.field, list(segment.element_names)]
+
+
+def load_policy_contract(file_path: Path | str) -> PolicyContract:
+    """Load the policy contract at ``file_path``; callers name their policy via ``policy_contract_filename``."""
     return PolicyContract.from_yaml(file_path)

@@ -1,6 +1,6 @@
 import pytest
 
-from lerobot_conversion.temporal_synchronizer import TemporalSynchronizer
+from episode_extraction.temporal_synchronizer import TemporalSynchronizer
 from models.extracted_mcap_data import ExtractedMcapData
 from models.mcap_summary import McapSummary
 from models.robot_action import RobotAction
@@ -43,8 +43,8 @@ def test_grid_steps_exactly_one_frame_interval(fps: int) -> None:
 
     assert len(observations) == DURATION_NS * fps // 1_000_000_000 + 1
     for index, observation in enumerate(observations):
-        assert observation.timestamp_ns == pytest.approx(index * 1e9 / fps, abs=1)
-    assert observations[-1].timestamp_ns <= DURATION_NS
+        assert observation.timestamp_ns == pytest.approx(START_NS + index * 1e9 / fps, abs=1)
+    assert observations[-1].timestamp_ns <= START_NS + DURATION_NS
 
 
 def test_a_span_of_whole_intervals_keeps_its_closing_sample() -> None:
@@ -52,4 +52,4 @@ def test_a_span_of_whole_intervals_keeps_its_closing_sample() -> None:
     observations = TemporalSynchronizer(7).synchronize_episode_data({}, _extracted(1_000_000_000))
 
     assert len(observations) == 8
-    assert observations[-1].timestamp_ns == 1_000_000_000
+    assert observations[-1].timestamp_ns == START_NS + 1_000_000_000

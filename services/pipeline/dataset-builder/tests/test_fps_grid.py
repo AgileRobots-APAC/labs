@@ -1,6 +1,6 @@
 import pytest
 
-from lerobot_conversion.fps_grid import NS_PER_S, grid_intervals, grid_timestamps_ns
+from episode_extraction.fps_grid import NS_PER_S, grid_intervals, grid_timestamps_ns
 
 
 @pytest.mark.parametrize("fps", [7, 15, 30])

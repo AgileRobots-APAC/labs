@@ -1,0 +1,26 @@
+{
+  "recipe_id": "molmoact2",
+  "dataset": "local:<dataset-name>",
+  "output": "molmoact2-<dataset-name>",
+  "owner": "operator",
+  "resources": {
+    "gpu_count": 1
+  },
+  "split": {
+    "eval_fraction": 0.05,
+    "seed": 0
+  },
+  "hyperparams": {
+    "learning_rate": 1e-5,
+    "num_workers": 8,
+    "steps": 15000,
+    "save_freq": 3000,
+    "eval_steps": 3000,
+    "max_eval_samples": 2048,
+    "batch_size": 12,
+    "train_mode_vlm": "lora"
+  },
+  "tracking": {
+    "project": "labs-training"
+  }
+}

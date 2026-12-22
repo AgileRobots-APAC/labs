@@ -9,12 +9,17 @@ import yaml
 from pydantic import ValidationError
 
 from pipeline_configs.policy_contract import (
+    _KNOWN_POLICY_TYPES,
+    SEGMENT_TYPES,
+    ActionBufferSettings,
     Annotation,
     CameraSegment,
     PolicyContract,
     PolicySegment,
     load_policy_contract,
+    policy_contract_filename,
 )
+from pipeline_configs.ros_messages import ROSMessageType
 
 DEPLOYMENT_CONTRACT = Path(__file__).parents[5] / "deployments/fr3_duo_example/config_contract_gr00t.yml"
 
@@ -34,6 +39,7 @@ def _minimal_contract() -> dict[str, Any]:
     return {
         "version": 1,
         "policy": {"control_rate_hz": 20, "dtype": "float32"},
+        "action_buffer": {"chunk_size": 16, "overlap": 8},
         "cameras": [{"policy_key": "head", "topic": "/cam/color/image_raw", "shape": [480, 640, 3], "resize": False}],
         "state": [
             {
@@ -54,6 +60,23 @@ def test_deployment_contract_loads() -> None:
     assert contract.state_width == 56
     assert contract.action_width == 16
     assert len(contract.cameras) == 3
+
+
+@pytest.mark.parametrize(
+    "path", sorted(DEPLOYMENT_CONTRACT.parent.glob("config_contract_*.yml")), ids=lambda path: path.stem
+)
+def test_every_deployment_contract_resolves_from_its_policy_type(path: Path) -> None:
+    policy_type = path.stem.removeprefix("config_contract_")
+
+    assert policy_contract_filename(policy_type) == f"/workspace/{path.name}"
+
+
+def test_every_known_policy_type_has_a_deployment_contract() -> None:
+    deployed = {
+        path.stem.removeprefix("config_contract_") for path in DEPLOYMENT_CONTRACT.parent.glob("config_contract_*.yml")
+    }
+
+    assert deployed == _KNOWN_POLICY_TYPES
 
 
 @pytest.mark.parametrize("rate", [0, 29.97])
@@ -104,6 +127,16 @@ def test_flatten_state_concatenates_along_the_declared_slices() -> None:
         assert list(flat[span]) == values[key]
 
 
+def test_flatten_action_is_the_inverse_of_split_action() -> None:
+    """The dataset column dataset-builder writes must be exactly what the sidecar later cuts apart."""
+    contract = PolicyContract.from_yaml(DEPLOYMENT_CONTRACT)
+    flat = np.arange(contract.action_width, dtype=np.float32)
+
+    split = contract.split_action(flat)
+
+    np.testing.assert_array_equal(contract.flatten_action({key: step[0] for key, step in split.items()}), flat)
+
+
 @pytest.mark.parametrize("method", ["flatten_state", "flatten_action"])
 def test_flatten_rejects_a_missing_segment(method: str) -> None:
     contract = PolicyContract.from_yaml(DEPLOYMENT_CONTRACT)
@@ -123,6 +156,35 @@ def test_flatten_rejects_a_mis_sized_segment() -> None:
         contract.flatten_state(values)
 
 
+def test_split_action_cuts_the_flat_vector_along_the_declared_slices() -> None:
+    """A (T, 16) chunk splits into per-station slices in declaration order, keeping T."""
+    contract = PolicyContract.from_yaml(DEPLOYMENT_CONTRACT)
+    chunk = np.arange(3 * contract.action_width, dtype=np.float32).reshape(3, contract.action_width)
+
+    out = contract.split_action(chunk)
+
+    assert list(out) == [segment.policy_key for segment in contract.action]
+    for key, span in contract.action_slices.items():
+        np.testing.assert_array_equal(out[key], chunk[:, span])
+
+
+def test_split_action_promotes_a_single_step_to_2d() -> None:
+    """A flat (D,) step is treated as T=1."""
+    contract = PolicyContract.from_yaml(DEPLOYMENT_CONTRACT)
+
+    out = contract.split_action(np.zeros(contract.action_width, dtype=np.float32))
+
+    assert all(arr.shape[0] == 1 for arr in out.values())
+
+
+def test_split_action_rejects_a_width_mismatch() -> None:
+    """A chunk whose width != the contract's action width fails loud rather than mis-slicing."""
+    contract = PolicyContract.from_yaml(DEPLOYMENT_CONTRACT)
+
+    with pytest.raises(ValueError, match="!= contract action width"):
+        contract.split_action(np.zeros((2, contract.action_width + 1), dtype=np.float32))
+
+
 @pytest.mark.parametrize(
     ("message_type", "extra", "expected_width"),
     [
@@ -133,6 +195,22 @@ def test_flatten_rejects_a_mis_sized_segment() -> None:
 )
 def test_width_is_derived_from_message_type(message_type: str, extra: dict[str, Any], expected_width: int) -> None:
     assert _segment(message_type=message_type, **extra).width == expected_width
+
+
+@pytest.mark.parametrize(
+    ("message_type", "extra", "expected"),
+    [
+        ("std_msgs/Float32", {}, "data"),
+        ("geometry_msgs/WrenchStamped", {}, "wrench"),
+        ("sensor_msgs/JointState", {"field": "position", "element_names": FR3_JOINTS}, "position"),
+        ("sensor_msgs/JointState", {"field": "velocity", "element_names": FR3_JOINTS}, "velocity"),
+        ("sensor_msgs/JointState", {"field": "effort", "element_names": FR3_JOINTS}, "effort"),
+    ],
+)
+def test_field_name_is_the_message_member_the_decoded_vector_is_cached_under(
+    message_type: str, extra: dict[str, Any], expected: str
+) -> None:
+    assert _segment(message_type=message_type, **extra).field_name == expected
 
 
 def test_width_cannot_be_declared() -> None:
@@ -153,8 +231,16 @@ def test_fixed_layout_element_names_may_select_a_subset() -> None:
     assert segment.element_paths == ("wrench.force.x", "wrench.force.y", "wrench.force.z")
 
 
+@pytest.mark.parametrize(
+    ("message_type", "element", "path"),
+    [("geometry_msgs/WrenchStamped", "torque.z", "wrench.torque.z"), ("std_msgs/Float32", "data", "data")],
+)
+def test_a_fixed_layout_element_path_starts_at_the_message_root(message_type: str, element: str, path: str) -> None:
+    assert SEGMENT_TYPES[ROSMessageType(message_type)].element_path(element) == path
+
+
 def test_fixed_layout_rejects_an_element_the_message_does_not_define() -> None:
-    with pytest.raises(ValidationError, match="has no element force.w"):
+    with pytest.raises(ValidationError, match=r"has no element force\.w"):
         _segment(message_type="geometry_msgs/WrenchStamped", element_names=["force.w"])
 
 
@@ -283,3 +369,16 @@ def test_deployment_contract_declares_no_widths() -> None:
 
     for group in ("state", "action"):
         assert all("width" not in segment for segment in raw[group])
+
+
+@pytest.mark.parametrize(("chunk_size", "overlap"), [(1, 0), (16, 8), (17, 8)])
+def test_action_buffer_accepts_overlap_up_to_half_the_chunk(chunk_size: int, overlap: int) -> None:
+    settings = ActionBufferSettings(chunk_size=chunk_size, overlap=overlap)
+
+    assert (settings.chunk_size, settings.overlap) == (chunk_size, overlap)
+
+
+@pytest.mark.parametrize(("chunk_size", "overlap"), [(1, 1), (16, 9), (17, 9)])
+def test_action_buffer_rejects_overlap_past_half_the_chunk(chunk_size: int, overlap: int) -> None:
+    with pytest.raises(ValidationError, match=f"overlap {overlap} exceeds chunk_size // 2"):
+        ActionBufferSettings(chunk_size=chunk_size, overlap=overlap)

@@ -1,0 +1,26 @@
+services:
+  inference:
+    image: ${DOCKER_REGISTRY:-registry.localhost}/labs/inference:${DOCKER_TAG:-latest}
+    build:
+      context: .
+      additional_contexts:
+        packages: ../packages
+      dockerfile: inference.dockerfile
+      target: ${BUILD_TARGET:-dev}
+      args:
+        BUILD_TARGET: ${BUILD_TARGET:-dev}
+        BUILD_CREATED: ${BUILD_CREATED:-}
+        BUILD_VERSION: ${BUILD_VERSION:-}
+        GIT_COMMIT: ${GIT_COMMIT:-}
+    container_name: inference
+    network_mode: host
+    restart: unless-stopped
+    stdin_open: true
+    tty: true
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      # Checkpoints root, RW (engine stages <root>/<type>/; sidecars mount it read-only)
+      - ${CHECKPOINTS_DIR:-../../data/checkpoints}:${CHECKPOINTS_MOUNT_DIR:-/data/checkpoints}
+    environment:
+      CHECKPOINTS_MOUNT_DIR: ${CHECKPOINTS_MOUNT_DIR:-/data/checkpoints}
+      HF_TOKEN: ${HF_TOKEN:-}

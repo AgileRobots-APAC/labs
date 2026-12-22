@@ -4,7 +4,8 @@ version = "0.1.0"
 description = "Shared config models for the pipeline services (station, policy contract, ...)."
 license = "Apache-2.0"
 requires-python = ">=3.12"
-# numpy floor stays below 2 because data-collection still resolves 1.x
+# numpy spans both consumer pins (engine <2, sidecars >=2); it serves PolicyContract.split_action,
+# which applies the contract's own slice layout to a policy's flat action vector
 dependencies = [
     "numpy>=1.24",
     "pydantic>=2.11.7",

@@ -3,7 +3,7 @@ from types import SimpleNamespace
 import pytest
 from pipeline_configs import PolicySegment, ROSMessageType
 
-from lerobot_conversion.segment_decoder import MCAP_SCHEMA_NAMES, SegmentDecodeError, decode_segment
+from episode_extraction.segment_decoder import MCAP_SCHEMA_NAMES, SegmentDecodeError, decode_segment
 
 
 def _segment(**overrides: object) -> PolicySegment:
@@ -50,7 +50,7 @@ def test_element_name_does_not_match_a_longer_joint_name() -> None:
     segment = _segment(message_type="sensor_msgs/JointState", field="position", element_names=["joint1"])
     message = _joint_state(["joint10"], position=[10.0])
 
-    with pytest.raises(SegmentDecodeError, match="no position for joint1"):
+    with pytest.raises(SegmentDecodeError, match="position: missing joint1"):
         decode_segment(segment, message)
 
 
@@ -58,7 +58,7 @@ def test_a_name_matching_more_than_one_published_name_is_reported() -> None:
     segment = _segment(message_type="sensor_msgs/JointState", field="position", element_names=["joint1"])
     message = _joint_state(["left_joint1", "right_joint1"], position=[1.0, 2.0])
 
-    with pytest.raises(SegmentDecodeError, match="matches more than one of"):
+    with pytest.raises(SegmentDecodeError, match="position: ambiguous joint1"):
         decode_segment(segment, message)
 
 
@@ -66,7 +66,7 @@ def test_a_missing_joint_is_reported_rather_than_mis_decoded() -> None:
     segment = _segment(message_type="sensor_msgs/JointState", field="position", element_names=["joint1", "gripper"])
     message = _joint_state(["joint1", "joint2"], position=[1.0, 2.0])
 
-    with pytest.raises(SegmentDecodeError, match="no position for gripper"):
+    with pytest.raises(SegmentDecodeError, match="position: missing gripper"):
         decode_segment(segment, message)
 
 

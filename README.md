@@ -10,21 +10,25 @@ See the [Changelog](CHANGELOG.md) for release details.
 
 ## Overview
 
-Microservice-driven robotics data orchestration platform that coordinates actuators, sensors, and input devices in a
-unified pipeline.
+Microservice-driven robotics platform that coordinates actuators, sensors, and input devices in a unified pipeline, from
+collecting demonstrations to training a policy on them and running it on the robot.
 
 ### Architecture
 
 LABS runs a set of containerized services grouped by role: input devices, sensors, actuators, and pipeline services.
 Users interact with the data collection UI, which triggers data recording for the ROS 2 nodes of actuators, input
 devices and sensors. A processing service saves episodes in MCAP format, allowing users to build datasets and export
-them in LeRobot format v3.0.
+them in LeRobot format v3.0. The training service fine-tunes a policy on such a dataset, on the station's GPU or on AWS
+Batch, and the inference service runs the published checkpoint on the robot. Both are prototypes, driven from the same
+UI.
 
 **Typical Workflow**: Configure hardware (station) → Start software stack and collect episodes via the UI →
-Automatically process and save in MCAP format → Replay and analyze through the UI _(Not yet available)_ → Export to a
-dataset with the desired format for model training
+Automatically process and save in MCAP format → Replay and analyze through the UI _(Not yet available)_ → Build a
+LeRobot v3.0 dataset → Train a policy on it → Run the policy on the robot
 
-For a detailed architecture diagram, see the [Architecture Diagram](docs/labs-architecture.svg).
+The [Architecture Overview](docs/labs-architecture.svg) shows how the systems connect. Each pipeline has its own
+diagram: [Data Collection](docs/data-collection-architecture.svg), [Training](docs/training-architecture.svg) and
+[Inference](docs/inference-architecture.svg).
 
 ### Technology Stack
 
@@ -34,6 +38,7 @@ For a detailed architecture diagram, see the [Architecture Diagram](docs/labs-ar
 - ROS 2 Jazzy
 - Recording/export via `ros2 bag` in MCAP format
 - Dataset export format: LeRobot v3.0
+- Policy training and serving: LeRobot (GR00T N1.7, π0.5, MolmoAct2), PyTorch, gRPC, optionally AWS Batch and S3
 - Media processing: FFmpeg-based video encoding and Foxglove-compatible artifacts
 - Web UI: React + TypeScript
 
@@ -63,11 +68,14 @@ deployments/          # Deployment configurations for different hardware station
 services/
   actuators/          # Robot arm & gripper controllers
   input/              # Teleoperation devices (GELLO)
-  pipeline/           # Data collection, processing, and recording
+  pipeline/           # Data collection, processing, recording, datasets, training and inference
+    packages/         # Shared libraries: configs, policy contract, artifact refs and manifests, gRPC wire format
   sensors/            # Camera drivers (RealSense, ZED)
 docs/                 # Architecture diagrams and documentation
 data/
+  checkpoints/        # Base models, trained checkpoints and the outputs inference loads
   datasets/           # Exported datasets for model training
+  training/           # Training job records
   processed_episodes/ # Recorded episodes in MCAP format
   raw_episodes/       # Recorded episodes in raw format
 ```
@@ -83,8 +91,21 @@ The LABS stack orchestrates data collection, recording, and processing through t
 - **Data Processor** (`services/pipeline/data-processor/`) — Post-processing and transformation of collected data and
   conversion utilities, see also [Data Processor README](services/pipeline/data-processor/README.md).
 
+Datasets, training and inference build on the recorded episodes:
+
+- **Dataset Builder** (`services/pipeline/dataset-builder/`) — Builds LeRobot v3.0 datasets from processed episodes,
+  with a manifest that training verifies, see also
+  [Dataset Builder README](services/pipeline/dataset-builder/README.md).
+- **Training** (`services/pipeline/training/`) — Fine-tunes GR00T N1.7, π0.5 and MolmoAct2 policies locally or on AWS
+  Batch and publishes checkpoints inference can load, see also [Training README](services/pipeline/training/README.md).
+- **Inference** (`services/pipeline/inference/`) — Runs a policy on the robot: reads the station topics, queries the
+  policy and publishes actions to the controllers, see also [Inference README](services/pipeline/inference/README.md).
+- **LeRobot** (`services/pipeline/lerobot/`) — GPU sidecar that serves the policies to inference, see also
+  [LeRobot README](services/pipeline/lerobot/README.md).
+
 Additional services include hardware drivers for above stated supported hardware and the Data Collection UI (reference
-[Data Collection UI README](services/pipeline/data-collection-ui/README.md)).
+[Data Collection UI README](services/pipeline/data-collection-ui/README.md)), which also hosts the TRAINING and
+INFERENCE pages.
 
 ## Getting Started
 
@@ -108,12 +129,15 @@ This project uses two key tools to simplify development and deployment:
   robot controller(s); each arm requires a reachable static `robot_ip` in your station config; internet connection is
   required for building modules
 - **USB I/O**: Sufficient USB 3.0 ports for connected devices such as GELLO, Robotiq serial adapters, and cameras
-- **GPU**: NVIDIA GPU with CUDA support needed for ZED camera GPU acceleration; not required for other services
-- **Storage**: At least 70 GB of free disk space, plus additional storage for recorded episodes
+- **GPU**: NVIDIA GPU with CUDA support needed for ZED camera GPU acceleration, for running a policy (inference) and for
+  local training (48 GB or more of GPU memory per GPU recommended, see the
+  [Training README](services/pipeline/training/README.md#presets)); not required for data collection
+- **Storage**: At least 70 GB of free disk space, plus additional storage for recorded episodes, and for training images
+  and checkpoints (a LeRobot checkpoint is about 25 GB)
 
 **Software Requirements:**
 
-- Docker Engine and Docker Compose
+- Docker Engine > 23 and Docker Compose
 - NVIDIA drivers + nvidia-docker runtime (for GPU-accelerated services such as the ZED driver). See the
   [Zed Camera README](services/sensors/zed-camera/README.md) for GPU setup.
 - ROS 2 Jazzy dependencies installed on the host if you plan to run nodes outside the containers.
@@ -159,6 +183,8 @@ task start     # on first run Tilt builds all images automatically (this can tak
 > - Tilt http://localhost:10360/
 > - Data Collection UI http://localhost:4000/
 > - Swagger http://localhost:3001/docs
+> - Training API http://localhost:3003/docs
+> - Inference API http://localhost:3004/docs
 
 Once the stack is running, use these commands to manage it:
 
@@ -244,6 +270,17 @@ For further information, see also the [Workflow Statemachine](docs/workflow-stat
 > **Hint:** If the web UI is active, the three main buttons on the bottom of the UI can also be controlled with keyboard
 > buttons `a`, `b` and `c`. There are footpedal devices, that enable you to control these buttons hands-free.
 
+#### How to train and run a policy
+
+1. **Build a dataset** from your processed episodes with dataset-builder (see its
+   [README](services/pipeline/dataset-builder/README.md)).
+2. **Train** in the _TRAINING_ tab, or with `task train -- submit-local <preset>` from the deployment folder. Start with
+   a smoke run; the [Training README](services/pipeline/training/README.md) covers presets, GPUs and AWS Batch.
+3. **Run the policy** in the _INFERENCE_ tab: pick the model type and the published checkpoint, load it, reset to home
+   and start. _Pause_ (or `Escape`) stops the robot. Read the limitations in the
+   [Inference README](services/pipeline/inference/README.md#known-limitations) first: inference commands the real robot,
+   and nothing else may command it at the same time.
+
 ### Troubleshooting
 
 #### Web UI does not show current state of devices
@@ -267,6 +304,8 @@ issues, please check each service's individual codebase and README.
 ## Known Limitations & Issues
 
 - No episode playback or management in data-collection UI.
+- Trusted network only: the UI has no login, and through it anyone who reaches the station can run inference and
+  training ([Deployments README](deployments/README.md#overview)).
 
 ## Contributing
 

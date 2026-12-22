@@ -1,0 +1,41 @@
+services:
+  lerobot:
+    image: ${DOCKER_REGISTRY:-registry.localhost}/labs/lerobot:${DOCKER_TAG:-latest}
+    build:
+      context: .
+      additional_contexts:
+        packages: ../packages
+      dockerfile: lerobot.dockerfile
+      target: ${BUILD_TARGET:-dev}
+      args:
+        BUILD_TARGET: ${BUILD_TARGET:-dev}
+        BUILD_CREATED: ${BUILD_CREATED:-}
+        BUILD_VERSION: ${BUILD_VERSION:-}
+        GIT_COMMIT: ${GIT_COMMIT:-}
+    container_name: lerobot
+    network_mode: host
+    restart: unless-stopped
+    init: true
+    stdin_open: true
+    tty: true
+    volumes:
+      - /etc/localtime:/etc/localtime:ro
+      - ./config_lerobot.yml:/workspace/config_lerobot.yml:ro
+      - ./config_contract_gr00t.yml:/workspace/config_contract_gr00t.yml:ro
+      - ./config_contract_pi05.yml:/workspace/config_contract_pi05.yml:ro
+      - ./config_contract_molmoact2.yml:/workspace/config_contract_molmoact2.yml:ro
+      # Checkpoints root, read-only (Load joins <policy_type>/<ref>)
+      - ${CHECKPOINTS_DIR:-${PWD}/../../../data/checkpoints}:${CHECKPOINTS_MOUNT_DIR:-/data/checkpoints}:ro
+    environment:
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      CHECKPOINTS_MOUNT_DIR: ${CHECKPOINTS_MOUNT_DIR:-/data/checkpoints}
+      # For pulling a checkpoint/base model from a private Hub repo, if a ref resolves to Hub.
+      HF_TOKEN: ${HF_TOKEN:-}
+    # Weights load in the sidecar itself; the GPU attaches directly (no launched child container).
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

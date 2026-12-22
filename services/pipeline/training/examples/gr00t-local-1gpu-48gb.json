@@ -1,0 +1,28 @@
+{
+  "recipe_id": "gr00t",
+  "dataset": "local:<dataset-name>",
+  "output": "gr00t-<dataset-name>",
+  "owner": "operator",
+  "resources": {
+    "gpu_count": 1
+  },
+  "split": {
+    "eval_fraction": 0.05,
+    "seed": 0
+  },
+  "hyperparams": {
+    "learning_rate": 0.0001,
+    "num_workers": 8,
+    "chunk_size": 16,
+    "n_action_steps": 16,
+    "tune_top_llm_layers": 4,
+    "steps": 40000,
+    "save_freq": 10000,
+    "eval_steps": 2000,
+    "max_eval_samples": 4096,
+    "batch_size": 24
+  },
+  "tracking": {
+    "project": "labs-training"
+  }
+}

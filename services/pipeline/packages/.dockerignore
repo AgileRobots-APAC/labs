@@ -1,0 +1,7 @@
+# Images take this folder as a named build context; keep host dev state out of them
+**/.venv
+**/.mypy_cache
+**/.pytest_cache
+**/.ruff_cache
+**/.coverage
+**/__pycache__

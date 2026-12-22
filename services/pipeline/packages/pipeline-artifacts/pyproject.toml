@@ -1,0 +1,49 @@
+[project]
+name = "pipeline-artifacts"
+version = "0.1.0"
+description = "Shared artifact reference resolution for pipeline services"
+license = "Apache-2.0"
+requires-python = ">=3.12"
+dependencies = [
+    "huggingface-hub>=0.24.0",
+    "pyarrow>=18.0.0",
+    "pydantic>=2.11.7",
+]
+
+[project.optional-dependencies]
+s3 = ["boto3>=1.40.0"]
+
+[dependency-groups]
+dev = [
+    "mypy>=1.17.1",
+    "pytest>=8.4.1",
+    "pytest-cov>=6.2.1",
+    "ruff>=0.12.9",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+minversion = "8.0"
+addopts = "--tb=short --cov=src --cov-report=term-missing"
+pythonpath = ["src"]
+testpaths = ["tests"]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/pipeline_artifacts"]
+
+[tool.mypy]
+python_version = "3.12"
+strict = true
+namespace_packages = true
+explicit_package_bases = true
+mypy_path = ["src"]
+
+[tool.ruff]
+target-version = "py312"
+line-length = 120
+lint.select = ["F", "E", "W", "B", "A", "I", "N", "UP", "C4", "SIM", "S", "ANN", "D", "RUF", "RET", "PL", "C90"]
+lint.ignore = ["D", "PLR0913"]
+lint.per-file-ignores = { "src/pipeline_artifacts/hub.py" = ["PLC0415"], "src/pipeline_artifacts/resolvers.py" = ["PLC0415"], "src/pipeline_artifacts/s3_staging.py" = ["PLC0415"], "tests/**/*.py" = ["S101"] }

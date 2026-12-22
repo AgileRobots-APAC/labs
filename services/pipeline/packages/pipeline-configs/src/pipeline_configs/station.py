@@ -117,8 +117,10 @@ class RealSenseCameraConfig(CameraConfig):
 class ZedCameraConfig(CameraConfig):
     """Configuration for a ZED camera observer device.
 
-    Configure either ``rgb`` for a single rectified stream,
-    or ``rgb_left`` and ``rgb_right`` for both stereo streams.
+    ``rgb`` and ``rgb_left`` carry identical image data (the ZED node publishes the rectified
+    left eye under both topic names) - ``rgb`` pairs with a synchronized ``depth`` map, while
+    ``rgb_left``/``rgb_right`` pair for stereo. Configure whichever names the consumers of this
+    device actually need; all three may be set at once, or ``rgb`` may stand in as the left eye.
     """
 
     rgb: CameraStreamConfig | None = None
@@ -128,13 +130,9 @@ class ZedCameraConfig(CameraConfig):
 
     @model_validator(mode="after")
     def check_stream_config(self) -> ZedCameraConfig:
-        """Validate that either rgb or both rgb_left/rgb_right are set, not both."""
-        has_mono = self.rgb is not None
-        has_stereo = self.rgb_left is not None or self.rgb_right is not None
-        if has_mono and has_stereo:
-            raise ValueError("Set either 'rgb' or both 'rgb_left'/'rgb_right', not both.")
-        if has_stereo and (self.rgb_left is None or self.rgb_right is None):
-            raise ValueError("Both 'rgb_left' and 'rgb_right' must be set for stereo.")
+        """Validate that a right eye always has a left counterpart (``rgb`` or ``rgb_left``)."""
+        if self.rgb_right is not None and self.rgb is None and self.rgb_left is None:
+            raise ValueError("'rgb_right' needs a left counterpart: set 'rgb' or 'rgb_left'.")
         return self
 
 

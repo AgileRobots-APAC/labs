@@ -6,6 +6,8 @@ Station-specific configurations for running the LABS stack in different physical
 
 Each deployment represents a complete station configuration with its own hardware layout, device mappings, and environment-specific settings. Deployments allow you to run the same LABS services across multiple robot stations with different hardware setups without modifying service code.
 
+> **Trusted network only.** Services run on host networking. Only the UI and data-collection bind `0.0.0.0`, and neither authenticates: the UI has no login and drives inference (which can move the robot) and training for anyone who reaches it. See the known limitations of [inference](../services/pipeline/inference/README.md#known-limitations) and [training](../services/pipeline/training/README.md#known-limitations).
+
 ## Deployment Structure
 
 Each deployment folder contains:
@@ -19,6 +21,7 @@ Each deployment folder contains:
 | `config_data_collection.yml` | data-collection service settings and data-recorder client connection, see also [Data Collection README](../services/pipeline/data-collection/README.md). |
 | `config_data_recorder.yml`   | data-recorder service settings, see also [Data Recorder README](../services/pipeline/data-recorder/README.md). |
 | `config_data_processor.yml`  | data-processor service settings and data-collection client connection, see also [Data Processor README](../services/pipeline/data-processor/README.md). |
+| `config_training.yml`        | training service deployment facts: container and runtime limits, the optional AWS Batch backend, see also [Training README](../services/pipeline/training/README.md). |
 
 ### Hardware
 
@@ -227,7 +230,7 @@ Some URLs appear in multiple config files and must be kept in sync:
 | URL                              | Where to change                                                                                             |
 | -------------------------------- | ----------------------------------------------------------------------------------------------------------- |
 | data-collection (`0.0.0.0:3001` and `localhost:3001`) | `config_data_collection.yml` -> `data_collection.url`<br>`config_data_processor.yml` -> `data_collection.url` |
-| data-recorder (`0.0.0.0:3002` and `localhost:3002`)   | `config_data_recorder.yml` -> `url`<br>`config_data_collection.yml` -> `data_recorder.url`                    |
+| data-recorder (`127.0.0.1:3002` and `localhost:3002`) | `config_data_recorder.yml` -> `url`<br>`config_data_collection.yml` -> `data_recorder.url`                    |
 
 ### Data Processor Storage Behavior
 

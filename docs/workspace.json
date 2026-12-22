@@ -3,7 +3,7 @@
   "description": "Teleoperation-based robot learning system based on Franka robots",
   "documentation": {},
   "id": 1,
-  "lastModifiedDate": "2026-06-19T14:55:42Z",
+  "lastModifiedDate": "2026-12-08T10:39:26Z",
   "model": {
     "people": [
       {
@@ -16,52 +16,66 @@
         "relationships": [
           {
             "description": "Plans, labels, and monitors episodes",
-            "destinationId": "16",
-            "id": "71",
+            "destinationId": "19",
+            "id": "93",
             "sourceId": "1",
             "tags": "Relationship"
           },
           {
             "description": "Plans, labels, and monitors episodes",
-            "destinationId": "15",
-            "id": "72",
-            "linkedRelationshipId": "71",
+            "destinationId": "18",
+            "id": "94",
+            "linkedRelationshipId": "93",
             "sourceId": "1"
           },
           {
             "description": "Controls robot joint-based movements",
             "destinationId": "3",
-            "id": "73",
+            "id": "95",
             "sourceId": "1",
             "tags": "Relationship"
           },
           {
             "description": "Controls robot joint-based movements",
             "destinationId": "2",
-            "id": "74",
-            "linkedRelationshipId": "73",
+            "id": "96",
+            "linkedRelationshipId": "95",
             "sourceId": "1"
           },
           {
             "description": "Controls robot via custom interface",
             "destinationId": "8",
-            "id": "75",
+            "id": "97",
             "sourceId": "1",
             "tags": "Relationship"
           },
           {
             "description": "Controls leader robot",
             "destinationId": "6",
-            "id": "76",
+            "id": "98",
             "sourceId": "1",
             "tags": "Relationship"
           },
           {
             "description": "Sets station-specific configuration",
-            "destinationId": "49",
-            "id": "77",
+            "destinationId": "54",
+            "id": "99",
             "sourceId": "1",
             "tags": "Relationship"
+          },
+          {
+            "description": "Submits and follows training jobs",
+            "destinationId": "68",
+            "id": "113",
+            "sourceId": "1",
+            "tags": "Relationship"
+          },
+          {
+            "description": "Submits and follows training jobs",
+            "destinationId": "57",
+            "id": "114",
+            "linkedRelationshipId": "113",
+            "sourceId": "1"
           }
         ],
         "tags": "Element,Person"
@@ -150,7 +164,7 @@
         ],
         "description": "External control devices and their ROS interfaces",
         "documentation": {},
-        "group": "LABS",
+        "group": "Station Hardware",
         "id": "2",
         "name": "Teleoperation Devices",
         "properties": {
@@ -159,16 +173,16 @@
         "relationships": [
           {
             "description": "Publishes device states and commands",
-            "destinationId": "46",
-            "id": "86",
+            "destinationId": "51",
+            "id": "124",
             "sourceId": "2",
             "tags": "Relationship"
           },
           {
             "description": "Publishes device states and commands",
-            "destinationId": "15",
-            "id": "87",
-            "linkedRelationshipId": "86",
+            "destinationId": "18",
+            "id": "125",
+            "linkedRelationshipId": "124",
             "sourceId": "2"
           }
         ],
@@ -220,37 +234,37 @@
             "relationships": [
               {
                 "description": "Publishes camera feeds",
-                "destinationId": "46",
-                "id": "92",
+                "destinationId": "51",
+                "id": "130",
                 "sourceId": "14",
                 "tags": "Relationship"
               },
               {
                 "description": "Publishes camera feeds",
-                "destinationId": "15",
-                "id": "93",
-                "linkedRelationshipId": "92",
+                "destinationId": "18",
+                "id": "131",
+                "linkedRelationshipId": "130",
                 "sourceId": "14"
               },
               {
                 "description": "Provides visual input",
-                "destinationId": "65",
-                "id": "129",
+                "destinationId": "74",
+                "id": "213",
                 "sourceId": "14",
                 "tags": "Relationship"
               },
               {
                 "description": "Provides visual input",
-                "destinationId": "64",
-                "id": "130",
-                "linkedRelationshipId": "129",
+                "destinationId": "71",
+                "id": "214",
+                "linkedRelationshipId": "213",
                 "sourceId": "14"
               },
               {
                 "description": "Provides visual input",
-                "destinationId": "63",
-                "id": "131",
-                "linkedRelationshipId": "129",
+                "destinationId": "69",
+                "id": "215",
+                "linkedRelationshipId": "213",
                 "sourceId": "14"
               }
             ],
@@ -260,7 +274,7 @@
         ],
         "description": "Head, wrist, and environmental cameras with their ROS drivers",
         "documentation": {},
-        "group": "LABS",
+        "group": "Station Hardware",
         "id": "10",
         "name": "Camera System",
         "properties": {
@@ -269,37 +283,37 @@
         "relationships": [
           {
             "description": "Publishes camera feeds",
-            "destinationId": "46",
-            "id": "94",
-            "linkedRelationshipId": "92",
+            "destinationId": "51",
+            "id": "132",
+            "linkedRelationshipId": "130",
             "sourceId": "10"
           },
           {
             "description": "Publishes camera feeds",
-            "destinationId": "15",
-            "id": "95",
-            "linkedRelationshipId": "92",
-            "sourceId": "10"
-          },
-          {
-            "description": "Provides visual input",
-            "destinationId": "65",
-            "id": "132",
-            "linkedRelationshipId": "129",
-            "sourceId": "10"
-          },
-          {
-            "description": "Provides visual input",
-            "destinationId": "64",
+            "destinationId": "18",
             "id": "133",
-            "linkedRelationshipId": "129",
+            "linkedRelationshipId": "130",
             "sourceId": "10"
           },
           {
             "description": "Provides visual input",
-            "destinationId": "63",
-            "id": "134",
-            "linkedRelationshipId": "129",
+            "destinationId": "74",
+            "id": "216",
+            "linkedRelationshipId": "213",
+            "sourceId": "10"
+          },
+          {
+            "description": "Provides visual input",
+            "destinationId": "71",
+            "id": "217",
+            "linkedRelationshipId": "213",
+            "sourceId": "10"
+          },
+          {
+            "description": "Provides visual input",
+            "destinationId": "69",
+            "id": "218",
+            "linkedRelationshipId": "213",
             "sourceId": "10"
           }
         ],
@@ -308,9 +322,120 @@
       {
         "containers": [
           {
-            "description": "Dashboard for device health check monitoring, teleoperation, live camera streaming and session management",
+            "description": "Single arm Franka FR3 robot",
             "documentation": {},
             "id": "16",
+            "name": "FR3 Robot",
+            "properties": {
+              "structurizr.dsl.identifier": "fr3Robot"
+            },
+            "relationships": [
+              {
+                "description": "Publishes robot state (ROS 2 topics)",
+                "destinationId": "51",
+                "id": "126",
+                "sourceId": "16",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Publishes robot state (ROS 2 topics)",
+                "destinationId": "18",
+                "id": "127",
+                "linkedRelationshipId": "126",
+                "sourceId": "16"
+              }
+            ],
+            "tags": "Element,Container,PhysicalRobot",
+            "technology": "Physical Robot"
+          },
+          {
+            "description": "Dual arm Franka FR3 robot system",
+            "documentation": {},
+            "id": "17",
+            "name": "FR3 Duo",
+            "properties": {
+              "structurizr.dsl.identifier": "fr3DuoRobot"
+            },
+            "relationships": [
+              {
+                "description": "Reports current state",
+                "destinationId": "74",
+                "id": "219",
+                "sourceId": "17",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Reports current state",
+                "destinationId": "71",
+                "id": "220",
+                "linkedRelationshipId": "219",
+                "sourceId": "17"
+              },
+              {
+                "description": "Reports current state",
+                "destinationId": "69",
+                "id": "221",
+                "linkedRelationshipId": "219",
+                "sourceId": "17"
+              }
+            ],
+            "tags": "Element,Container,PhysicalRobot",
+            "technology": "Physical Robot"
+          }
+        ],
+        "description": "Franka FR3, FR3 Duo or Mobile FR3 Duo robot system with its ROS 2 interface",
+        "documentation": {},
+        "group": "Station Hardware",
+        "id": "15",
+        "name": "Franka Robot",
+        "properties": {
+          "structurizr.dsl.identifier": "frankaRobots"
+        },
+        "relationships": [
+          {
+            "description": "Publishes robot state (ROS 2 topics)",
+            "destinationId": "51",
+            "id": "128",
+            "linkedRelationshipId": "126",
+            "sourceId": "15"
+          },
+          {
+            "description": "Publishes robot state (ROS 2 topics)",
+            "destinationId": "18",
+            "id": "129",
+            "linkedRelationshipId": "126",
+            "sourceId": "15"
+          },
+          {
+            "description": "Reports current state",
+            "destinationId": "74",
+            "id": "222",
+            "linkedRelationshipId": "219",
+            "sourceId": "15"
+          },
+          {
+            "description": "Reports current state",
+            "destinationId": "71",
+            "id": "223",
+            "linkedRelationshipId": "219",
+            "sourceId": "15"
+          },
+          {
+            "description": "Reports current state",
+            "destinationId": "69",
+            "id": "224",
+            "linkedRelationshipId": "219",
+            "sourceId": "15"
+          }
+        ],
+        "tags": "Element,Software System,RobotSystem"
+      },
+      {
+        "containers": [
+          {
+            "description": "Dashboard for device health check monitoring, teleoperation, live camera streaming and session management",
+            "documentation": {},
+            "id": "19",
             "name": "Data Collection UI",
             "properties": {
               "structurizr.dsl.identifier": "dataCollectionUI"
@@ -318,10 +443,52 @@
             "relationships": [
               {
                 "description": "Start/stop teleop and recording, assign tasks and episode management",
-                "destinationId": "17",
-                "id": "78",
-                "sourceId": "16",
+                "destinationId": "20",
+                "id": "100",
+                "sourceId": "19",
                 "tags": "Relationship"
+              },
+              {
+                "description": "Submits and follows training jobs from the UI",
+                "destinationId": "59",
+                "id": "101",
+                "sourceId": "19",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Submits and follows training jobs from the UI",
+                "destinationId": "58",
+                "id": "102",
+                "linkedRelationshipId": "101",
+                "sourceId": "19"
+              },
+              {
+                "description": "Submits and follows training jobs from the UI",
+                "destinationId": "57",
+                "id": "103",
+                "linkedRelationshipId": "101",
+                "sourceId": "19"
+              },
+              {
+                "description": "Loads, starts, pauses and resets policies",
+                "destinationId": "72",
+                "id": "107",
+                "sourceId": "19",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Loads, starts, pauses and resets policies",
+                "destinationId": "71",
+                "id": "108",
+                "linkedRelationshipId": "107",
+                "sourceId": "19"
+              },
+              {
+                "description": "Loads, starts, pauses and resets policies",
+                "destinationId": "69",
+                "id": "109",
+                "linkedRelationshipId": "107",
+                "sourceId": "19"
               }
             ],
             "tags": "Element,Container,WebApp",
@@ -332,7 +499,7 @@
               {
                 "description": "FastAPI endpoints for tasks, devices, teleop",
                 "documentation": {},
-                "id": "18",
+                "id": "21",
                 "name": "Episode & Teleop APIs",
                 "properties": {
                   "structurizr.dsl.identifier": "episodeHandlers"
@@ -343,7 +510,7 @@
               {
                 "description": "Background ROS device/topic health monitor thread",
                 "documentation": {},
-                "id": "19",
+                "id": "22",
                 "name": "Device Monitor",
                 "properties": {
                   "structurizr.dsl.identifier": "deviceMonitor"
@@ -354,7 +521,7 @@
             ],
             "description": "FastAPI services that coordinates teleop workflow, device health, and recorder commands.",
             "documentation": {},
-            "id": "17",
+            "id": "20",
             "name": "Data Collection Service",
             "properties": {
               "structurizr.dsl.identifier": "dataCollectionService"
@@ -362,37 +529,37 @@
             "relationships": [
               {
                 "description": "Streams live device health and episode event updates",
-                "destinationId": "16",
-                "id": "79",
-                "sourceId": "17",
+                "destinationId": "19",
+                "id": "117",
+                "sourceId": "20",
                 "tags": "Relationship"
               },
               {
                 "description": "Loads station configuration",
-                "destinationId": "49",
-                "id": "80",
-                "sourceId": "17",
+                "destinationId": "54",
+                "id": "118",
+                "sourceId": "20",
                 "tags": "Relationship"
               },
               {
                 "description": "Drives workflow transitions",
-                "destinationId": "20",
-                "id": "81",
-                "sourceId": "17",
+                "destinationId": "23",
+                "id": "119",
+                "sourceId": "20",
                 "tags": "Relationship"
               },
               {
                 "description": "Drives recording transitions",
-                "destinationId": "37",
-                "id": "82",
-                "sourceId": "17",
+                "destinationId": "42",
+                "id": "120",
+                "sourceId": "20",
                 "tags": "Relationship"
               },
               {
                 "description": "Start/stop recording via REST",
-                "destinationId": "46",
-                "id": "84",
-                "sourceId": "17",
+                "destinationId": "51",
+                "id": "122",
+                "sourceId": "20",
                 "tags": "Relationship"
               }
             ],
@@ -404,7 +571,7 @@
               {
                 "description": "System inactive, no robot controller running",
                 "documentation": {},
-                "id": "21",
+                "id": "24",
                 "name": "IDLE",
                 "properties": {
                   "structurizr.dsl.identifier": "wfIdle"
@@ -412,9 +579,9 @@
                 "relationships": [
                   {
                     "description": "get_ready",
-                    "destinationId": "22",
-                    "id": "26",
-                    "sourceId": "21",
+                    "destinationId": "25",
+                    "id": "29",
+                    "sourceId": "24",
                     "tags": "Relationship"
                   }
                 ],
@@ -424,7 +591,7 @@
               {
                 "description": "Robot active but not accepting command input",
                 "documentation": {},
-                "id": "22",
+                "id": "25",
                 "name": "READY",
                 "properties": {
                   "structurizr.dsl.identifier": "wfReady"
@@ -432,23 +599,23 @@
                 "relationships": [
                   {
                     "description": "start_syncing",
-                    "destinationId": "23",
-                    "id": "27",
-                    "sourceId": "22",
+                    "destinationId": "26",
+                    "id": "30",
+                    "sourceId": "25",
                     "tags": "Relationship"
                   },
                   {
                     "description": "get_idle",
-                    "destinationId": "21",
-                    "id": "31",
-                    "sourceId": "22",
+                    "destinationId": "24",
+                    "id": "34",
+                    "sourceId": "25",
                     "tags": "Relationship"
                   },
                   {
                     "description": "start_autorecovery",
-                    "destinationId": "25",
-                    "id": "34",
-                    "sourceId": "22",
+                    "destinationId": "28",
+                    "id": "39",
+                    "sourceId": "25",
                     "tags": "Relationship"
                   }
                 ],
@@ -458,7 +625,7 @@
               {
                 "description": "Robot aligning with teleop device pose",
                 "documentation": {},
-                "id": "23",
+                "id": "26",
                 "name": "SYNCING",
                 "properties": {
                   "structurizr.dsl.identifier": "wfSyncing"
@@ -466,23 +633,30 @@
                 "relationships": [
                   {
                     "description": "start_following",
-                    "destinationId": "24",
-                    "id": "28",
-                    "sourceId": "23",
+                    "destinationId": "27",
+                    "id": "31",
+                    "sourceId": "26",
                     "tags": "Relationship"
                   },
                   {
                     "description": "get_ready",
-                    "destinationId": "22",
-                    "id": "30",
-                    "sourceId": "23",
+                    "destinationId": "25",
+                    "id": "33",
+                    "sourceId": "26",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "get_idle",
+                    "destinationId": "24",
+                    "id": "35",
+                    "sourceId": "26",
                     "tags": "Relationship"
                   },
                   {
                     "description": "start_autorecovery",
-                    "destinationId": "25",
-                    "id": "33",
-                    "sourceId": "23",
+                    "destinationId": "28",
+                    "id": "38",
+                    "sourceId": "26",
                     "tags": "Relationship"
                   }
                 ],
@@ -492,7 +666,7 @@
               {
                 "description": "Robot following teleop device",
                 "documentation": {},
-                "id": "24",
+                "id": "27",
                 "name": "FOLLOWING",
                 "properties": {
                   "structurizr.dsl.identifier": "wfFollowing"
@@ -500,16 +674,23 @@
                 "relationships": [
                   {
                     "description": "get_ready",
-                    "destinationId": "22",
-                    "id": "29",
-                    "sourceId": "24",
+                    "destinationId": "25",
+                    "id": "32",
+                    "sourceId": "27",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "get_idle",
+                    "destinationId": "24",
+                    "id": "36",
+                    "sourceId": "27",
                     "tags": "Relationship"
                   },
                   {
                     "description": "start_autorecovery",
-                    "destinationId": "25",
-                    "id": "32",
-                    "sourceId": "24",
+                    "destinationId": "28",
+                    "id": "37",
+                    "sourceId": "27",
                     "tags": "Relationship"
                   }
                 ],
@@ -519,7 +700,7 @@
               {
                 "description": "A controller died; attempting to restore the ready controller",
                 "documentation": {},
-                "id": "25",
+                "id": "28",
                 "name": "AUTORECOVERY",
                 "properties": {
                   "structurizr.dsl.identifier": "wfAutorecovery"
@@ -527,16 +708,16 @@
                 "relationships": [
                   {
                     "description": "get_ready (recovery ok)",
-                    "destinationId": "22",
-                    "id": "35",
-                    "sourceId": "25",
+                    "destinationId": "25",
+                    "id": "40",
+                    "sourceId": "28",
                     "tags": "Relationship"
                   },
                   {
                     "description": "get_idle (recovery failed)",
-                    "destinationId": "21",
-                    "id": "36",
-                    "sourceId": "25",
+                    "destinationId": "24",
+                    "id": "41",
+                    "sourceId": "28",
                     "tags": "Relationship"
                   }
                 ],
@@ -544,9 +725,9 @@
                 "technology": "Python"
               }
             ],
-            "description": "Manages robot lifecycle transitions: idle → ready → syncing → following with autorecovery on controller loss (workflow.py)",
+            "description": "Manages robot lifecycle transitions: idle \u2192 ready \u2192 syncing \u2192 following with autorecovery on controller loss (workflow.py)",
             "documentation": {},
-            "id": "20",
+            "id": "23",
             "name": "Workflow State Machine",
             "properties": {
               "structurizr.dsl.identifier": "workflowSM"
@@ -554,9 +735,9 @@
             "relationships": [
               {
                 "description": "Auto-stops active recording when leaving FOLLOWING (RecordingAutoStopListener)",
-                "destinationId": "37",
-                "id": "83",
-                "sourceId": "20",
+                "destinationId": "42",
+                "id": "121",
+                "sourceId": "23",
                 "tags": "Relationship"
               }
             ],
@@ -568,7 +749,7 @@
               {
                 "description": "Waiting for the operator to start a new episode recording",
                 "documentation": {},
-                "id": "38",
+                "id": "43",
                 "name": "IDLE",
                 "properties": {
                   "structurizr.dsl.identifier": "recIdle"
@@ -576,9 +757,9 @@
                 "relationships": [
                   {
                     "description": "start_recording",
-                    "destinationId": "39",
-                    "id": "41",
-                    "sourceId": "38",
+                    "destinationId": "44",
+                    "id": "46",
+                    "sourceId": "43",
                     "tags": "Relationship"
                   }
                 ],
@@ -588,7 +769,7 @@
               {
                 "description": "Capturing ROS topics in MCAP for the current episode",
                 "documentation": {},
-                "id": "39",
+                "id": "44",
                 "name": "RECORDING",
                 "properties": {
                   "structurizr.dsl.identifier": "recRecording"
@@ -596,9 +777,9 @@
                 "relationships": [
                   {
                     "description": "stop_recording",
-                    "destinationId": "40",
-                    "id": "42",
-                    "sourceId": "39",
+                    "destinationId": "45",
+                    "id": "47",
+                    "sourceId": "44",
                     "tags": "Relationship"
                   }
                 ],
@@ -608,31 +789,31 @@
               {
                 "description": "Episode recorded and waiting for label (success, failure, or deletion)",
                 "documentation": {},
-                "id": "40",
+                "id": "45",
                 "name": "REVIEWING",
                 "properties": {
                   "structurizr.dsl.identifier": "recReviewing"
                 },
                 "relationships": [
                   {
-                    "description": "mark_success",
-                    "destinationId": "38",
-                    "id": "43",
-                    "sourceId": "40",
+                    "description": "save (REVIEW_SUCCESS)",
+                    "destinationId": "43",
+                    "id": "48",
+                    "sourceId": "45",
                     "tags": "Relationship"
                   },
                   {
-                    "description": "mark_failure",
-                    "destinationId": "38",
-                    "id": "44",
-                    "sourceId": "40",
+                    "description": "save (REVIEW_FAILED)",
+                    "destinationId": "43",
+                    "id": "49",
+                    "sourceId": "45",
                     "tags": "Relationship"
                   },
                   {
-                    "description": "delete",
-                    "destinationId": "38",
-                    "id": "45",
-                    "sourceId": "40",
+                    "description": "discard",
+                    "destinationId": "43",
+                    "id": "50",
+                    "sourceId": "45",
                     "tags": "Relationship"
                   }
                 ],
@@ -640,9 +821,9 @@
                 "technology": "Python"
               }
             ],
-            "description": "Manages per-episode recording lifecycle: idle → recording → reviewing (recording.py)",
+            "description": "Manages per-episode recording lifecycle: idle \u2192 recording \u2192 reviewing (recording.py)",
             "documentation": {},
-            "id": "37",
+            "id": "42",
             "name": "Recording State Machine",
             "properties": {
               "structurizr.dsl.identifier": "recordingSM"
@@ -653,7 +834,7 @@
           {
             "description": "ROS 2 microservice for capturing and recording data streams to MCAP format",
             "documentation": {},
-            "id": "46",
+            "id": "51",
             "name": "Data Recorder Service",
             "properties": {
               "structurizr.dsl.identifier": "dataRecorderService"
@@ -661,9 +842,9 @@
             "relationships": [
               {
                 "description": "Writes raw ROS 2 bag data",
-                "destinationId": "50",
-                "id": "96",
-                "sourceId": "46",
+                "destinationId": "55",
+                "id": "134",
+                "sourceId": "51",
                 "tags": "Relationship"
               }
             ],
@@ -673,7 +854,7 @@
           {
             "description": "Batch processing daemon for storage-efficient format conversion",
             "documentation": {},
-            "id": "47",
+            "id": "52",
             "name": "Data Processor Service",
             "properties": {
               "structurizr.dsl.identifier": "dataProcessorService"
@@ -681,23 +862,23 @@
             "relationships": [
               {
                 "description": "Polls episode processed status",
-                "destinationId": "17",
-                "id": "85",
-                "sourceId": "47",
+                "destinationId": "20",
+                "id": "123",
+                "sourceId": "52",
                 "tags": "Relationship"
               },
               {
                 "description": "Reads raw ROS 2 bag data",
-                "destinationId": "50",
-                "id": "97",
-                "sourceId": "47",
+                "destinationId": "55",
+                "id": "135",
+                "sourceId": "52",
                 "tags": "Relationship"
               },
               {
                 "description": "Writes processed MCAP data",
-                "destinationId": "51",
-                "id": "98",
-                "sourceId": "47",
+                "destinationId": "56",
+                "id": "136",
+                "sourceId": "52",
                 "tags": "Relationship"
               }
             ],
@@ -707,7 +888,7 @@
           {
             "description": "Export tooling to specific format (e.g., LeRobot)",
             "documentation": {},
-            "id": "48",
+            "id": "53",
             "name": "Dataset Builder",
             "properties": {
               "structurizr.dsl.identifier": "datasetBuilder"
@@ -715,30 +896,30 @@
             "relationships": [
               {
                 "description": "Reads processed episodes",
-                "destinationId": "51",
-                "id": "99",
-                "sourceId": "48",
+                "destinationId": "56",
+                "id": "137",
+                "sourceId": "53",
                 "tags": "Relationship"
               },
               {
-                "description": "Uploads formatted datasets",
-                "destinationId": "60",
-                "id": "100",
-                "sourceId": "48",
+                "description": "Writes LeRobot v3.0 datasets with a manifest",
+                "destinationId": "90",
+                "id": "138",
+                "sourceId": "53",
                 "tags": "Relationship"
               },
               {
-                "description": "Uploads formatted datasets",
-                "destinationId": "59",
-                "id": "101",
-                "linkedRelationshipId": "100",
-                "sourceId": "48"
+                "description": "Writes LeRobot v3.0 datasets with a manifest",
+                "destinationId": "89",
+                "id": "139",
+                "linkedRelationshipId": "138",
+                "sourceId": "53"
               },
               {
                 "description": "Publishes public dataset releases",
-                "destinationId": "62",
-                "id": "104",
-                "sourceId": "48",
+                "destinationId": "92",
+                "id": "142",
+                "sourceId": "53",
                 "tags": "Relationship"
               }
             ],
@@ -748,7 +929,7 @@
           {
             "description": "Configuration files for the robot, cameras, teleoperation devices and collected task",
             "documentation": {},
-            "id": "49",
+            "id": "54",
             "name": "Station Config & Metadata",
             "properties": {
               "structurizr.dsl.identifier": "stationConfig"
@@ -759,7 +940,7 @@
           {
             "description": "Raw data based on ROS 2 bags",
             "documentation": {},
-            "id": "50",
+            "id": "55",
             "name": "Raw Episode Storage",
             "properties": {
               "structurizr.dsl.identifier": "rawStorage"
@@ -770,7 +951,7 @@
           {
             "description": "Processed data based on AV1 videos in MCAP format",
             "documentation": {},
-            "id": "51",
+            "id": "56",
             "name": "Processed Episode Storage",
             "properties": {
               "structurizr.dsl.identifier": "processedStorage"
@@ -779,35 +960,76 @@
             "technology": "File System"
           }
         ],
-        "description": "Microservice-driven robotics data orchestration platform",
+        "description": "Records teleoperated demonstrations, processes the episodes and builds datasets from them",
         "documentation": {},
-        "group": "LABS",
-        "id": "15",
-        "name": "LABS",
+        "id": "18",
+        "name": "Data Collection",
         "properties": {
           "structurizr.dsl.identifier": "dataCollectionPlatform"
         },
         "relationships": [
           {
-            "description": "Uploads formatted datasets",
-            "destinationId": "60",
-            "id": "102",
-            "linkedRelationshipId": "100",
-            "sourceId": "15"
+            "description": "Submits and follows training jobs from the UI",
+            "destinationId": "59",
+            "id": "104",
+            "linkedRelationshipId": "101",
+            "sourceId": "18"
           },
           {
-            "description": "Uploads formatted datasets",
-            "destinationId": "59",
-            "id": "103",
-            "linkedRelationshipId": "100",
-            "sourceId": "15"
+            "description": "Submits and follows training jobs from the UI",
+            "destinationId": "58",
+            "id": "105",
+            "linkedRelationshipId": "101",
+            "sourceId": "18"
+          },
+          {
+            "description": "Submits and follows training jobs from the UI",
+            "destinationId": "57",
+            "id": "106",
+            "linkedRelationshipId": "101",
+            "sourceId": "18"
+          },
+          {
+            "description": "Loads, starts, pauses and resets policies",
+            "destinationId": "72",
+            "id": "110",
+            "linkedRelationshipId": "107",
+            "sourceId": "18"
+          },
+          {
+            "description": "Loads, starts, pauses and resets policies",
+            "destinationId": "71",
+            "id": "111",
+            "linkedRelationshipId": "107",
+            "sourceId": "18"
+          },
+          {
+            "description": "Loads, starts, pauses and resets policies",
+            "destinationId": "69",
+            "id": "112",
+            "linkedRelationshipId": "107",
+            "sourceId": "18"
+          },
+          {
+            "description": "Writes LeRobot v3.0 datasets with a manifest",
+            "destinationId": "90",
+            "id": "140",
+            "linkedRelationshipId": "138",
+            "sourceId": "18"
+          },
+          {
+            "description": "Writes LeRobot v3.0 datasets with a manifest",
+            "destinationId": "89",
+            "id": "141",
+            "linkedRelationshipId": "138",
+            "sourceId": "18"
           },
           {
             "description": "Publishes public dataset releases",
-            "destinationId": "62",
-            "id": "105",
-            "linkedRelationshipId": "104",
-            "sourceId": "15"
+            "destinationId": "92",
+            "id": "143",
+            "linkedRelationshipId": "142",
+            "sourceId": "18"
           }
         ],
         "tags": "Element,Software System,FrankaSWSystem"
@@ -817,234 +1039,952 @@
           {
             "components": [
               {
-                "description": "Training data configuration",
+                "description": "Submit, list, follow, cancel and copy jobs; catalogs of recipes, presets, datasets and models",
                 "documentation": {},
-                "id": "54",
-                "name": "Data Config",
+                "id": "59",
+                "name": "Job API",
                 "properties": {
-                  "structurizr.dsl.identifier": "dataConfig"
+                  "structurizr.dsl.identifier": "jobApi"
+                },
+                "relationships": [
+                  {
+                    "description": "Submits, dry-runs and cancels jobs",
+                    "destinationId": "60",
+                    "id": "144",
+                    "sourceId": "59",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Asks which published outputs are staged or loaded",
+                    "destinationId": "72",
+                    "id": "154",
+                    "sourceId": "59",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Asks which published outputs are staged or loaded",
+                    "destinationId": "71",
+                    "id": "155",
+                    "linkedRelationshipId": "154",
+                    "sourceId": "59"
+                  },
+                  {
+                    "description": "Asks which published outputs are staged or loaded",
+                    "destinationId": "69",
+                    "id": "156",
+                    "linkedRelationshipId": "154",
+                    "sourceId": "59"
+                  }
+                ],
+                "tags": "Element,Component,Service",
+                "technology": "FastAPI"
+              },
+              {
+                "description": "Resolves a request into an immutable JobSpec and runs the preflight checks",
+                "documentation": {},
+                "id": "60",
+                "name": "Job Orchestrator",
+                "properties": {
+                  "structurizr.dsl.identifier": "orchestrator"
+                },
+                "relationships": [
+                  {
+                    "description": "Resolves hyperparameters and argv",
+                    "destinationId": "61",
+                    "id": "145",
+                    "sourceId": "60",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Verifies dataset and base-model refs",
+                    "destinationId": "66",
+                    "id": "146",
+                    "sourceId": "60",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Creates the job record",
+                    "destinationId": "65",
+                    "id": "147",
+                    "sourceId": "60",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Starts local jobs",
+                    "destinationId": "62",
+                    "id": "148",
+                    "sourceId": "60",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Starts AWS Batch jobs",
+                    "destinationId": "63",
+                    "id": "149",
+                    "sourceId": "60",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component,Service",
+                "technology": "Python"
+              },
+              {
+                "description": "GR00T N1.7 and pi0.5 recipes: hyperparameter bounds, trainer argv, supported backends",
+                "documentation": {},
+                "id": "61",
+                "name": "Recipe Registry",
+                "properties": {
+                  "structurizr.dsl.identifier": "recipeRegistry"
                 },
                 "tags": "Element,Component,ConfigComponent",
                 "technology": "Python"
               },
               {
-                "description": "Vision-language foundation model",
+                "description": "Starts trainer containers on the station's Docker daemon",
                 "documentation": {},
-                "id": "55",
-                "name": "VLA Model",
+                "id": "62",
+                "name": "Local Docker Backend",
                 "properties": {
-                  "structurizr.dsl.identifier": "vlaModel"
+                  "structurizr.dsl.identifier": "localBackend"
                 },
                 "relationships": [
                   {
-                    "description": "Saves model weights",
-                    "destinationId": "61",
-                    "id": "113",
-                    "sourceId": "55",
+                    "description": "Runs on the station GPUs (Docker)",
+                    "destinationId": "67",
+                    "id": "163",
+                    "sourceId": "62",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component,Service",
+                "technology": "Python"
+              },
+              {
+                "description": "Registers job definitions and submits, polls and cancels Batch jobs",
+                "documentation": {},
+                "id": "63",
+                "name": "AWS Batch Backend",
+                "properties": {
+                  "structurizr.dsl.identifier": "batchBackend"
+                },
+                "relationships": [
+                  {
+                    "description": "Registers definitions, submits jobs",
+                    "destinationId": "87",
+                    "id": "165",
+                    "sourceId": "63",
                     "tags": "Relationship"
                   },
                   {
-                    "description": "Saves model weights",
-                    "destinationId": "59",
-                    "id": "114",
-                    "linkedRelationshipId": "113",
-                    "sourceId": "55"
+                    "description": "Registers definitions, submits jobs",
+                    "destinationId": "86",
+                    "id": "166",
+                    "linkedRelationshipId": "165",
+                    "sourceId": "63"
                   }
                 ],
-                "tags": "Element,Component,AIModel",
-                "technology": "PyTorch"
+                "tags": "Element,Component,Service",
+                "technology": "Python/boto3"
               },
               {
-                "description": "Model fine-tuning scripts",
+                "description": "Polls each running job's backend and writes state, progress and publication back",
                 "documentation": {},
-                "id": "56",
-                "name": "Training Scripts",
+                "id": "64",
+                "name": "Reconciler",
                 "properties": {
-                  "structurizr.dsl.identifier": "trainingScripts"
+                  "structurizr.dsl.identifier": "reconciler"
                 },
                 "relationships": [
                   {
-                    "description": "Fine-tunes model",
-                    "destinationId": "55",
-                    "id": "112",
-                    "sourceId": "56",
+                    "description": "Polls state and progress",
+                    "destinationId": "62",
+                    "id": "150",
+                    "sourceId": "64",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Polls state and logs",
+                    "destinationId": "63",
+                    "id": "151",
+                    "sourceId": "64",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Writes state and progress",
+                    "destinationId": "65",
+                    "id": "152",
+                    "sourceId": "64",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Publishes finished outputs",
+                    "destinationId": "66",
+                    "id": "153",
+                    "sourceId": "64",
                     "tags": "Relationship"
                   }
                 ],
-                "tags": "Element,Component,TrainingScript",
+                "tags": "Element,Component,Service",
+                "technology": "Python"
+              },
+              {
+                "description": "One JSON record per job, written atomically",
+                "documentation": {},
+                "id": "65",
+                "name": "Job Store",
+                "properties": {
+                  "structurizr.dsl.identifier": "jobStore"
+                },
+                "tags": "Element,Component,FileStorage",
+                "technology": "File System"
+              },
+              {
+                "description": "Resolves local:, s3: and hub: refs and publishes outputs with a manifest",
+                "documentation": {},
+                "id": "66",
+                "name": "Artifact Store",
+                "properties": {
+                  "structurizr.dsl.identifier": "artifactStore"
+                },
+                "relationships": [
+                  {
+                    "description": "Reads dataset manifests",
+                    "destinationId": "90",
+                    "id": "184",
+                    "sourceId": "66",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Reads dataset manifests",
+                    "destinationId": "89",
+                    "id": "185",
+                    "linkedRelationshipId": "184",
+                    "sourceId": "66"
+                  },
+                  {
+                    "description": "Publishes local outputs",
+                    "destinationId": "91",
+                    "id": "188",
+                    "sourceId": "66",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Reads dataset manifests, publishes S3 outputs",
+                    "destinationId": "88",
+                    "id": "190",
+                    "sourceId": "66",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Reads dataset manifests, publishes S3 outputs",
+                    "destinationId": "86",
+                    "id": "191",
+                    "linkedRelationshipId": "190",
+                    "sourceId": "66"
+                  },
+                  {
+                    "description": "Fetches base models",
+                    "destinationId": "92",
+                    "id": "193",
+                    "sourceId": "66",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component,DataHandler",
                 "technology": "Python"
               }
             ],
-            "description": "VLA model training framework",
+            "description": "Control plane: validates jobs before any GPU time, runs them on a backend, tracks and publishes them",
             "documentation": {},
-            "id": "53",
-            "name": "VLA model",
+            "id": "58",
+            "name": "Training Service",
             "properties": {
-              "structurizr.dsl.identifier": "vlaContainer"
+              "structurizr.dsl.identifier": "trainingService"
             },
             "relationships": [
               {
-                "description": "Saves model weights",
-                "destinationId": "61",
-                "id": "115",
-                "linkedRelationshipId": "113",
-                "sourceId": "53"
+                "description": "Asks which published outputs are staged or loaded",
+                "destinationId": "72",
+                "id": "157",
+                "linkedRelationshipId": "154",
+                "sourceId": "58"
               },
               {
-                "description": "Saves model weights",
-                "destinationId": "59",
-                "id": "116",
-                "linkedRelationshipId": "113",
-                "sourceId": "53"
+                "description": "Asks which published outputs are staged or loaded",
+                "destinationId": "71",
+                "id": "158",
+                "linkedRelationshipId": "154",
+                "sourceId": "58"
+              },
+              {
+                "description": "Asks which published outputs are staged or loaded",
+                "destinationId": "69",
+                "id": "159",
+                "linkedRelationshipId": "154",
+                "sourceId": "58"
+              },
+              {
+                "description": "Runs on the station GPUs (Docker)",
+                "destinationId": "67",
+                "id": "164",
+                "linkedRelationshipId": "163",
+                "sourceId": "58"
+              },
+              {
+                "description": "Registers definitions, submits jobs",
+                "destinationId": "87",
+                "id": "167",
+                "linkedRelationshipId": "165",
+                "sourceId": "58"
+              },
+              {
+                "description": "Registers definitions, submits jobs",
+                "destinationId": "86",
+                "id": "168",
+                "linkedRelationshipId": "165",
+                "sourceId": "58"
+              },
+              {
+                "description": "Reads dataset manifests",
+                "destinationId": "90",
+                "id": "186",
+                "linkedRelationshipId": "184",
+                "sourceId": "58"
+              },
+              {
+                "description": "Reads dataset manifests",
+                "destinationId": "89",
+                "id": "187",
+                "linkedRelationshipId": "184",
+                "sourceId": "58"
+              },
+              {
+                "description": "Publishes local outputs",
+                "destinationId": "91",
+                "id": "189",
+                "linkedRelationshipId": "188",
+                "sourceId": "58"
+              },
+              {
+                "description": "Reads dataset manifests, publishes S3 outputs",
+                "destinationId": "88",
+                "id": "192",
+                "linkedRelationshipId": "190",
+                "sourceId": "58"
+              },
+              {
+                "description": "Fetches base models",
+                "destinationId": "92",
+                "id": "194",
+                "linkedRelationshipId": "193",
+                "sourceId": "58"
+              }
+            ],
+            "tags": "Element,Container,Service",
+            "technology": "FastAPI/Python"
+          },
+          {
+            "description": "Verifies the dataset against its manifest, runs lerobot-train unmodified, and commits checkpoints",
+            "documentation": {},
+            "id": "67",
+            "name": "Trainer",
+            "properties": {
+              "structurizr.dsl.identifier": "trainerContainer"
+            },
+            "relationships": [
+              {
+                "description": "Reads the dataset (local)",
+                "destinationId": "90",
+                "id": "175",
+                "sourceId": "67",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Reads the dataset (local)",
+                "destinationId": "89",
+                "id": "176",
+                "linkedRelationshipId": "175",
+                "sourceId": "67"
+              },
+              {
+                "description": "Commits run checkpoints (local)",
+                "destinationId": "91",
+                "id": "179",
+                "sourceId": "67",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Stages inputs and commits run checkpoints (AWS)",
+                "destinationId": "88",
+                "id": "181",
+                "sourceId": "67",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Stages inputs and commits run checkpoints (AWS)",
+                "destinationId": "86",
+                "id": "182",
+                "linkedRelationshipId": "181",
+                "sourceId": "67"
               }
             ],
             "tags": "Element,Container,VLA",
-            "technology": "Python/PyTorch"
+            "technology": "LeRobot/PyTorch"
           },
           {
-            "description": "Alternative LeRobot training pipeline",
+            "description": "Command-line client of the training API",
             "documentation": {},
-            "id": "57",
-            "name": "LeRobot Training",
+            "id": "68",
+            "name": "labs-train CLI",
             "properties": {
-              "structurizr.dsl.identifier": "lerobotContainer"
+              "structurizr.dsl.identifier": "labsTrain"
             },
-            "tags": "Element,Container,TrainingFramework",
-            "technology": "Python/PyTorch"
-          },
-          {
-            "description": "Optimized inference engine",
-            "documentation": {},
-            "id": "58",
-            "name": "TensorRT Engine",
-            "properties": {
-              "structurizr.dsl.identifier": "tensorrtContainer"
-            },
-            "tags": "Element,Container,TensorRT",
-            "technology": "TensorRT"
+            "relationships": [
+              {
+                "description": "Calls the training API",
+                "destinationId": "59",
+                "id": "115",
+                "sourceId": "68",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Calls the training API",
+                "destinationId": "58",
+                "id": "116",
+                "linkedRelationshipId": "115",
+                "sourceId": "68"
+              }
+            ],
+            "tags": "Element,Container,Tooling",
+            "technology": "Python CLI"
           }
         ],
-        "description": "VLA model training framework",
+        "description": "Fine-tunes policies on LABS datasets, on the station's GPUs or on AWS Batch, and publishes checkpoints inference can load",
         "documentation": {},
-        "group": "Model Training Pipeline",
-        "id": "52",
-        "name": "Model Training",
+        "id": "57",
+        "name": "Training",
         "properties": {
-          "structurizr.dsl.identifier": "modelTraining"
+          "structurizr.dsl.identifier": "training"
         },
         "relationships": [
           {
-            "description": "Saves model weights",
-            "destinationId": "61",
-            "id": "117",
-            "linkedRelationshipId": "113",
-            "sourceId": "52"
+            "description": "Asks which published outputs are staged or loaded",
+            "destinationId": "72",
+            "id": "160",
+            "linkedRelationshipId": "154",
+            "sourceId": "57"
           },
           {
-            "description": "Saves model weights",
-            "destinationId": "59",
-            "id": "118",
-            "linkedRelationshipId": "113",
-            "sourceId": "52"
+            "description": "Asks which published outputs are staged or loaded",
+            "destinationId": "71",
+            "id": "161",
+            "linkedRelationshipId": "154",
+            "sourceId": "57"
+          },
+          {
+            "description": "Asks which published outputs are staged or loaded",
+            "destinationId": "69",
+            "id": "162",
+            "linkedRelationshipId": "154",
+            "sourceId": "57"
+          },
+          {
+            "description": "Registers definitions, submits jobs",
+            "destinationId": "87",
+            "id": "169",
+            "linkedRelationshipId": "165",
+            "sourceId": "57"
+          },
+          {
+            "description": "Registers definitions, submits jobs",
+            "destinationId": "86",
+            "id": "170",
+            "linkedRelationshipId": "165",
+            "sourceId": "57"
+          },
+          {
+            "description": "Reads the dataset (local)",
+            "destinationId": "90",
+            "id": "177",
+            "linkedRelationshipId": "175",
+            "sourceId": "57"
+          },
+          {
+            "description": "Reads the dataset (local)",
+            "destinationId": "89",
+            "id": "178",
+            "linkedRelationshipId": "175",
+            "sourceId": "57"
+          },
+          {
+            "description": "Commits run checkpoints (local)",
+            "destinationId": "91",
+            "id": "180",
+            "linkedRelationshipId": "179",
+            "sourceId": "57"
+          },
+          {
+            "description": "Stages inputs and commits run checkpoints (AWS)",
+            "destinationId": "88",
+            "id": "183",
+            "linkedRelationshipId": "181",
+            "sourceId": "57"
+          },
+          {
+            "description": "Fetches base models",
+            "destinationId": "92",
+            "id": "195",
+            "linkedRelationshipId": "193",
+            "sourceId": "57"
           }
         ],
-        "tags": "Element,Software System,AISystem"
+        "tags": "Element,Software System,FrankaSWSystem"
       },
       {
         "containers": [
           {
-            "description": "Formatted robot episodes for model training",
+            "description": "Holds the GR00T N1.7 and pi0.5 weights on the GPU and serves predictions",
             "documentation": {},
-            "id": "60",
+            "id": "70",
+            "name": "LeRobot Sidecar",
+            "properties": {
+              "structurizr.dsl.identifier": "policyRuntime"
+            },
+            "relationships": [
+              {
+                "description": "Reads staged checkpoints (read-only)",
+                "destinationId": "91",
+                "id": "211",
+                "sourceId": "70",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Reads staged checkpoints (read-only)",
+                "destinationId": "89",
+                "id": "212",
+                "linkedRelationshipId": "211",
+                "sourceId": "70"
+              }
+            ],
+            "tags": "Element,Container,VLA",
+            "technology": "gRPC/LeRobot/PyTorch"
+          },
+          {
+            "components": [
+              {
+                "description": "Engine state machine, input readiness, coordinator handshake, reset-to-home and the control loop",
+                "documentation": {},
+                "id": "72",
+                "name": "Inference Orchestrator",
+                "properties": {
+                  "structurizr.dsl.identifier": "inferenceOrchestrator"
+                },
+                "relationships": [
+                  {
+                    "description": "Drives step loop",
+                    "destinationId": "74",
+                    "id": "78",
+                    "sourceId": "72",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Provides checkpoint information",
+                    "destinationId": "73",
+                    "id": "79",
+                    "sourceId": "72",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Drives the controller-coordinator handshake",
+                    "destinationId": "17",
+                    "id": "231",
+                    "sourceId": "72",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Drives the controller-coordinator handshake",
+                    "destinationId": "15",
+                    "id": "232",
+                    "linkedRelationshipId": "231",
+                    "sourceId": "72"
+                  }
+                ],
+                "tags": "Element,Component,Service",
+                "technology": "Python"
+              },
+              {
+                "description": "Stages local:, hub: and s3: refs into the shared checkpoints root and checks their manifest",
+                "documentation": {},
+                "id": "73",
+                "name": "Checkpoint Stager",
+                "properties": {
+                  "structurizr.dsl.identifier": "policyLoader"
+                },
+                "relationships": [
+                  {
+                    "description": "Provides checkpoint reference",
+                    "destinationId": "75",
+                    "id": "80",
+                    "sourceId": "73",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Stages and lists checkpoints",
+                    "destinationId": "91",
+                    "id": "196",
+                    "sourceId": "73",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Stages and lists checkpoints",
+                    "destinationId": "89",
+                    "id": "197",
+                    "linkedRelationshipId": "196",
+                    "sourceId": "73"
+                  },
+                  {
+                    "description": "Downloads hub: checkpoints",
+                    "destinationId": "92",
+                    "id": "202",
+                    "sourceId": "73",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Downloads s3: checkpoints",
+                    "destinationId": "88",
+                    "id": "205",
+                    "sourceId": "73",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Downloads s3: checkpoints",
+                    "destinationId": "86",
+                    "id": "206",
+                    "linkedRelationshipId": "205",
+                    "sourceId": "73"
+                  }
+                ],
+                "tags": "Element,Component,ModelLoader",
+                "technology": "Python"
+              },
+              {
+                "description": "Maps observation topics to the model input",
+                "documentation": {},
+                "id": "74",
+                "name": "Observation-Action Adapter",
+                "properties": {
+                  "structurizr.dsl.identifier": "observationAdapter"
+                },
+                "relationships": [
+                  {
+                    "description": "Provides model-ready observation",
+                    "destinationId": "75",
+                    "id": "81",
+                    "sourceId": "74",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component,DataHandler",
+                "technology": "ROS 2/Python"
+              },
+              {
+                "description": "Builds the policy from a staged checkpoint ref and forwards calls to the sidecar over gRPC",
+                "documentation": {},
+                "id": "75",
+                "name": "Policy Client",
+                "properties": {
+                  "structurizr.dsl.identifier": "policyClient"
+                },
+                "relationships": [
+                  {
+                    "description": "Load, reset and predict over gRPC",
+                    "destinationId": "70",
+                    "id": "82",
+                    "sourceId": "75",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Fills action chunks",
+                    "destinationId": "76",
+                    "id": "84",
+                    "sourceId": "75",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component,ThinClient",
+                "technology": "Python"
+              },
+              {
+                "description": "Blends overlapping chunks and decouples policy predict rate from control rate",
+                "documentation": {},
+                "id": "76",
+                "name": "Blended Action Buffer",
+                "properties": {
+                  "structurizr.dsl.identifier": "actionBuffer"
+                },
+                "relationships": [
+                  {
+                    "description": "Emits action at control rate",
+                    "destinationId": "77",
+                    "id": "85",
+                    "sourceId": "76",
+                    "tags": "Relationship"
+                  }
+                ],
+                "tags": "Element,Component,ActionQueue",
+                "technology": "Python"
+              },
+              {
+                "description": "Maps model output to the contract's follower topics and publishes them",
+                "documentation": {},
+                "id": "77",
+                "name": "Action Remapping",
+                "properties": {
+                  "structurizr.dsl.identifier": "actionRemapping"
+                },
+                "relationships": [
+                  {
+                    "description": "Publishes follower targets",
+                    "destinationId": "17",
+                    "id": "225",
+                    "sourceId": "77",
+                    "tags": "Relationship"
+                  },
+                  {
+                    "description": "Publishes follower targets",
+                    "destinationId": "15",
+                    "id": "226",
+                    "linkedRelationshipId": "225",
+                    "sourceId": "77"
+                  }
+                ],
+                "tags": "Element,Component,DataHandler",
+                "technology": "ROS 2 / Python"
+              }
+            ],
+            "description": "Orchestrates observation -> policy prediction -> command at the contract's control rate; holds no weights",
+            "documentation": {},
+            "id": "71",
+            "name": "Inference Engine",
+            "properties": {
+              "structurizr.dsl.identifier": "inferenceEngine"
+            },
+            "relationships": [
+              {
+                "description": "Load, reset and predict over gRPC",
+                "destinationId": "70",
+                "id": "83",
+                "linkedRelationshipId": "82",
+                "sourceId": "71"
+              },
+              {
+                "description": "Stages and lists checkpoints",
+                "destinationId": "91",
+                "id": "198",
+                "linkedRelationshipId": "196",
+                "sourceId": "71"
+              },
+              {
+                "description": "Stages and lists checkpoints",
+                "destinationId": "89",
+                "id": "199",
+                "linkedRelationshipId": "196",
+                "sourceId": "71"
+              },
+              {
+                "description": "Downloads hub: checkpoints",
+                "destinationId": "92",
+                "id": "203",
+                "linkedRelationshipId": "202",
+                "sourceId": "71"
+              },
+              {
+                "description": "Downloads s3: checkpoints",
+                "destinationId": "88",
+                "id": "207",
+                "linkedRelationshipId": "205",
+                "sourceId": "71"
+              },
+              {
+                "description": "Downloads s3: checkpoints",
+                "destinationId": "86",
+                "id": "208",
+                "linkedRelationshipId": "205",
+                "sourceId": "71"
+              },
+              {
+                "description": "Publishes follower targets",
+                "destinationId": "17",
+                "id": "227",
+                "linkedRelationshipId": "225",
+                "sourceId": "71"
+              },
+              {
+                "description": "Publishes follower targets",
+                "destinationId": "15",
+                "id": "228",
+                "linkedRelationshipId": "225",
+                "sourceId": "71"
+              }
+            ],
+            "tags": "Element,Container,Service",
+            "technology": "ROS 2/FastAPI"
+          }
+        ],
+        "description": "Runs robotic foundation-model policies on the FR3 station through a per-policy contract",
+        "documentation": {},
+        "id": "69",
+        "name": "Inference",
+        "properties": {
+          "structurizr.dsl.identifier": "inference"
+        },
+        "relationships": [
+          {
+            "description": "Stages and lists checkpoints",
+            "destinationId": "91",
+            "id": "200",
+            "linkedRelationshipId": "196",
+            "sourceId": "69"
+          },
+          {
+            "description": "Stages and lists checkpoints",
+            "destinationId": "89",
+            "id": "201",
+            "linkedRelationshipId": "196",
+            "sourceId": "69"
+          },
+          {
+            "description": "Downloads hub: checkpoints",
+            "destinationId": "92",
+            "id": "204",
+            "linkedRelationshipId": "202",
+            "sourceId": "69"
+          },
+          {
+            "description": "Downloads s3: checkpoints",
+            "destinationId": "88",
+            "id": "209",
+            "linkedRelationshipId": "205",
+            "sourceId": "69"
+          },
+          {
+            "description": "Downloads s3: checkpoints",
+            "destinationId": "86",
+            "id": "210",
+            "linkedRelationshipId": "205",
+            "sourceId": "69"
+          },
+          {
+            "description": "Publishes follower targets",
+            "destinationId": "17",
+            "id": "229",
+            "linkedRelationshipId": "225",
+            "sourceId": "69"
+          },
+          {
+            "description": "Publishes follower targets",
+            "destinationId": "15",
+            "id": "230",
+            "linkedRelationshipId": "225",
+            "sourceId": "69"
+          }
+        ],
+        "tags": "Element,Software System,FrankaSWSystem"
+      },
+      {
+        "containers": [
+          {
+            "description": "GPU compute environment and job queue",
+            "documentation": {},
+            "id": "87",
+            "name": "AWS Batch",
+            "properties": {
+              "structurizr.dsl.identifier": "awsBatch"
+            },
+            "relationships": [
+              {
+                "description": "Runs on GPU instances",
+                "destinationId": "67",
+                "id": "171",
+                "sourceId": "87",
+                "tags": "Relationship"
+              },
+              {
+                "description": "Runs on GPU instances",
+                "destinationId": "57",
+                "id": "172",
+                "linkedRelationshipId": "171",
+                "sourceId": "87"
+              }
+            ],
+            "tags": "Element,Container,Service",
+            "technology": "AWS Batch/EC2"
+          },
+          {
+            "description": "Staged datasets and base models, private run checkpoints, published outputs",
+            "documentation": {},
+            "id": "88",
+            "name": "S3",
+            "properties": {
+              "structurizr.dsl.identifier": "s3"
+            },
+            "tags": "Element,Container,FileStorage",
+            "technology": "S3"
+          }
+        ],
+        "description": "Optional cloud backend for training and checkpoint storage",
+        "documentation": {},
+        "group": "Storage",
+        "id": "86",
+        "name": "AWS",
+        "properties": {
+          "structurizr.dsl.identifier": "awsCloud"
+        },
+        "relationships": [
+          {
+            "description": "Runs on GPU instances",
+            "destinationId": "67",
+            "id": "173",
+            "linkedRelationshipId": "171",
+            "sourceId": "86"
+          },
+          {
+            "description": "Runs on GPU instances",
+            "destinationId": "57",
+            "id": "174",
+            "linkedRelationshipId": "171",
+            "sourceId": "86"
+          }
+        ],
+        "tags": "Element,Software System,StorageSystem"
+      },
+      {
+        "containers": [
+          {
+            "description": "LeRobot v3.0 datasets with a manifest",
+            "documentation": {},
+            "id": "90",
             "name": "Datasets",
             "properties": {
               "structurizr.dsl.identifier": "datasets"
             },
-            "relationships": [
-              {
-                "description": "Loads training data",
-                "destinationId": "54",
-                "id": "106",
-                "sourceId": "60",
-                "tags": "Relationship"
-              },
-              {
-                "description": "Loads training data",
-                "destinationId": "53",
-                "id": "107",
-                "linkedRelationshipId": "106",
-                "sourceId": "60"
-              },
-              {
-                "description": "Loads training data",
-                "destinationId": "52",
-                "id": "108",
-                "linkedRelationshipId": "106",
-                "sourceId": "60"
-              }
-            ],
             "tags": "Element,Container,FileStorage",
             "technology": "File System"
           },
           {
-            "description": "Fine-tuned model weights",
+            "description": "Base models, run checkpoints and published outputs, shared by training and inference",
             "documentation": {},
-            "id": "61",
+            "id": "91",
             "name": "Model Checkpoints",
             "properties": {
               "structurizr.dsl.identifier": "checkpoints"
             },
-            "relationships": [
-              {
-                "description": "Uploads checkpoints",
-                "destinationId": "62",
-                "id": "119",
-                "sourceId": "61",
-                "tags": "Relationship"
-              },
-              {
-                "description": "Creates optimized engine",
-                "destinationId": "58",
-                "id": "120",
-                "sourceId": "61",
-                "tags": "Relationship"
-              },
-              {
-                "description": "Creates optimized engine",
-                "destinationId": "52",
-                "id": "121",
-                "linkedRelationshipId": "120",
-                "sourceId": "61"
-              },
-              {
-                "description": "Loads fine-tuned model",
-                "destinationId": "66",
-                "id": "123",
-                "sourceId": "61",
-                "tags": "Relationship"
-              },
-              {
-                "description": "Loads fine-tuned model",
-                "destinationId": "64",
-                "id": "124",
-                "linkedRelationshipId": "123",
-                "sourceId": "61"
-              },
-              {
-                "description": "Loads fine-tuned model",
-                "destinationId": "63",
-                "id": "125",
-                "linkedRelationshipId": "123",
-                "sourceId": "61"
-              }
-            ],
             "tags": "Element,Container,FileStorage",
             "technology": "File System"
           },
           {
             "description": "Model and dataset repository",
             "documentation": {},
-            "id": "62",
+            "id": "92",
             "name": "Hugging Face Hub",
             "properties": {
               "structurizr.dsl.identifier": "huggingface"
@@ -1055,268 +1995,20 @@
         ],
         "description": "Dataset and model storage",
         "documentation": {},
-        "group": "Model Training Pipeline",
-        "id": "59",
+        "group": "Storage",
+        "id": "89",
         "name": "Data Storage",
         "properties": {
           "structurizr.dsl.identifier": "storageSystem"
         },
-        "relationships": [
-          {
-            "description": "Loads training data",
-            "destinationId": "54",
-            "id": "109",
-            "linkedRelationshipId": "106",
-            "sourceId": "59"
-          },
-          {
-            "description": "Loads training data",
-            "destinationId": "53",
-            "id": "110",
-            "linkedRelationshipId": "106",
-            "sourceId": "59"
-          },
-          {
-            "description": "Loads training data",
-            "destinationId": "52",
-            "id": "111",
-            "linkedRelationshipId": "106",
-            "sourceId": "59"
-          },
-          {
-            "description": "Creates optimized engine",
-            "destinationId": "58",
-            "id": "122",
-            "linkedRelationshipId": "120",
-            "sourceId": "59"
-          },
-          {
-            "description": "Loads fine-tuned model",
-            "destinationId": "66",
-            "id": "126",
-            "linkedRelationshipId": "123",
-            "sourceId": "59"
-          },
-          {
-            "description": "Loads fine-tuned model",
-            "destinationId": "64",
-            "id": "127",
-            "linkedRelationshipId": "123",
-            "sourceId": "59"
-          },
-          {
-            "description": "Loads fine-tuned model",
-            "destinationId": "63",
-            "id": "128",
-            "linkedRelationshipId": "123",
-            "sourceId": "59"
-          }
-        ],
         "tags": "Element,Software System,StorageSystem"
-      },
-      {
-        "containers": [
-          {
-            "components": [
-              {
-                "description": "Main inference control node",
-                "documentation": {},
-                "id": "65",
-                "name": "Inference Node",
-                "properties": {
-                  "structurizr.dsl.identifier": "inferenceNode"
-                },
-                "relationships": [
-                  {
-                    "description": "Generates actions",
-                    "destinationId": "67",
-                    "id": "135",
-                    "sourceId": "65",
-                    "tags": "Relationship"
-                  }
-                ],
-                "tags": "Element,Component,ROSNode",
-                "technology": "ROS 2/Python"
-              },
-              {
-                "description": "Model checkpoint loader",
-                "documentation": {},
-                "id": "66",
-                "name": "Policy Loader",
-                "properties": {
-                  "structurizr.dsl.identifier": "policyLoader"
-                },
-                "tags": "Element,Component,ModelLoader",
-                "technology": "Python"
-              },
-              {
-                "description": "Action smoothing and queueing",
-                "documentation": {},
-                "id": "67",
-                "name": "Action Queue",
-                "properties": {
-                  "structurizr.dsl.identifier": "actionQueue"
-                },
-                "tags": "Element,Component,ActionQueue",
-                "technology": "Python"
-              }
-            ],
-            "description": "VLA model based inference system",
-            "documentation": {},
-            "id": "64",
-            "name": "franka_learning_vla",
-            "properties": {
-              "structurizr.dsl.identifier": "vlaInferenceContainer"
-            },
-            "relationships": [
-              {
-                "description": "Executes control actions",
-                "destinationId": "70",
-                "id": "140",
-                "sourceId": "64",
-                "tags": "Relationship"
-              },
-              {
-                "description": "Executes control actions",
-                "destinationId": "68",
-                "id": "141",
-                "linkedRelationshipId": "140",
-                "sourceId": "64"
-              }
-            ],
-            "tags": "Element,Container,ROSPackage",
-            "technology": "ROS 2/Python"
-          }
-        ],
-        "description": "Inference for the VLA model at 20Hz based in ROS 2",
-        "documentation": {},
-        "group": "Inference Pipeline",
-        "id": "63",
-        "name": "Franka Inference",
-        "properties": {
-          "structurizr.dsl.identifier": "inference"
-        },
-        "relationships": [
-          {
-            "description": "Executes control actions",
-            "destinationId": "70",
-            "id": "142",
-            "linkedRelationshipId": "140",
-            "sourceId": "63"
-          },
-          {
-            "description": "Executes control actions",
-            "destinationId": "68",
-            "id": "143",
-            "linkedRelationshipId": "140",
-            "sourceId": "63"
-          }
-        ],
-        "tags": "Element,Software System,FrankaSWSystem"
-      },
-      {
-        "containers": [
-          {
-            "description": "Single arm Franka FR3 robot",
-            "documentation": {},
-            "id": "69",
-            "name": "FR3 Robot",
-            "properties": {
-              "structurizr.dsl.identifier": "fr3Robot"
-            },
-            "relationships": [
-              {
-                "description": "Publishes robot state (ROS 2 topics)",
-                "destinationId": "46",
-                "id": "88",
-                "sourceId": "69",
-                "tags": "Relationship"
-              },
-              {
-                "description": "Publishes robot state (ROS 2 topics)",
-                "destinationId": "15",
-                "id": "89",
-                "linkedRelationshipId": "88",
-                "sourceId": "69"
-              }
-            ],
-            "tags": "Element,Container,PhysicalRobot",
-            "technology": "Physical Robot"
-          },
-          {
-            "description": "Dual arm Franka FR3 robot system",
-            "documentation": {},
-            "id": "70",
-            "name": "FR3 Duo",
-            "properties": {
-              "structurizr.dsl.identifier": "fr3DuoRobot"
-            },
-            "relationships": [
-              {
-                "description": "Reports current state",
-                "destinationId": "64",
-                "id": "136",
-                "sourceId": "70",
-                "tags": "Relationship"
-              },
-              {
-                "description": "Reports current state",
-                "destinationId": "63",
-                "id": "137",
-                "linkedRelationshipId": "136",
-                "sourceId": "70"
-              }
-            ],
-            "tags": "Element,Container,PhysicalRobot",
-            "technology": "Physical Robot"
-          }
-        ],
-        "description": "Franka FR3, FR3 Duo or Mobile FR3 Duo robot system with its ROS 2 interface",
-        "documentation": {},
-        "group": "Inference Pipeline",
-        "id": "68",
-        "name": "Franka Robot",
-        "properties": {
-          "structurizr.dsl.identifier": "frankaRobots"
-        },
-        "relationships": [
-          {
-            "description": "Publishes robot state (ROS 2 topics)",
-            "destinationId": "46",
-            "id": "90",
-            "linkedRelationshipId": "88",
-            "sourceId": "68"
-          },
-          {
-            "description": "Publishes robot state (ROS 2 topics)",
-            "destinationId": "15",
-            "id": "91",
-            "linkedRelationshipId": "88",
-            "sourceId": "68"
-          },
-          {
-            "description": "Reports current state",
-            "destinationId": "64",
-            "id": "138",
-            "linkedRelationshipId": "136",
-            "sourceId": "68"
-          },
-          {
-            "description": "Reports current state",
-            "destinationId": "63",
-            "id": "139",
-            "linkedRelationshipId": "136",
-            "sourceId": "68"
-          }
-        ],
-        "tags": "Element,Software System,RobotSystem"
       }
     ]
   },
   "name": "LABS",
   "properties": {
-    "structurizr.inspection.error": "134",
-    "structurizr.dsl": "d29ya3NwYWNlIHsKICAgIG5hbWUgIkxBQlMiCiAgICBkZXNjcmlwdGlvbiAiVGVsZW9wZXJhdGlvbi1iYXNlZCByb2JvdCBsZWFybmluZyBzeXN0ZW0gYmFzZWQgb24gRnJhbmthIHJvYm90cyIKCiAgICBtb2RlbCB7CiAgICAgICAgdXNlciA9IHBlcnNvbiAiT3BlcmF0b3IiICJIdW1hbiBvcGVyYXRvciBjb250cm9sbGluZyB0aGUgcm9ib3Qgc3lzdGVtIGFuZCBkYXRhIHJlY29yZGluZyB3b3JrZmxvdyIKCiAgICAgICAgZ3JvdXAgIkxBQlMiIHsKICAgICAgICAgICAgIyBFeHRlcm5hbCB0ZWxlb3BlcmF0aW9uIGRldmljZXMKICAgICAgICAgICAgdGVsZW9wU3lzdGVtID0gc29mdHdhcmVTeXN0ZW0gIlRlbGVvcGVyYXRpb24gRGV2aWNlcyIgIkV4dGVybmFsIGNvbnRyb2wgZGV2aWNlcyBhbmQgdGhlaXIgUk9TIGludGVyZmFjZXMiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlRlbGVvcERldmljZSIKCiAgICAgICAgICAgICAgICAjIEdFTExPIHdlYXJhYmxlCiAgICAgICAgICAgICAgICBnZWxsb0hhcmR3YXJlID0gY29udGFpbmVyICJHRUxMTyBIYXJkd2FyZSIgIlBoeXNpY2FsIHdlYXJhYmxlIGRldmljZSIgIkhhcHRpYyBEZXZpY2UiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJJbnB1dERldmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGdlbGxvU29mdHdhcmUgPSBjb250YWluZXIgIkdFTExPIFNvZnR3YXJlIiAiZ2VsbG9fc29mdHdhcmUgUk9TIGRyaXZlciIgIlJPUyAyL1B5dGhvbiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlJPU0RyaXZlciIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICAjIEZyYW5rYSBsZWFkZXIgcm9ib3RzIHVzZWQgZm9yIHRlbGVvcGVyYXRpb24KICAgICAgICAgICAgICAgIGZyM0xlYWRlciA9IGNvbnRhaW5lciAiRlIzIExlYWRlciBSb2JvdCIgIlNpbmdsZSBhcm0gRnJhbmthIEZSMyB1c2VkIGFzIGxlYWRlciIgIlBoeXNpY2FsIFJvYm90IiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiUGh5c2ljYWxSb2JvdCIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGZyM0R1b0xlYWRlciA9IGNvbnRhaW5lciAiRlIzIExlYWRlciBEdW8iICJEdWFsIGFybSBGcmFua2EgRlIzIGxlYWRlciIgIlBoeXNpY2FsIFJvYm90IiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiUGh5c2ljYWxSb2JvdCIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGZyM1RlbGVvcCA9IGNvbnRhaW5lciAiZnIzX3JvczJfdGVsZW9wIiAiTGVhZGVyIGNvbnRyb2wgc3RhY2siICJST1MgMiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlJPU0ludGVyZmFjZSIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICAjIEFkZGl0aW9uYWwgY3VzdG9tIGRldmljZXMKICAgICAgICAgICAgICAgIHRlbGVvcERldmljZXMgPSBjb250YWluZXIgIkN1c3RvbSBIYXJkd2FyZSIgIlZhcmlvdXMgdGVsZW9wZXJhdGlvbiBkZXZpY2VzIiAiSGFyZHdhcmUiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJJbnB1dERldmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHRlbGVvcERyaXZlcnMgPSBjb250YWluZXIgIlNwZWNpZmljIERyaXZlcnMiICJEZXZpY2Utc3BlY2lmaWMgUk9TIGRyaXZlcnMiICJST1MgMi9QeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJST1NEcml2ZXIiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGNhbWVyYVN5c3RlbSA9IHNvZnR3YXJlU3lzdGVtICJDYW1lcmEgU3lzdGVtIiAiSGVhZCwgd3Jpc3QsIGFuZCBlbnZpcm9ubWVudGFsIGNhbWVyYXMgd2l0aCB0aGVpciBST1MgZHJpdmVycyIgewogICAgICAgICAgICAgICAgdGFncyAiU2Vuc29yU3lzdGVtIgogICAgICAgICAgICAgICAgaGVhZENhbWVyYSA9IGNvbnRhaW5lciAiSGVhZCBDYW1lcmEiICJQcmltYXJ5IHZpc2lvbiBzZW5zb3IiICJDYW1lcmEgSGFyZHdhcmUiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJDYW1lcmFIYXJkd2FyZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHdyaXN0Q2FtZXJhcyA9IGNvbnRhaW5lciAiV3Jpc3QgQ2FtZXJhcyIgIkNhbWVyYXMgbW91bnRlZCBvbiB3cmlzdHMiICJDYW1lcmEgSGFyZHdhcmUiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJDYW1lcmFIYXJkd2FyZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGJvZHlDYW1lcmEgPSBjb250YWluZXIgIkJvZHkgQ2FtZXJhIiAiT3B0aW9uYWwgYm9keSBjYW1lcmEgZm9yIGNsb3NlLXVwIHZpZXdzIiAiQ2FtZXJhIEhhcmR3YXJlIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiQ2FtZXJhSGFyZHdhcmUiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBjYW1lcmFEcml2ZXJzID0gY29udGFpbmVyICJDYW1lcmEgRHJpdmVycyIgIlJPUyBkcml2ZXJzIGZvciBjYW1lcmEgZmVlZHMiICJST1MgMi9QeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJST1NEcml2ZXIiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGRhdGFDb2xsZWN0aW9uUGxhdGZvcm0gPSBzb2Z0d2FyZVN5c3RlbSAiTEFCUyIgIk1pY3Jvc2VydmljZS1kcml2ZW4gcm9ib3RpY3MgZGF0YSBvcmNoZXN0cmF0aW9uIHBsYXRmb3JtIiB7CiAgICAgICAgICAgICAgICB0YWdzICJGcmFua2FTV1N5c3RlbSIKCiAgICAgICAgICAgICAgICBkYXRhQ29sbGVjdGlvblVJID0gY29udGFpbmVyICJEYXRhIENvbGxlY3Rpb24gVUkiICJEYXNoYm9hcmQgZm9yIGRldmljZSBoZWFsdGggY2hlY2sgbW9uaXRvcmluZywgdGVsZW9wZXJhdGlvbiwgbGl2ZSBjYW1lcmEgc3RyZWFtaW5nIGFuZCBzZXNzaW9uIG1hbmFnZW1lbnQiICJSZWFjdC9WaXRlIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiV2ViQXBwIgogICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgIGRhdGFDb2xsZWN0aW9uU2VydmljZSA9IGNvbnRhaW5lciAiRGF0YSBDb2xsZWN0aW9uIFNlcnZpY2UiICJGYXN0QVBJIHNlcnZpY2VzIHRoYXQgY29vcmRpbmF0ZXMgdGVsZW9wIHdvcmtmbG93LCBkZXZpY2UgaGVhbHRoLCBhbmQgcmVjb3JkZXIgY29tbWFuZHMuIiAiRmFzdEFQSS9QeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJTZXJ2aWNlIgoKICAgICAgICAgICAgICAgICAgICBlcGlzb2RlSGFuZGxlcnMgPSBjb21wb25lbnQgIkVwaXNvZGUgJiBUZWxlb3AgQVBJcyIgIkZhc3RBUEkgZW5kcG9pbnRzIGZvciB0YXNrcywgZGV2aWNlcywgdGVsZW9wIiAiRmFzdEFQSSIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJTZXJ2aWNlIgogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICBkZXZpY2VNb25pdG9yID0gY29tcG9uZW50ICJEZXZpY2UgTW9uaXRvciIgIkJhY2tncm91bmQgUk9TIGRldmljZS90b3BpYyBoZWFsdGggbW9uaXRvciB0aHJlYWQiICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgLy8gTk9URTogd29ya2Zsb3dTTSBhbmQgcmVjb3JkaW5nU00gYXJlIGxvZ2ljYWwgY29tcG9uZW50cyBvZiBkYXRhQ29sbGVjdGlvblNlcnZpY2UsCiAgICAgICAgICAgICAgICAvLyBidXQgYXJlIG1vZGVsbGVkIGFzIGNvbnRhaW5lcnMgc28gdGhhdCBkZWRpY2F0ZWQgY29tcG9uZW50IHZpZXdzIGNhbiBiZSByZW5kZXJlZCBmb3IgdGhlaXIgc3RhdGUgZGlhZ3JhbXMuCiAgICAgICAgICAgICAgICAvLyBUaGV5IGFyZSBleGNsdWRlZCBmcm9tIERhdGFDb2xsZWN0aW9uLUNvbnRhaW5lcnMgdG8gYXZvaWQgY2x1dHRlcmluZyB0aGF0IHZpZXcuCiAgICAgICAgICAgICAgICB3b3JrZmxvd1NNID0gY29udGFpbmVyICJXb3JrZmxvdyBTdGF0ZSBNYWNoaW5lIiAiTWFuYWdlcyByb2JvdCBsaWZlY3ljbGUgdHJhbnNpdGlvbnM6IGlkbGUg4oaSIHJlYWR5IOKGkiBzeW5jaW5nIOKGkiBmb2xsb3dpbmcgd2l0aCBhdXRvcmVjb3Zlcnkgb24gY29udHJvbGxlciBsb3NzICh3b3JrZmxvdy5weSkiICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZU1hY2hpbmUiCgogICAgICAgICAgICAgICAgICAgIHdmSWRsZSA9IGNvbXBvbmVudCAiSURMRSIgIlN5c3RlbSBpbmFjdGl2ZSwgbm8gcm9ib3QgY29udHJvbGxlciBydW5uaW5nIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgICAgIHRhZ3MgIlN0YXRlSWRsZSIKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgd2ZSZWFkeSA9IGNvbXBvbmVudCAiUkVBRFkiICJSb2JvdCBhY3RpdmUgYnV0IG5vdCBhY2NlcHRpbmcgY29tbWFuZCBpbnB1dCIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZVJlYWR5IgogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICB3ZlN5bmNpbmcgPSBjb21wb25lbnQgIlNZTkNJTkciICJSb2JvdCBhbGlnbmluZyB3aXRoIHRlbGVvcCBkZXZpY2UgcG9zZSIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZVN5bmNpbmciCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIHdmRm9sbG93aW5nID0gY29tcG9uZW50ICJGT0xMT1dJTkciICJSb2JvdCBmb2xsb3dpbmcgdGVsZW9wIGRldmljZSIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZUZvbGxvd2luZyIKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgd2ZBdXRvcmVjb3ZlcnkgPSBjb21wb25lbnQgIkFVVE9SRUNPVkVSWSIgIkEgY29udHJvbGxlciBkaWVkOyBhdHRlbXB0aW5nIHRvIHJlc3RvcmUgdGhlIHJlYWR5IGNvbnRyb2xsZXIiICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICAgICAgdGFncyAiU3RhdGVBdXRvcmVjb3ZlcnkiCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIHdmSWRsZSAtPiB3ZlJlYWR5ICJnZXRfcmVhZHkiCiAgICAgICAgICAgICAgICAgICAgd2ZSZWFkeSAtPiB3ZlN5bmNpbmcgInN0YXJ0X3N5bmNpbmciCiAgICAgICAgICAgICAgICAgICAgd2ZTeW5jaW5nIC0+IHdmRm9sbG93aW5nICJzdGFydF9mb2xsb3dpbmciCiAgICAgICAgICAgICAgICAgICAgd2ZGb2xsb3dpbmcgLT4gd2ZSZWFkeSAiZ2V0X3JlYWR5IgogICAgICAgICAgICAgICAgICAgIHdmU3luY2luZyAtPiB3ZlJlYWR5ICJnZXRfcmVhZHkiCiAgICAgICAgICAgICAgICAgICAgd2ZSZWFkeSAtPiB3ZklkbGUgImdldF9pZGxlIgogICAgICAgICAgICAgICAgICAgIHdmRm9sbG93aW5nIC0+IHdmQXV0b3JlY292ZXJ5ICJzdGFydF9hdXRvcmVjb3ZlcnkiCiAgICAgICAgICAgICAgICAgICAgd2ZTeW5jaW5nIC0+IHdmQXV0b3JlY292ZXJ5ICJzdGFydF9hdXRvcmVjb3ZlcnkiCiAgICAgICAgICAgICAgICAgICAgd2ZSZWFkeSAtPiB3ZkF1dG9yZWNvdmVyeSAic3RhcnRfYXV0b3JlY292ZXJ5IgogICAgICAgICAgICAgICAgICAgIHdmQXV0b3JlY292ZXJ5IC0+IHdmUmVhZHkgImdldF9yZWFkeSAocmVjb3Zlcnkgb2spIgogICAgICAgICAgICAgICAgICAgIHdmQXV0b3JlY292ZXJ5IC0+IHdmSWRsZSAiZ2V0X2lkbGUgKHJlY292ZXJ5IGZhaWxlZCkiCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgcmVjb3JkaW5nU00gPSBjb250YWluZXIgIlJlY29yZGluZyBTdGF0ZSBNYWNoaW5lIiAiTWFuYWdlcyBwZXItZXBpc29kZSByZWNvcmRpbmcgbGlmZWN5Y2xlOiBpZGxlIOKGkiByZWNvcmRpbmcg4oaSIHJldmlld2luZyAocmVjb3JkaW5nLnB5KSIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlN0YXRlTWFjaGluZSIKCiAgICAgICAgICAgICAgICAgICAgcmVjSWRsZSA9IGNvbXBvbmVudCAiSURMRSIgIldhaXRpbmcgZm9yIHRoZSBvcGVyYXRvciB0byBzdGFydCBhIG5ldyBlcGlzb2RlIHJlY29yZGluZyIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZUlkbGUiCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIHJlY1JlY29yZGluZyA9IGNvbXBvbmVudCAiUkVDT1JESU5HIiAiQ2FwdHVyaW5nIFJPUyB0b3BpY3MgaW4gTUNBUCBmb3IgdGhlIGN1cnJlbnQgZXBpc29kZSIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZVJlY29yZGluZyIKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgcmVjUmV2aWV3aW5nID0gY29tcG9uZW50ICJSRVZJRVdJTkciICJFcGlzb2RlIHJlY29yZGVkIGFuZCB3YWl0aW5nIGZvciBsYWJlbCAoc3VjY2VzcywgZmFpbHVyZSwgb3IgZGVsZXRpb24pIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgICAgIHRhZ3MgIlN0YXRlUmV2aWV3aW5nIgogICAgICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICAgICAgcmVjSWRsZSAtPiByZWNSZWNvcmRpbmcgInN0YXJ0X3JlY29yZGluZyIKICAgICAgICAgICAgICAgICAgICByZWNSZWNvcmRpbmcgLT4gcmVjUmV2aWV3aW5nICJzdG9wX3JlY29yZGluZyIKICAgICAgICAgICAgICAgICAgICByZWNSZXZpZXdpbmcgLT4gcmVjSWRsZSAibWFya19zdWNjZXNzIgogICAgICAgICAgICAgICAgICAgIHJlY1Jldmlld2luZyAtPiByZWNJZGxlICJtYXJrX2ZhaWx1cmUiCiAgICAgICAgICAgICAgICAgICAgcmVjUmV2aWV3aW5nIC0+IHJlY0lkbGUgImRlbGV0ZSIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICBkYXRhUmVjb3JkZXJTZXJ2aWNlID0gY29udGFpbmVyICJEYXRhIFJlY29yZGVyIFNlcnZpY2UiICJST1MgMiBtaWNyb3NlcnZpY2UgZm9yIGNhcHR1cmluZyBhbmQgcmVjb3JkaW5nIGRhdGEgc3RyZWFtcyB0byBNQ0FQIGZvcm1hdCIgIlJPUyAyL0Zhc3RBUEkiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJTZXJ2aWNlIgogICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgIGRhdGFQcm9jZXNzb3JTZXJ2aWNlID0gY29udGFpbmVyICJEYXRhIFByb2Nlc3NvciBTZXJ2aWNlIiAiQmF0Y2ggcHJvY2Vzc2luZyBkYWVtb24gZm9yIHN0b3JhZ2UtZWZmaWNpZW50IGZvcm1hdCBjb252ZXJzaW9uIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICBkYXRhc2V0QnVpbGRlciA9IGNvbnRhaW5lciAiRGF0YXNldCBCdWlsZGVyIiAiRXhwb3J0IHRvb2xpbmcgdG8gc3BlY2lmaWMgZm9ybWF0IChlLmcuLCBMZVJvYm90KSIgIlB5dGhvbiBDTEkiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJUb29saW5nIgogICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgIHN0YXRpb25Db25maWcgPSBjb250YWluZXIgIlN0YXRpb24gQ29uZmlnICYgTWV0YWRhdGEiICJDb25maWd1cmF0aW9uIGZpbGVzIGZvciB0aGUgcm9ib3QsIGNhbWVyYXMsIHRlbGVvcGVyYXRpb24gZGV2aWNlcyBhbmQgY29sbGVjdGVkIHRhc2siICJZQU1ML0pTT04iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJDb25maWciCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgcmF3U3RvcmFnZSA9IGNvbnRhaW5lciAiUmF3IEVwaXNvZGUgU3RvcmFnZSIgIlJhdyBkYXRhIGJhc2VkIG9uIFJPUyAyIGJhZ3MiICJGaWxlIFN5c3RlbSIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIkZpbGVTdG9yYWdlIgogICAgICAgICAgICAgICAgfQoKICAgICAgICAgICAgICAgIHByb2Nlc3NlZFN0b3JhZ2UgPSBjb250YWluZXIgIlByb2Nlc3NlZCBFcGlzb2RlIFN0b3JhZ2UiICJQcm9jZXNzZWQgZGF0YSBiYXNlZCBvbiBBVjEgdmlkZW9zIGluIE1DQVAgZm9ybWF0IiAiRmlsZSBTeXN0ZW0iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJGaWxlU3RvcmFnZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgZ3JvdXAgIk1vZGVsIFRyYWluaW5nIFBpcGVsaW5lIiB7CgogICAgICAgICAgICBtb2RlbFRyYWluaW5nID0gc29mdHdhcmVTeXN0ZW0gIk1vZGVsIFRyYWluaW5nIiAiVkxBIG1vZGVsIHRyYWluaW5nIGZyYW1ld29yayIgewogICAgICAgICAgICAgICAgdGFncyAiQUlTeXN0ZW0iCiAgICAgICAgICAgICAgICB2bGFDb250YWluZXIgPSBjb250YWluZXIgIlZMQSBtb2RlbCIgIlZMQSBtb2RlbCB0cmFpbmluZyBmcmFtZXdvcmsiICJQeXRob24vUHlUb3JjaCIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlZMQSIKICAgICAgICAgICAgICAgICAgICBkYXRhQ29uZmlnID0gY29tcG9uZW50ICJEYXRhIENvbmZpZyIgIlRyYWluaW5nIGRhdGEgY29uZmlndXJhdGlvbiIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJDb25maWdDb21wb25lbnQiCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIHZsYU1vZGVsID0gY29tcG9uZW50ICJWTEEgTW9kZWwiICJWaXNpb24tbGFuZ3VhZ2UgZm91bmRhdGlvbiBtb2RlbCIgIlB5VG9yY2giIHsKICAgICAgICAgICAgICAgICAgICAgICAgdGFncyAiQUlNb2RlbCIKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAgICAgdHJhaW5pbmdTY3JpcHRzID0gY29tcG9uZW50ICJUcmFpbmluZyBTY3JpcHRzIiAiTW9kZWwgZmluZS10dW5pbmcgc2NyaXB0cyIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgICAgICB0YWdzICJUcmFpbmluZ1NjcmlwdCIKICAgICAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICAKICAgICAgICAgICAgICAgIGxlcm9ib3RDb250YWluZXIgPSBjb250YWluZXIgIkxlUm9ib3QgVHJhaW5pbmciICJBbHRlcm5hdGl2ZSBMZVJvYm90IHRyYWluaW5nIHBpcGVsaW5lIiAiUHl0aG9uL1B5VG9yY2giIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJUcmFpbmluZ0ZyYW1ld29yayIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHRlbnNvcnJ0Q29udGFpbmVyID0gY29udGFpbmVyICJUZW5zb3JSVCBFbmdpbmUiICJPcHRpbWl6ZWQgaW5mZXJlbmNlIGVuZ2luZSIgIlRlbnNvclJUIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiVGVuc29yUlQiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIHN0b3JhZ2VTeXN0ZW0gPSBzb2Z0d2FyZVN5c3RlbSAiRGF0YSBTdG9yYWdlIiAiRGF0YXNldCBhbmQgbW9kZWwgc3RvcmFnZSIgewogICAgICAgICAgICAgICAgdGFncyAiU3RvcmFnZVN5c3RlbSIKICAgICAgICAgICAgICAgIGRhdGFzZXRzID0gY29udGFpbmVyICJEYXRhc2V0cyIgIkZvcm1hdHRlZCByb2JvdCBlcGlzb2RlcyBmb3IgbW9kZWwgdHJhaW5pbmciICJGaWxlIFN5c3RlbSIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIkZpbGVTdG9yYWdlIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgY2hlY2twb2ludHMgPSBjb250YWluZXIgIk1vZGVsIENoZWNrcG9pbnRzIiAiRmluZS10dW5lZCBtb2RlbCB3ZWlnaHRzIiAiRmlsZSBTeXN0ZW0iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJGaWxlU3RvcmFnZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGh1Z2dpbmdmYWNlID0gY29udGFpbmVyICJIdWdnaW5nIEZhY2UgSHViIiAiTW9kZWwgYW5kIGRhdGFzZXQgcmVwb3NpdG9yeSIgIkNsb3VkIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiSHVnZ2luZ0ZhY2UiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIGdyb3VwICJJbmZlcmVuY2UgUGlwZWxpbmUiIHsKCiAgICAgICAgICAgIGluZmVyZW5jZSA9IHNvZnR3YXJlU3lzdGVtICJGcmFua2EgSW5mZXJlbmNlIiAiSW5mZXJlbmNlIGZvciB0aGUgVkxBIG1vZGVsIGF0IDIwSHogYmFzZWQgaW4gUk9TIDIiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIkZyYW5rYVNXU3lzdGVtIgogICAgICAgICAgICAgICAgdmxhSW5mZXJlbmNlQ29udGFpbmVyID0gY29udGFpbmVyICJmcmFua2FfbGVhcm5pbmdfdmxhIiAiVkxBIG1vZGVsIGJhc2VkIGluZmVyZW5jZSBzeXN0ZW0iICJST1MgMi9QeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJST1NQYWNrYWdlIgogICAgICAgICAgICAgICAgICAgIGluZmVyZW5jZU5vZGUgPSBjb21wb25lbnQgIkluZmVyZW5jZSBOb2RlIiAiTWFpbiBpbmZlcmVuY2UgY29udHJvbCBub2RlIiAiUk9TIDIvUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgICAgIHRhZ3MgIlJPU05vZGUiCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgICAgIHBvbGljeUxvYWRlciA9IGNvbXBvbmVudCAiUG9saWN5IExvYWRlciIgIk1vZGVsIGNoZWNrcG9pbnQgbG9hZGVyIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgICAgIHRhZ3MgIk1vZGVsTG9hZGVyIgogICAgICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgICAgICBhY3Rpb25RdWV1ZSA9IGNvbXBvbmVudCAiQWN0aW9uIFF1ZXVlIiAiQWN0aW9uIHNtb290aGluZyBhbmQgcXVldWVpbmciICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICAgICAgdGFncyAiQWN0aW9uUXVldWUiCiAgICAgICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgoKICAgICAgICAgICAgZnJhbmthUm9ib3RzID0gc29mdHdhcmVTeXN0ZW0gIkZyYW5rYSBSb2JvdCIgIkZyYW5rYSBGUjMsIEZSMyBEdW8gb3IgTW9iaWxlIEZSMyBEdW8gcm9ib3Qgc3lzdGVtIHdpdGggaXRzIFJPUyAyIGludGVyZmFjZSIgewogICAgICAgICAgICAgICAgdGFncyAiUm9ib3RTeXN0ZW0iCiAgICAgICAgICAgICAgICBmcjNSb2JvdCA9IGNvbnRhaW5lciAiRlIzIFJvYm90IiAiU2luZ2xlIGFybSBGcmFua2EgRlIzIHJvYm90IiAiUGh5c2ljYWwgUm9ib3QiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJQaHlzaWNhbFJvYm90IgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZnIzRHVvUm9ib3QgPSBjb250YWluZXIgIkZSMyBEdW8iICJEdWFsIGFybSBGcmFua2EgRlIzIHJvYm90IHN5c3RlbSIgIlBoeXNpY2FsIFJvYm90IiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiUGh5c2ljYWxSb2JvdCIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgIyBVc2VyIGludGVyYWN0aW9ucwogICAgICAgIHVzZXIgLT4gZGF0YUNvbGxlY3Rpb25VSSAiUGxhbnMsIGxhYmVscywgYW5kIG1vbml0b3JzIGVwaXNvZGVzIgogICAgICAgIHVzZXIgLT4gZ2VsbG9IYXJkd2FyZSAiQ29udHJvbHMgcm9ib3Qgam9pbnQtYmFzZWQgbW92ZW1lbnRzIgogICAgICAgIHVzZXIgLT4gdGVsZW9wRGV2aWNlcyAiQ29udHJvbHMgcm9ib3QgdmlhIGN1c3RvbSBpbnRlcmZhY2UiCiAgICAgICAgdXNlciAtPiBmcjNEdW9MZWFkZXIgIkNvbnRyb2xzIGxlYWRlciByb2JvdCIKICAgICAgICB1c2VyIC0+IHN0YXRpb25Db25maWcgIlNldHMgc3RhdGlvbi1zcGVjaWZpYyBjb25maWd1cmF0aW9uIgoKICAgICAgICBkYXRhQ29sbGVjdGlvblVJIC0+IGRhdGFDb2xsZWN0aW9uU2VydmljZSAiU3RhcnQvc3RvcCB0ZWxlb3AgYW5kIHJlY29yZGluZywgYXNzaWduIHRhc2tzIGFuZCBlcGlzb2RlIG1hbmFnZW1lbnQiCiAgICAgICAgZGF0YUNvbGxlY3Rpb25TZXJ2aWNlIC0+IGRhdGFDb2xsZWN0aW9uVUkgIlN0cmVhbXMgbGl2ZSBkZXZpY2UgaGVhbHRoIGFuZCBlcGlzb2RlIGV2ZW50IHVwZGF0ZXMiCgogICAgICAgICMgQ29yZSBzZXJ2aWNlIGludGVyYWN0aW9ucwogICAgICAgIGRhdGFDb2xsZWN0aW9uU2VydmljZSAtPiBzdGF0aW9uQ29uZmlnICJMb2FkcyBzdGF0aW9uIGNvbmZpZ3VyYXRpb24iCiAgICAgICAgZGF0YUNvbGxlY3Rpb25TZXJ2aWNlIC0+IHdvcmtmbG93U00gIkRyaXZlcyB3b3JrZmxvdyB0cmFuc2l0aW9ucyIKICAgICAgICBkYXRhQ29sbGVjdGlvblNlcnZpY2UgLT4gcmVjb3JkaW5nU00gIkRyaXZlcyByZWNvcmRpbmcgdHJhbnNpdGlvbnMiCiAgICAgICAgd29ya2Zsb3dTTSAtPiByZWNvcmRpbmdTTSAiQXV0by1zdG9wcyBhY3RpdmUgcmVjb3JkaW5nIHdoZW4gbGVhdmluZyBGT0xMT1dJTkcgKFJlY29yZGluZ0F1dG9TdG9wTGlzdGVuZXIpIgogICAgICAgIGRhdGFDb2xsZWN0aW9uU2VydmljZSAtPiBkYXRhUmVjb3JkZXJTZXJ2aWNlICJTdGFydC9zdG9wIHJlY29yZGluZyB2aWEgUkVTVCIKICAgICAgICBkYXRhUHJvY2Vzc29yU2VydmljZSAtPiBkYXRhQ29sbGVjdGlvblNlcnZpY2UgIlBvbGxzIGVwaXNvZGUgcHJvY2Vzc2VkIHN0YXR1cyIKICAgICAgICAvLyBkYXRhc2V0QnVpbGRlciAtPiBkYXRhQ29sbGVjdGlvblNlcnZpY2UgIkZldGNoZXMgbWFuaWZlc3RzICYgdGFncyIKCiAgICAgICAgIyBUZWxlb3BlcmF0aW9uICYgc2Vuc2luZyBkYXRhIGZsb3cKICAgICAgICAvLyBnZWxsb1NvZnR3YXJlIC0+IGRhdGFSZWNvcmRlclNlcnZpY2UgIlB1Ymxpc2hlcyBqb2ludCBzdGF0ZXMgKFJPUyAyIHRvcGljcykiCiAgICAgICAgLy8gZnIzVGVsZW9wIC0+IGRhdGFSZWNvcmRlclNlcnZpY2UgIlB1Ymxpc2hlcyBsZWFkZXIgcm9ib3Qgc3RhdGVzIgogICAgICAgIC8vIHRlbGVvcERyaXZlcnMgLT4gZGF0YVJlY29yZGVyU2VydmljZSAiUHVibGlzaGVzIGRldmljZS1zcGVjaWZpYyBjb21tYW5kcyIKICAgICAgICB0ZWxlb3BTeXN0ZW0gLT4gZGF0YVJlY29yZGVyU2VydmljZSAiUHVibGlzaGVzIGRldmljZSBzdGF0ZXMgYW5kIGNvbW1hbmRzIgogICAgICAgIGZyM1JvYm90IC0+IGRhdGFSZWNvcmRlclNlcnZpY2UgIlB1Ymxpc2hlcyByb2JvdCBzdGF0ZSAoUk9TIDIgdG9waWNzKSIKCiAgICAgICAgIyBDYW1lcmEgZGF0YSBmbG93CiAgICAgICAgLy8gaGVhZENhbWVyYSAtPiBkYXRhUmVjb3JkZXJTZXJ2aWNlICJQdWJsaXNoZXMgY2FtZXJhIGZlZWRzIgogICAgICAgIC8vIHdyaXN0Q2FtZXJhcyAtPiBkYXRhUmVjb3JkZXJTZXJ2aWNlICJQdWJsaXNoZXMgY2FtZXJhIGZlZWRzIgogICAgICAgIC8vIGJvZHlDYW1lcmEgLT4gZGF0YVJlY29yZGVyU2VydmljZSAiUHVibGlzaGVzIGNhbWVyYSBmZWVkcyIKICAgICAgICBjYW1lcmFEcml2ZXJzIC0+IGRhdGFSZWNvcmRlclNlcnZpY2UgIlB1Ymxpc2hlcyBjYW1lcmEgZmVlZHMiCgogICAgICAgICMgRXBpc29kZSBzdG9yYWdlICYgcHJvY2Vzc2luZwogICAgICAgIGRhdGFSZWNvcmRlclNlcnZpY2UgLT4gcmF3U3RvcmFnZSAiV3JpdGVzIHJhdyBST1MgMiBiYWcgZGF0YSIKICAgICAgICBkYXRhUHJvY2Vzc29yU2VydmljZSAtPiByYXdTdG9yYWdlICJSZWFkcyByYXcgUk9TIDIgYmFnIGRhdGEiCiAgICAgICAgZGF0YVByb2Nlc3NvclNlcnZpY2UgLT4gcHJvY2Vzc2VkU3RvcmFnZSAiV3JpdGVzIHByb2Nlc3NlZCBNQ0FQIGRhdGEiCiAgICAgICAgZGF0YXNldEJ1aWxkZXIgLT4gcHJvY2Vzc2VkU3RvcmFnZSAiUmVhZHMgcHJvY2Vzc2VkIGVwaXNvZGVzIgogICAgICAgIGRhdGFzZXRCdWlsZGVyIC0+IGRhdGFzZXRzICJVcGxvYWRzIGZvcm1hdHRlZCBkYXRhc2V0cyIKICAgICAgICBkYXRhc2V0QnVpbGRlciAtPiBodWdnaW5nZmFjZSAiUHVibGlzaGVzIHB1YmxpYyBkYXRhc2V0IHJlbGVhc2VzIgoKICAgICAgICAjIFRyYWluaW5nIGZsb3cKICAgICAgICBkYXRhc2V0cyAtPiBkYXRhQ29uZmlnICJMb2FkcyB0cmFpbmluZyBkYXRhIgogICAgICAgIHRyYWluaW5nU2NyaXB0cyAtPiB2bGFNb2RlbCAiRmluZS10dW5lcyBtb2RlbCIKICAgICAgICB2bGFNb2RlbCAtPiBjaGVja3BvaW50cyAiU2F2ZXMgbW9kZWwgd2VpZ2h0cyIKICAgICAgICBjaGVja3BvaW50cyAtPiBodWdnaW5nZmFjZSAiVXBsb2FkcyBjaGVja3BvaW50cyIKICAgICAgICBjaGVja3BvaW50cyAtPiB0ZW5zb3JydENvbnRhaW5lciAiQ3JlYXRlcyBvcHRpbWl6ZWQgZW5naW5lIgoKICAgICAgICAjIEluZmVyZW5jZSBmbG93CiAgICAgICAgY2hlY2twb2ludHMgLT4gcG9saWN5TG9hZGVyICJMb2FkcyBmaW5lLXR1bmVkIG1vZGVsIgogICAgICAgIGNhbWVyYURyaXZlcnMgLT4gaW5mZXJlbmNlTm9kZSAiUHJvdmlkZXMgdmlzdWFsIGlucHV0IgogICAgICAgIGluZmVyZW5jZU5vZGUgLT4gYWN0aW9uUXVldWUgIkdlbmVyYXRlcyBhY3Rpb25zIgogICAgICAgIGZyM0R1b1JvYm90IC0+IHZsYUluZmVyZW5jZUNvbnRhaW5lciAiUmVwb3J0cyBjdXJyZW50IHN0YXRlIgogICAgICAgIHZsYUluZmVyZW5jZUNvbnRhaW5lciAtPiBmcjNEdW9Sb2JvdCAiRXhlY3V0ZXMgY29udHJvbCBhY3Rpb25zIgogICAgfQoKICAgIHZpZXdzIHsKICAgICAgICBzeXN0ZW1MYW5kc2NhcGUgIlN5c3RlbUxhbmRzY2FwZSIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgYXV0b0xheW91dCB0YgogICAgICAgIH0KCiAgICAgICAgc3lzdGVtQ29udGV4dCBkYXRhQ29sbGVjdGlvblBsYXRmb3JtICJEYXRhQ29sbGVjdGlvbi1Db250ZXh0IiB7CiAgICAgICAgICAgIGluY2x1ZGUgdXNlcgogICAgICAgICAgICBpbmNsdWRlIHN0b3JhZ2VTeXN0ZW0KICAgICAgICAgICAgaW5jbHVkZSB0ZWxlb3BTeXN0ZW0KICAgICAgICAgICAgaW5jbHVkZSBjYW1lcmFTeXN0ZW0KICAgICAgICAgICAgLy8gZXhjbHVkZWQgZnJhbmthUm9ib3RzIHNpbmNlIGl0IGlzIHBhcnRlZCBvZiB0aGUgaW5mZXJlbmNlIGNvbnRleHQsIGJ1dCBjb3VsZCBiZSBpbmNsdWRlZCBpZiBkZXNpcmVkCiAgICAgICAgICAgIGF1dG9MYXlvdXQgdGIKICAgICAgICB9CgogICAgICAgIHN5c3RlbUNvbnRleHQgaW5mZXJlbmNlICJJbmZlcmVuY2UtQ29udGV4dCIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgY29udGFpbmVyIGRhdGFDb2xsZWN0aW9uUGxhdGZvcm0gIkRhdGFDb2xsZWN0aW9uLUNvbnRhaW5lcnMiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGV4Y2x1ZGUgd29ya2Zsb3dTTQogICAgICAgICAgICBleGNsdWRlIHJlY29yZGluZ1NNCiAgICAgICAgICAgIC8vIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbnRhaW5lciBpbmZlcmVuY2UgIkluZmVyZW5jZS1Db250YWluZXJzIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb250YWluZXIgbW9kZWxUcmFpbmluZyAiVHJhaW5pbmctQ29udGFpbmVycyIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgY29tcG9uZW50IGRhdGFDb2xsZWN0aW9uU2VydmljZSAiRGF0YUNvbGxlY3Rpb25TZXJ2aWNlLUNvbXBvbmVudHMiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCB3b3JrZmxvd1NNICJXb3JrZmxvd1N0YXRlTWFjaGluZSIgIldvcmtmbG93IHN0YXRlIG1hY2hpbmUiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIC8vIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCByZWNvcmRpbmdTTSAiUmVjb3JkaW5nU3RhdGVNYWNoaW5lIiAiUmVjb3JkaW5nIHN0YXRlIG1hY2hpbmUiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCB2bGFJbmZlcmVuY2VDb250YWluZXIgIkluZmVyZW5jZS1Db21wb25lbnRzIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBkeW5hbWljIGRhdGFDb2xsZWN0aW9uUGxhdGZvcm0gIkRhdGFSZWNvcmRpbmctRmxvdyIgIkRhdGEgcmVjb3JkaW5nIHdvcmtmbG93IiB7CiAgICAgICAgICAgIHVzZXIgLT4gZGF0YUNvbGxlY3Rpb25VSSAiUGxhbnMgc2Vzc2lvbiBhbmQgcmVxdWVzdHMgcmVjb3JkaW5nIgogICAgICAgICAgICBkYXRhQ29sbGVjdGlvblVJIC0+IGRhdGFDb2xsZWN0aW9uU2VydmljZSAiU2VuZHMgc3RhcnQgcmVjb3JkaW5nIGNvbW1hbmQiCiAgICAgICAgICAgIGRhdGFDb2xsZWN0aW9uU2VydmljZSAtPiBkYXRhUmVjb3JkZXJTZXJ2aWNlICJJc3N1ZXMgc3RhcnQgdG8gUk9TIGJhZyBzZXJ2aWNlIgogICAgICAgICAgICBkYXRhUmVjb3JkZXJTZXJ2aWNlIC0+IHJhd1N0b3JhZ2UgIldyaXRlcyBST1MgMiBiYWcgZGF0YSArIG1ldGFkYXRhIgogICAgICAgICAgICBkYXRhUHJvY2Vzc29yU2VydmljZSAtPiByYXdTdG9yYWdlICJQdWxscyByYXcgUk9TIDIgYmFnIGRhdGEiCiAgICAgICAgICAgIGRhdGFQcm9jZXNzb3JTZXJ2aWNlIC0+IHByb2Nlc3NlZFN0b3JhZ2UgIlN0b3JlcyBwcm9jZXNzZWQgUk9TIDIgYmFnIGRhdGEiCiAgICAgICAgICAgIGRhdGFzZXRCdWlsZGVyIC0+IHByb2Nlc3NlZFN0b3JhZ2UgIlJlYWRzIHByb2Nlc3NlZCBlcGlzb2RlIGJ1bmRsZSIKICAgICAgICAgICAgZGF0YXNldEJ1aWxkZXIgLT4gZGF0YXNldHMgIlVwbG9hZHMgY3VyYXRlZCBkYXRhc2V0IgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBkeW5hbWljIG1vZGVsVHJhaW5pbmcgIlRyYWluaW5nLUZsb3ciICJNb2RlbCB0cmFpbmluZyB3b3JrZmxvdyIgewogICAgICAgICAgICBkYXRhc2V0cyAtPiB2bGFDb250YWluZXIgIkxvYWRzIGRlbW9uc3RyYXRpb24gZGF0YSIKICAgICAgICAgICAgdmxhQ29udGFpbmVyIC0+IGNoZWNrcG9pbnRzICJTYXZlcyBmaW5lLXR1bmVkIG1vZGVsIgogICAgICAgICAgICBjaGVja3BvaW50cyAtPiB0ZW5zb3JydENvbnRhaW5lciAiT3B0aW1pemVzIGZvciBpbmZlcmVuY2UiCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGR5bmFtaWMgaW5mZXJlbmNlICJJbmZlcmVuY2UtRmxvdyIgIkF1dG9ub21vdXMgZXhlY3V0aW9uIHdvcmtmbG93IiB7CiAgICAgICAgICAgIGNoZWNrcG9pbnRzIC0+IHZsYUluZmVyZW5jZUNvbnRhaW5lciAiTG9hZHMgZmluZS10dW5lZCBwb2xpY3kiCiAgICAgICAgICAgIGNhbWVyYURyaXZlcnMgLT4gdmxhSW5mZXJlbmNlQ29udGFpbmVyICJQcm92aWRlcyB2aXN1YWwgaW5wdXQiCiAgICAgICAgICAgIGZyM0R1b1JvYm90IC0+IHZsYUluZmVyZW5jZUNvbnRhaW5lciAiUmVwb3J0cyBjdXJyZW50IHN0YXRlIgogICAgICAgICAgICB2bGFJbmZlcmVuY2VDb250YWluZXIgLT4gZnIzRHVvUm9ib3QgIkV4ZWN1dGVzIGFjdGlvbiIKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgc3R5bGVzIHsKICAgICAgICAgICAgZWxlbWVudCAiUGVyc29uIiB7CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMwODQyN2IKICAgICAgICAgICAgICAgIHNoYXBlIFBlcnNvbgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlNvZnR3YXJlIFN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMTE2OGJkCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29udGFpbmVyIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICM0MzhkZDUKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJDb21wb25lbnQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzg1YmJmMAogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIldlYkFwcCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMmQ4OGVmCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU2VydmljZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMWIyZjM2CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiVG9vbGluZyIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNjA3ZDhiCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29uZmlnIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNhYmRkYTQKICAgICAgICAgICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgICAgICAgfQogICAgICAgICAgICAKICAgICAgICAgICAgIyBIYXJkd2FyZSBlbGVtZW50cwogICAgICAgICAgICBlbGVtZW50ICJQaHlzaWNhbFJvYm90IiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMxYjJmMzYKICAgICAgICAgICAgICAgIHNoYXBlIFJvYm90CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiSGFwdGljRGV2aWNlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMxZjc3YjQKICAgICAgICAgICAgICAgIHNoYXBlIENvbXBvbmVudAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkNhbWVyYUhhcmR3YXJlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMyOWI2ZjYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJJbnB1dERldmljZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZGVlM2UzCiAgICAgICAgICAgICAgICBjb2xvciAjMWY3N2I0CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ3VzdG9tRGV2aWNlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMxZjc3YjQKICAgICAgICAgICAgfQogICAgICAgICAgICAKICAgICAgICAgICAgIyBTb2Z0d2FyZSBlbGVtZW50cwogICAgICAgICAgICBlbGVtZW50ICJST1NQYWNrYWdlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMyMzI5NGUKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJST1NOb2RlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMyMzI5NGUKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJST1NEcml2ZXIiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzIzMjk0ZQogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlJPU0ludGVyZmFjZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMjMyOTRlCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29uZmlnTGlicmFyeSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNTI2MEI2CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgLy8gZWxlbWVudCAiQ29udHJvbEludGVyZmFjZSIgewogICAgICAgICAgICAvLyAgICAgYmFja2dyb3VuZCAjMjZjNmRhCiAgICAgICAgICAgIC8vICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIC8vIH0KICAgICAgICAgICAgLy8gZWxlbWVudCAiSW5mZXJlbmNlTm9kZSIgewogICAgICAgICAgICAvLyAgICAgYmFja2dyb3VuZCAjNWFhZTYxCiAgICAgICAgICAgIC8vICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIC8vIH0KICAgICAgICAgICAgCiAgICAgICAgICAgICMgQUkvTUwgZWxlbWVudHMKICAgICAgICAgICAgZWxlbWVudCAiQUlNb2RlbCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZmY3MDQzCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBzaGFwZSBDb21wb25lbnQKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJWTEEiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2ZmNzA0MwogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlRyYWluaW5nRnJhbWV3b3JrIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNmZjcwNDMKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJUZW5zb3JSVCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNzYyYTgzCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiVHJhaW5pbmdTY3JpcHQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2ZmNzA0MwogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIk1vZGVsTG9hZGVyIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNmZjcwNDMKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJBY3Rpb25RdWV1ZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZmY3MDQzCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgCiAgICAgICAgICAgICMgQ29uZmlndXJhdGlvbiBlbGVtZW50cwogICAgICAgICAgICBlbGVtZW50ICJDb25maWdDb21wb25lbnQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2FiZGRhNAogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkRhdGFIYW5kbGVyIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNhYmRkYTQKICAgICAgICAgICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJJbnRlcmZhY2VMaWJyYXJ5IiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNhYmRkYTQKICAgICAgICAgICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgICAgICAgfQogICAgICAgICAgICAKICAgICAgICAgICAgIyBTdG9yYWdlIGVsZW1lbnRzCiAgICAgICAgICAgIGVsZW1lbnQgIkZpbGVTdG9yYWdlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNjY2NjY2MKICAgICAgICAgICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgICAgICAgICAgIHNoYXBlIEN5bGluZGVyCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiSHVnZ2luZ0ZhY2UiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2ZkYmQxOQogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICAgICAgc2hhcGUgQ3lsaW5kZXIKICAgICAgICAgICAgfQogICAgICAgICAgICAKICAgICAgICAgICAgIyBTeXN0ZW0gY2F0ZWdvcmllcwogICAgICAgICAgICBlbGVtZW50ICJUZWxlb3BEZXZpY2UiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzFmNzdiNAogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlJvYm90U3lzdGVtIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMxYjJmMzYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJGcmFua2FTV1N5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMWIyZjM2CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQUlTeXN0ZW0iIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2ZmNzA0MwogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlN0b3JhZ2VTeXN0ZW0iIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzQ1NUE2NAogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICAgICAgc2hhcGUgQ3lsaW5kZXIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTZW5zb3JTeXN0ZW0iIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzI5YjZmNgogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CgogICAgICAgICAgICAjIFN0YXRlIG1hY2hpbmUgY29udGFpbmVycwogICAgICAgICAgICBlbGVtZW50ICJTdGF0ZU1hY2hpbmUiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzM3NDc0ZgogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CgogICAgICAgICAgICAjIFN0YXRlIG1hY2hpbmUgc3RhdGVzCiAgICAgICAgICAgIGVsZW1lbnQgIlN0YXRlSWRsZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZWNlZmYxCiAgICAgICAgICAgICAgICBjb2xvciAjNDU1YTY0CiAgICAgICAgICAgICAgICBzaGFwZSBSb3VuZGVkQm94CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU3RhdGVSZWFkeSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMTU2NWMwCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBzaGFwZSBSb3VuZGVkQm94CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU3RhdGVTeW5jaW5nIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNmNTdjMDAKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgICAgIHNoYXBlIFJvdW5kZWRCb3gKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTdGF0ZUZvbGxvd2luZyIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMmU3ZDMyCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBzaGFwZSBSb3VuZGVkQm94CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU3RhdGVBdXRvcmVjb3ZlcnkiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2M2MjgyOAogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICAgICAgc2hhcGUgUm91bmRlZEJveAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlN0YXRlUmVjb3JkaW5nIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNhZDE0NTcKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgICAgIHNoYXBlIFJvdW5kZWRCb3gKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTdGF0ZVJldmlld2luZyIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNmExYjlhCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBzaGFwZSBSb3VuZGVkQm94CiAgICAgICAgICAgIH0KICAgICAgICB9CiAgICB9Cn0=",
+    "structurizr.inspection.error": "211",
+    "structurizr.dsl": "d29ya3NwYWNlIHsKICAgIG5hbWUgIkxBQlMiCiAgICBkZXNjcmlwdGlvbiAiVGVsZW9wZXJhdGlvbi1iYXNlZCByb2JvdCBsZWFybmluZyBzeXN0ZW0gYmFzZWQgb24gRnJhbmthIHJvYm90cyIKCiAgICBtb2RlbCB7CiAgICAgICAgdXNlciA9IHBlcnNvbiAiT3BlcmF0b3IiICJIdW1hbiBvcGVyYXRvciBjb250cm9sbGluZyB0aGUgcm9ib3Qgc3lzdGVtIGFuZCBkYXRhIHJlY29yZGluZyB3b3JrZmxvdyIKCiAgICAgICAgZ3JvdXAgIlN0YXRpb24gSGFyZHdhcmUiIHsKICAgICAgICAgICAgIyBFeHRlcm5hbCB0ZWxlb3BlcmF0aW9uIGRldmljZXMKICAgICAgICAgICAgdGVsZW9wU3lzdGVtID0gc29mdHdhcmVTeXN0ZW0gIlRlbGVvcGVyYXRpb24gRGV2aWNlcyIgIkV4dGVybmFsIGNvbnRyb2wgZGV2aWNlcyBhbmQgdGhlaXIgUk9TIGludGVyZmFjZXMiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlRlbGVvcERldmljZSIKCiAgICAgICAgICAgICAgICAjIEdFTExPIHdlYXJhYmxlCiAgICAgICAgICAgICAgICBnZWxsb0hhcmR3YXJlID0gY29udGFpbmVyICJHRUxMTyBIYXJkd2FyZSIgIlBoeXNpY2FsIHdlYXJhYmxlIGRldmljZSIgIkhhcHRpYyBEZXZpY2UiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJJbnB1dERldmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGdlbGxvU29mdHdhcmUgPSBjb250YWluZXIgIkdFTExPIFNvZnR3YXJlIiAiZ2VsbG9fc29mdHdhcmUgUk9TIGRyaXZlciIgIlJPUyAyL1B5dGhvbiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlJPU0RyaXZlciIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICAjIEZyYW5rYSBsZWFkZXIgcm9ib3RzIHVzZWQgZm9yIHRlbGVvcGVyYXRpb24KICAgICAgICAgICAgICAgIGZyM0xlYWRlciA9IGNvbnRhaW5lciAiRlIzIExlYWRlciBSb2JvdCIgIlNpbmdsZSBhcm0gRnJhbmthIEZSMyB1c2VkIGFzIGxlYWRlciIgIlBoeXNpY2FsIFJvYm90IiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiUGh5c2ljYWxSb2JvdCIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGZyM0R1b0xlYWRlciA9IGNvbnRhaW5lciAiRlIzIExlYWRlciBEdW8iICJEdWFsIGFybSBGcmFua2EgRlIzIGxlYWRlciIgIlBoeXNpY2FsIFJvYm90IiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiUGh5c2ljYWxSb2JvdCIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGZyM1RlbGVvcCA9IGNvbnRhaW5lciAiZnIzX3JvczJfdGVsZW9wIiAiTGVhZGVyIGNvbnRyb2wgc3RhY2siICJST1MgMiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlJPU0ludGVyZmFjZSIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICAjIEFkZGl0aW9uYWwgY3VzdG9tIGRldmljZXMKICAgICAgICAgICAgICAgIHRlbGVvcERldmljZXMgPSBjb250YWluZXIgIkN1c3RvbSBIYXJkd2FyZSIgIlZhcmlvdXMgdGVsZW9wZXJhdGlvbiBkZXZpY2VzIiAiSGFyZHdhcmUiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJJbnB1dERldmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHRlbGVvcERyaXZlcnMgPSBjb250YWluZXIgIlNwZWNpZmljIERyaXZlcnMiICJEZXZpY2Utc3BlY2lmaWMgUk9TIGRyaXZlcnMiICJST1MgMi9QeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJST1NEcml2ZXIiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGNhbWVyYVN5c3RlbSA9IHNvZnR3YXJlU3lzdGVtICJDYW1lcmEgU3lzdGVtIiAiSGVhZCwgd3Jpc3QsIGFuZCBlbnZpcm9ubWVudGFsIGNhbWVyYXMgd2l0aCB0aGVpciBST1MgZHJpdmVycyIgewogICAgICAgICAgICAgICAgdGFncyAiU2Vuc29yU3lzdGVtIgogICAgICAgICAgICAgICAgaGVhZENhbWVyYSA9IGNvbnRhaW5lciAiSGVhZCBDYW1lcmEiICJQcmltYXJ5IHZpc2lvbiBzZW5zb3IiICJDYW1lcmEgSGFyZHdhcmUiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJDYW1lcmFIYXJkd2FyZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHdyaXN0Q2FtZXJhcyA9IGNvbnRhaW5lciAiV3Jpc3QgQ2FtZXJhcyIgIkNhbWVyYXMgbW91bnRlZCBvbiB3cmlzdHMiICJDYW1lcmEgSGFyZHdhcmUiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJDYW1lcmFIYXJkd2FyZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGJvZHlDYW1lcmEgPSBjb250YWluZXIgIkJvZHkgQ2FtZXJhIiAiT3B0aW9uYWwgYm9keSBjYW1lcmEgZm9yIGNsb3NlLXVwIHZpZXdzIiAiQ2FtZXJhIEhhcmR3YXJlIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiQ2FtZXJhSGFyZHdhcmUiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBjYW1lcmFEcml2ZXJzID0gY29udGFpbmVyICJDYW1lcmEgRHJpdmVycyIgIlJPUyBkcml2ZXJzIGZvciBjYW1lcmEgZmVlZHMiICJST1MgMi9QeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJST1NEcml2ZXIiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGZyYW5rYVJvYm90cyA9IHNvZnR3YXJlU3lzdGVtICJGcmFua2EgUm9ib3QiICJGcmFua2EgRlIzLCBGUjMgRHVvIG9yIE1vYmlsZSBGUjMgRHVvIHJvYm90IHN5c3RlbSB3aXRoIGl0cyBST1MgMiBpbnRlcmZhY2UiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlJvYm90U3lzdGVtIgogICAgICAgICAgICAgICAgZnIzUm9ib3QgPSBjb250YWluZXIgIkZSMyBSb2JvdCIgIlNpbmdsZSBhcm0gRnJhbmthIEZSMyByb2JvdCIgIlBoeXNpY2FsIFJvYm90IiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiUGh5c2ljYWxSb2JvdCIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGZyM0R1b1JvYm90ID0gY29udGFpbmVyICJGUjMgRHVvIiAiRHVhbCBhcm0gRnJhbmthIEZSMyByb2JvdCBzeXN0ZW0iICJQaHlzaWNhbCBSb2JvdCIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlBoeXNpY2FsUm9ib3QiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIGRhdGFDb2xsZWN0aW9uUGxhdGZvcm0gPSBzb2Z0d2FyZVN5c3RlbSAiRGF0YSBDb2xsZWN0aW9uIiAiUmVjb3JkcyB0ZWxlb3BlcmF0ZWQgZGVtb25zdHJhdGlvbnMsIHByb2Nlc3NlcyB0aGUgZXBpc29kZXMgYW5kIGJ1aWxkcyBkYXRhc2V0cyBmcm9tIHRoZW0iIHsKICAgICAgICAgICAgdGFncyAiRnJhbmthU1dTeXN0ZW0iCgogICAgICAgICAgICBkYXRhQ29sbGVjdGlvblVJID0gY29udGFpbmVyICJEYXRhIENvbGxlY3Rpb24gVUkiICJEYXNoYm9hcmQgZm9yIGRldmljZSBoZWFsdGggY2hlY2sgbW9uaXRvcmluZywgdGVsZW9wZXJhdGlvbiwgbGl2ZSBjYW1lcmEgc3RyZWFtaW5nIGFuZCBzZXNzaW9uIG1hbmFnZW1lbnQiICJSZWFjdC9WaXRlIiB7CiAgICAgICAgICAgICAgICB0YWdzICJXZWJBcHAiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGRhdGFDb2xsZWN0aW9uU2VydmljZSA9IGNvbnRhaW5lciAiRGF0YSBDb2xsZWN0aW9uIFNlcnZpY2UiICJGYXN0QVBJIHNlcnZpY2VzIHRoYXQgY29vcmRpbmF0ZXMgdGVsZW9wIHdvcmtmbG93LCBkZXZpY2UgaGVhbHRoLCBhbmQgcmVjb3JkZXIgY29tbWFuZHMuIiAiRmFzdEFQSS9QeXRob24iIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlNlcnZpY2UiCgogICAgICAgICAgICAgICAgZXBpc29kZUhhbmRsZXJzID0gY29tcG9uZW50ICJFcGlzb2RlICYgVGVsZW9wIEFQSXMiICJGYXN0QVBJIGVuZHBvaW50cyBmb3IgdGFza3MsIGRldmljZXMsIHRlbGVvcCIgIkZhc3RBUEkiIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJTZXJ2aWNlIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgZGV2aWNlTW9uaXRvciA9IGNvbXBvbmVudCAiRGV2aWNlIE1vbml0b3IiICJCYWNrZ3JvdW5kIFJPUyBkZXZpY2UvdG9waWMgaGVhbHRoIG1vbml0b3IgdGhyZWFkIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgfQoKICAgICAgICAgICAgLy8gTk9URTogd29ya2Zsb3dTTSBhbmQgcmVjb3JkaW5nU00gYXJlIGxvZ2ljYWwgY29tcG9uZW50cyBvZiBkYXRhQ29sbGVjdGlvblNlcnZpY2UsCiAgICAgICAgICAgIC8vIGJ1dCBhcmUgbW9kZWxsZWQgYXMgY29udGFpbmVycyBzbyB0aGF0IGRlZGljYXRlZCBjb21wb25lbnQgdmlld3MgY2FuIGJlIHJlbmRlcmVkIGZvciB0aGVpciBzdGF0ZSBkaWFncmFtcy4KICAgICAgICAgICAgLy8gVGhleSBhcmUgZXhjbHVkZWQgZnJvbSBEYXRhQ29sbGVjdGlvbi1Db250YWluZXJzIHRvIGF2b2lkIGNsdXR0ZXJpbmcgdGhhdCB2aWV3LgogICAgICAgICAgICB3b3JrZmxvd1NNID0gY29udGFpbmVyICJXb3JrZmxvdyBTdGF0ZSBNYWNoaW5lIiAiTWFuYWdlcyByb2JvdCBsaWZlY3ljbGUgdHJhbnNpdGlvbnM6IGlkbGUg4oaSIHJlYWR5IOKGkiBzeW5jaW5nIOKGkiBmb2xsb3dpbmcgd2l0aCBhdXRvcmVjb3Zlcnkgb24gY29udHJvbGxlciBsb3NzICh3b3JrZmxvdy5weSkiICJQeXRob24iIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlN0YXRlTWFjaGluZSIKCiAgICAgICAgICAgICAgICB3ZklkbGUgPSBjb21wb25lbnQgIklETEUiICJTeXN0ZW0gaW5hY3RpdmUsIG5vIHJvYm90IGNvbnRyb2xsZXIgcnVubmluZyIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlN0YXRlSWRsZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHdmUmVhZHkgPSBjb21wb25lbnQgIlJFQURZIiAiUm9ib3QgYWN0aXZlIGJ1dCBub3QgYWNjZXB0aW5nIGNvbW1hbmQgaW5wdXQiICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZVJlYWR5IgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgd2ZTeW5jaW5nID0gY29tcG9uZW50ICJTWU5DSU5HIiAiUm9ib3QgYWxpZ25pbmcgd2l0aCB0ZWxlb3AgZGV2aWNlIHBvc2UiICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZVN5bmNpbmciCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB3ZkZvbGxvd2luZyA9IGNvbXBvbmVudCAiRk9MTE9XSU5HIiAiUm9ib3QgZm9sbG93aW5nIHRlbGVvcCBkZXZpY2UiICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZUZvbGxvd2luZyIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHdmQXV0b3JlY292ZXJ5ID0gY29tcG9uZW50ICJBVVRPUkVDT1ZFUlkiICJBIGNvbnRyb2xsZXIgZGllZDsgYXR0ZW1wdGluZyB0byByZXN0b3JlIHRoZSByZWFkeSBjb250cm9sbGVyIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU3RhdGVBdXRvcmVjb3ZlcnkiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICB3ZklkbGUgLT4gd2ZSZWFkeSAiZ2V0X3JlYWR5IgogICAgICAgICAgICAgICAgd2ZSZWFkeSAtPiB3ZlN5bmNpbmcgInN0YXJ0X3N5bmNpbmciCiAgICAgICAgICAgICAgICB3ZlN5bmNpbmcgLT4gd2ZGb2xsb3dpbmcgInN0YXJ0X2ZvbGxvd2luZyIKICAgICAgICAgICAgICAgIHdmRm9sbG93aW5nIC0+IHdmUmVhZHkgImdldF9yZWFkeSIKICAgICAgICAgICAgICAgIHdmU3luY2luZyAtPiB3ZlJlYWR5ICJnZXRfcmVhZHkiCiAgICAgICAgICAgICAgICB3ZlJlYWR5IC0+IHdmSWRsZSAiZ2V0X2lkbGUiCiAgICAgICAgICAgICAgICB3ZlN5bmNpbmcgLT4gd2ZJZGxlICJnZXRfaWRsZSIKICAgICAgICAgICAgICAgIHdmRm9sbG93aW5nIC0+IHdmSWRsZSAiZ2V0X2lkbGUiCiAgICAgICAgICAgICAgICB3ZkZvbGxvd2luZyAtPiB3ZkF1dG9yZWNvdmVyeSAic3RhcnRfYXV0b3JlY292ZXJ5IgogICAgICAgICAgICAgICAgd2ZTeW5jaW5nIC0+IHdmQXV0b3JlY292ZXJ5ICJzdGFydF9hdXRvcmVjb3ZlcnkiCiAgICAgICAgICAgICAgICB3ZlJlYWR5IC0+IHdmQXV0b3JlY292ZXJ5ICJzdGFydF9hdXRvcmVjb3ZlcnkiCiAgICAgICAgICAgICAgICB3ZkF1dG9yZWNvdmVyeSAtPiB3ZlJlYWR5ICJnZXRfcmVhZHkgKHJlY292ZXJ5IG9rKSIKICAgICAgICAgICAgICAgIHdmQXV0b3JlY292ZXJ5IC0+IHdmSWRsZSAiZ2V0X2lkbGUgKHJlY292ZXJ5IGZhaWxlZCkiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIHJlY29yZGluZ1NNID0gY29udGFpbmVyICJSZWNvcmRpbmcgU3RhdGUgTWFjaGluZSIgIk1hbmFnZXMgcGVyLWVwaXNvZGUgcmVjb3JkaW5nIGxpZmVjeWNsZTogaWRsZSDihpIgcmVjb3JkaW5nIOKGkiByZXZpZXdpbmcgKHJlY29yZGluZy5weSkiICJQeXRob24iIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlN0YXRlTWFjaGluZSIKCiAgICAgICAgICAgICAgICByZWNJZGxlID0gY29tcG9uZW50ICJJRExFIiAiV2FpdGluZyBmb3IgdGhlIG9wZXJhdG9yIHRvIHN0YXJ0IGEgbmV3IGVwaXNvZGUgcmVjb3JkaW5nIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU3RhdGVJZGxlIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgcmVjUmVjb3JkaW5nID0gY29tcG9uZW50ICJSRUNPUkRJTkciICJDYXB0dXJpbmcgUk9TIHRvcGljcyBpbiBNQ0FQIGZvciB0aGUgY3VycmVudCBlcGlzb2RlIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU3RhdGVSZWNvcmRpbmciCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICByZWNSZXZpZXdpbmcgPSBjb21wb25lbnQgIlJFVklFV0lORyIgIkVwaXNvZGUgcmVjb3JkZWQgYW5kIHdhaXRpbmcgZm9yIGxhYmVsIChzdWNjZXNzLCBmYWlsdXJlLCBvciBkZWxldGlvbikiICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJTdGF0ZVJldmlld2luZyIKICAgICAgICAgICAgICAgIH0KCiAgICAgICAgICAgICAgICByZWNJZGxlIC0+IHJlY1JlY29yZGluZyAic3RhcnRfcmVjb3JkaW5nIgogICAgICAgICAgICAgICAgcmVjUmVjb3JkaW5nIC0+IHJlY1Jldmlld2luZyAic3RvcF9yZWNvcmRpbmciCiAgICAgICAgICAgICAgICByZWNSZXZpZXdpbmcgLT4gcmVjSWRsZSAic2F2ZSAoUkVWSUVXX1NVQ0NFU1MpIgogICAgICAgICAgICAgICAgcmVjUmV2aWV3aW5nIC0+IHJlY0lkbGUgInNhdmUgKFJFVklFV19GQUlMRUQpIgogICAgICAgICAgICAgICAgcmVjUmV2aWV3aW5nIC0+IHJlY0lkbGUgImRpc2NhcmQiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGRhdGFSZWNvcmRlclNlcnZpY2UgPSBjb250YWluZXIgIkRhdGEgUmVjb3JkZXIgU2VydmljZSIgIlJPUyAyIG1pY3Jvc2VydmljZSBmb3IgY2FwdHVyaW5nIGFuZCByZWNvcmRpbmcgZGF0YSBzdHJlYW1zIHRvIE1DQVAgZm9ybWF0IiAiUk9TIDIvRmFzdEFQSSIgewogICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgZGF0YVByb2Nlc3NvclNlcnZpY2UgPSBjb250YWluZXIgIkRhdGEgUHJvY2Vzc29yIFNlcnZpY2UiICJCYXRjaCBwcm9jZXNzaW5nIGRhZW1vbiBmb3Igc3RvcmFnZS1lZmZpY2llbnQgZm9ybWF0IGNvbnZlcnNpb24iICJQeXRob24iIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlNlcnZpY2UiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGRhdGFzZXRCdWlsZGVyID0gY29udGFpbmVyICJEYXRhc2V0IEJ1aWxkZXIiICJFeHBvcnQgdG9vbGluZyB0byBzcGVjaWZpYyBmb3JtYXQgKGUuZy4sIExlUm9ib3QpIiAiUHl0aG9uIENMSSIgewogICAgICAgICAgICAgICAgdGFncyAiVG9vbGluZyIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgc3RhdGlvbkNvbmZpZyA9IGNvbnRhaW5lciAiU3RhdGlvbiBDb25maWcgJiBNZXRhZGF0YSIgIkNvbmZpZ3VyYXRpb24gZmlsZXMgZm9yIHRoZSByb2JvdCwgY2FtZXJhcywgdGVsZW9wZXJhdGlvbiBkZXZpY2VzIGFuZCBjb2xsZWN0ZWQgdGFzayIgIllBTUwvSlNPTiIgewogICAgICAgICAgICAgICAgdGFncyAiQ29uZmlnIgogICAgICAgICAgICB9CgogICAgICAgICAgICByYXdTdG9yYWdlID0gY29udGFpbmVyICJSYXcgRXBpc29kZSBTdG9yYWdlIiAiUmF3IGRhdGEgYmFzZWQgb24gUk9TIDIgYmFncyIgIkZpbGUgU3lzdGVtIiB7CiAgICAgICAgICAgICAgICB0YWdzICJGaWxlU3RvcmFnZSIKICAgICAgICAgICAgfQoKICAgICAgICAgICAgcHJvY2Vzc2VkU3RvcmFnZSA9IGNvbnRhaW5lciAiUHJvY2Vzc2VkIEVwaXNvZGUgU3RvcmFnZSIgIlByb2Nlc3NlZCBkYXRhIGJhc2VkIG9uIEFWMSB2aWRlb3MgaW4gTUNBUCBmb3JtYXQiICJGaWxlIFN5c3RlbSIgewogICAgICAgICAgICAgICAgdGFncyAiRmlsZVN0b3JhZ2UiCiAgICAgICAgICAgIH0KICAgICAgICB9CgogICAgICAgIHRyYWluaW5nID0gc29mdHdhcmVTeXN0ZW0gIlRyYWluaW5nIiAiRmluZS10dW5lcyBwb2xpY2llcyBvbiBMQUJTIGRhdGFzZXRzLCBvbiB0aGUgc3RhdGlvbidzIEdQVXMgb3Igb24gQVdTIEJhdGNoLCBhbmQgcHVibGlzaGVzIGNoZWNrcG9pbnRzIGluZmVyZW5jZSBjYW4gbG9hZCIgewogICAgICAgICAgICB0YWdzICJGcmFua2FTV1N5c3RlbSIKCiAgICAgICAgICAgIHRyYWluaW5nU2VydmljZSA9IGNvbnRhaW5lciAiVHJhaW5pbmcgU2VydmljZSIgIkNvbnRyb2wgcGxhbmU6IHZhbGlkYXRlcyBqb2JzIGJlZm9yZSBhbnkgR1BVIHRpbWUsIHJ1bnMgdGhlbSBvbiBhIGJhY2tlbmQsIHRyYWNrcyBhbmQgcHVibGlzaGVzIHRoZW0iICJGYXN0QVBJL1B5dGhvbiIgewogICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKCiAgICAgICAgICAgICAgICBqb2JBcGkgPSBjb21wb25lbnQgIkpvYiBBUEkiICJTdWJtaXQsIGxpc3QsIGZvbGxvdywgY2FuY2VsIGFuZCBjb3B5IGpvYnM7IGNhdGFsb2dzIG9mIHJlY2lwZXMsIHByZXNldHMsIGRhdGFzZXRzIGFuZCBtb2RlbHMiICJGYXN0QVBJIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIG9yY2hlc3RyYXRvciA9IGNvbXBvbmVudCAiSm9iIE9yY2hlc3RyYXRvciIgIlJlc29sdmVzIGEgcmVxdWVzdCBpbnRvIGFuIGltbXV0YWJsZSBKb2JTcGVjIGFuZCBydW5zIHRoZSBwcmVmbGlnaHQgY2hlY2tzIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHJlY2lwZVJlZ2lzdHJ5ID0gY29tcG9uZW50ICJSZWNpcGUgUmVnaXN0cnkiICJHUjAwVCBOMS43IGFuZCBwaTAuNSByZWNpcGVzOiBoeXBlcnBhcmFtZXRlciBib3VuZHMsIHRyYWluZXIgYXJndiwgc3VwcG9ydGVkIGJhY2tlbmRzIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiQ29uZmlnQ29tcG9uZW50IgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgbG9jYWxCYWNrZW5kID0gY29tcG9uZW50ICJMb2NhbCBEb2NrZXIgQmFja2VuZCIgIlN0YXJ0cyB0cmFpbmVyIGNvbnRhaW5lcnMgb24gdGhlIHN0YXRpb24ncyBEb2NrZXIgZGFlbW9uIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGJhdGNoQmFja2VuZCA9IGNvbXBvbmVudCAiQVdTIEJhdGNoIEJhY2tlbmQiICJSZWdpc3RlcnMgam9iIGRlZmluaXRpb25zIGFuZCBzdWJtaXRzLCBwb2xscyBhbmQgY2FuY2VscyBCYXRjaCBqb2JzIiAiUHl0aG9uL2JvdG8zIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHJlY29uY2lsZXIgPSBjb21wb25lbnQgIlJlY29uY2lsZXIiICJQb2xscyBlYWNoIHJ1bm5pbmcgam9iJ3MgYmFja2VuZCBhbmQgd3JpdGVzIHN0YXRlLCBwcm9ncmVzcyBhbmQgcHVibGljYXRpb24gYmFjayIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlNlcnZpY2UiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBqb2JTdG9yZSA9IGNvbXBvbmVudCAiSm9iIFN0b3JlIiAiT25lIEpTT04gcmVjb3JkIHBlciBqb2IsIHdyaXR0ZW4gYXRvbWljYWxseSIgIkZpbGUgU3lzdGVtIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiRmlsZVN0b3JhZ2UiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBhcnRpZmFjdFN0b3JlID0gY29tcG9uZW50ICJBcnRpZmFjdCBTdG9yZSIgIlJlc29sdmVzIGxvY2FsOiwgczM6IGFuZCBodWI6IHJlZnMgYW5kIHB1Ymxpc2hlcyBvdXRwdXRzIHdpdGggYSBtYW5pZmVzdCIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIkRhdGFIYW5kbGVyIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICB0cmFpbmVyQ29udGFpbmVyID0gY29udGFpbmVyICJUcmFpbmVyIiAiVmVyaWZpZXMgdGhlIGRhdGFzZXQgYWdhaW5zdCBpdHMgbWFuaWZlc3QsIHJ1bnMgbGVyb2JvdC10cmFpbiB1bm1vZGlmaWVkLCBhbmQgY29tbWl0cyBjaGVja3BvaW50cyIgIkxlUm9ib3QvUHlUb3JjaCIgewogICAgICAgICAgICAgICAgdGFncyAiVkxBIgogICAgICAgICAgICB9CgogICAgICAgICAgICBsYWJzVHJhaW4gPSBjb250YWluZXIgImxhYnMtdHJhaW4gQ0xJIiAiQ29tbWFuZC1saW5lIGNsaWVudCBvZiB0aGUgdHJhaW5pbmcgQVBJIiAiUHl0aG9uIENMSSIgewogICAgICAgICAgICAgICAgdGFncyAiVG9vbGluZyIKICAgICAgICAgICAgfQogICAgICAgIH0KCiAgICAgICAgaW5mZXJlbmNlID0gc29mdHdhcmVTeXN0ZW0gIkluZmVyZW5jZSIgIlJ1bnMgcm9ib3RpYyBmb3VuZGF0aW9uLW1vZGVsIHBvbGljaWVzIG9uIHRoZSBGUjMgc3RhdGlvbiB0aHJvdWdoIGEgcGVyLXBvbGljeSBjb250cmFjdCIgewogICAgICAgICAgICB0YWdzICJGcmFua2FTV1N5c3RlbSIKCiAgICAgICAgICAgIHBvbGljeVJ1bnRpbWUgPSBjb250YWluZXIgIkxlUm9ib3QgU2lkZWNhciIgIkhvbGRzIHRoZSBHUjAwVCBOMS43IGFuZCBwaTAuNSB3ZWlnaHRzIG9uIHRoZSBHUFUgYW5kIHNlcnZlcyBwcmVkaWN0aW9ucyIgImdSUEMvTGVSb2JvdC9QeVRvcmNoIiB7CiAgICAgICAgICAgICAgICB0YWdzICJWTEEiCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgIGluZmVyZW5jZUVuZ2luZSA9IGNvbnRhaW5lciAiSW5mZXJlbmNlIEVuZ2luZSIgIk9yY2hlc3RyYXRlcyBvYnNlcnZhdGlvbiAtPiBwb2xpY3kgcHJlZGljdGlvbiAtPiBjb21tYW5kIGF0IHRoZSBjb250cmFjdCdzIGNvbnRyb2wgcmF0ZTsgaG9sZHMgbm8gd2VpZ2h0cyIgIlJPUyAyL0Zhc3RBUEkiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlNlcnZpY2UiCgogICAgICAgICAgICAgICAgaW5mZXJlbmNlT3JjaGVzdHJhdG9yID0gY29tcG9uZW50ICJJbmZlcmVuY2UgT3JjaGVzdHJhdG9yIiAiRW5naW5lIHN0YXRlIG1hY2hpbmUsIGlucHV0IHJlYWRpbmVzcywgY29vcmRpbmF0b3IgaGFuZHNoYWtlLCByZXNldC10by1ob21lIGFuZCB0aGUgY29udHJvbCBsb29wIiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiU2VydmljZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIHBvbGljeUxvYWRlciA9IGNvbXBvbmVudCAiQ2hlY2twb2ludCBTdGFnZXIiICJTdGFnZXMgbG9jYWw6LCBodWI6IGFuZCBzMzogcmVmcyBpbnRvIHRoZSBzaGFyZWQgY2hlY2twb2ludHMgcm9vdCBhbmQgY2hlY2tzIHRoZWlyIG1hbmlmZXN0IiAiUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiTW9kZWxMb2FkZXIiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBvYnNlcnZhdGlvbkFkYXB0ZXIgPSBjb21wb25lbnQgIk9ic2VydmF0aW9uLUFjdGlvbiBBZGFwdGVyIiAiTWFwcyBvYnNlcnZhdGlvbiB0b3BpY3MgdG8gdGhlIG1vZGVsIGlucHV0IiAiUk9TIDIvUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiRGF0YUhhbmRsZXIiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBwb2xpY3lDbGllbnQgPSBjb21wb25lbnQgIlBvbGljeSBDbGllbnQiICJCdWlsZHMgdGhlIHBvbGljeSBmcm9tIGEgc3RhZ2VkIGNoZWNrcG9pbnQgcmVmIGFuZCBmb3J3YXJkcyBjYWxscyB0byB0aGUgc2lkZWNhciBvdmVyIGdSUEMiICJQeXRob24iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJUaGluQ2xpZW50IgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgYWN0aW9uQnVmZmVyID0gY29tcG9uZW50ICJCbGVuZGVkIEFjdGlvbiBCdWZmZXIiICJCbGVuZHMgb3ZlcmxhcHBpbmcgY2h1bmtzIGFuZCBkZWNvdXBsZXMgcG9saWN5IHByZWRpY3QgcmF0ZSBmcm9tIGNvbnRyb2wgcmF0ZSIgIlB5dGhvbiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIkFjdGlvblF1ZXVlIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICAgICAgYWN0aW9uUmVtYXBwaW5nID0gY29tcG9uZW50ICJBY3Rpb24gUmVtYXBwaW5nIiAiTWFwcyBtb2RlbCBvdXRwdXQgdG8gdGhlIGNvbnRyYWN0J3MgZm9sbG93ZXIgdG9waWNzIGFuZCBwdWJsaXNoZXMgdGhlbSIgIlJPUyAyIC8gUHl0aG9uIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiRGF0YUhhbmRsZXIiCiAgICAgICAgICAgICAgICB9CgogICAgICAgICAgICAgICAgaW5mZXJlbmNlT3JjaGVzdHJhdG9yIC0+IG9ic2VydmF0aW9uQWRhcHRlciAiRHJpdmVzIHN0ZXAgbG9vcCIKICAgICAgICAgICAgICAgIGluZmVyZW5jZU9yY2hlc3RyYXRvciAtPiBwb2xpY3lMb2FkZXIgIlByb3ZpZGVzIGNoZWNrcG9pbnQgaW5mb3JtYXRpb24iCiAgICAgICAgICAgICAgICBwb2xpY3lMb2FkZXIgLT4gcG9saWN5Q2xpZW50ICJQcm92aWRlcyBjaGVja3BvaW50IHJlZmVyZW5jZSIKICAgICAgICAgICAgICAgIG9ic2VydmF0aW9uQWRhcHRlciAtPiBwb2xpY3lDbGllbnQgIlByb3ZpZGVzIG1vZGVsLXJlYWR5IG9ic2VydmF0aW9uIgogICAgICAgICAgICAgICAgcG9saWN5Q2xpZW50IC0+IHBvbGljeVJ1bnRpbWUgIkxvYWQsIHJlc2V0IGFuZCBwcmVkaWN0IG92ZXIgZ1JQQyIKICAgICAgICAgICAgICAgIHBvbGljeUNsaWVudCAtPiBhY3Rpb25CdWZmZXIgIkZpbGxzIGFjdGlvbiBjaHVua3MiCiAgICAgICAgICAgICAgICBhY3Rpb25CdWZmZXIgLT4gYWN0aW9uUmVtYXBwaW5nICJFbWl0cyBhY3Rpb24gYXQgY29udHJvbCByYXRlIgogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICBncm91cCAiU3RvcmFnZSIgewogICAgICAgICAgICBhd3NDbG91ZCA9IHNvZnR3YXJlU3lzdGVtICJBV1MiICJPcHRpb25hbCBjbG91ZCBiYWNrZW5kIGZvciB0cmFpbmluZyBhbmQgY2hlY2twb2ludCBzdG9yYWdlIiB7CiAgICAgICAgICAgICAgICB0YWdzICJTdG9yYWdlU3lzdGVtIgoKICAgICAgICAgICAgICAgIGF3c0JhdGNoID0gY29udGFpbmVyICJBV1MgQmF0Y2giICJHUFUgY29tcHV0ZSBlbnZpcm9ubWVudCBhbmQgam9iIHF1ZXVlIiAiQVdTIEJhdGNoL0VDMiIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIlNlcnZpY2UiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBzMyA9IGNvbnRhaW5lciAiUzMiICJTdGFnZWQgZGF0YXNldHMgYW5kIGJhc2UgbW9kZWxzLCBwcml2YXRlIHJ1biBjaGVja3BvaW50cywgcHVibGlzaGVkIG91dHB1dHMiICJTMyIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIkZpbGVTdG9yYWdlIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CgogICAgICAgICAgICBzdG9yYWdlU3lzdGVtID0gc29mdHdhcmVTeXN0ZW0gIkRhdGEgU3RvcmFnZSIgIkRhdGFzZXQgYW5kIG1vZGVsIHN0b3JhZ2UiIHsKICAgICAgICAgICAgICAgIHRhZ3MgIlN0b3JhZ2VTeXN0ZW0iCiAgICAgICAgICAgICAgICBkYXRhc2V0cyA9IGNvbnRhaW5lciAiRGF0YXNldHMiICJMZVJvYm90IHYzLjAgZGF0YXNldHMgd2l0aCBhIG1hbmlmZXN0IiAiRmlsZSBTeXN0ZW0iIHsKICAgICAgICAgICAgICAgICAgICB0YWdzICJGaWxlU3RvcmFnZSIKICAgICAgICAgICAgICAgIH0KICAgICAgICAgICAgICAgIGNoZWNrcG9pbnRzID0gY29udGFpbmVyICJNb2RlbCBDaGVja3BvaW50cyIgIkJhc2UgbW9kZWxzLCBydW4gY2hlY2twb2ludHMgYW5kIHB1Ymxpc2hlZCBvdXRwdXRzLCBzaGFyZWQgYnkgdHJhaW5pbmcgYW5kIGluZmVyZW5jZSIgIkZpbGUgU3lzdGVtIiB7CiAgICAgICAgICAgICAgICAgICAgdGFncyAiRmlsZVN0b3JhZ2UiCiAgICAgICAgICAgICAgICB9CiAgICAgICAgICAgICAgICBodWdnaW5nZmFjZSA9IGNvbnRhaW5lciAiSHVnZ2luZyBGYWNlIEh1YiIgIk1vZGVsIGFuZCBkYXRhc2V0IHJlcG9zaXRvcnkiICJDbG91ZCIgewogICAgICAgICAgICAgICAgICAgIHRhZ3MgIkh1Z2dpbmdGYWNlIgogICAgICAgICAgICAgICAgfQogICAgICAgICAgICB9CiAgICAgICAgfQoKICAgICAgICAjIFVzZXIgaW50ZXJhY3Rpb25zCiAgICAgICAgdXNlciAtPiBkYXRhQ29sbGVjdGlvblVJICJQbGFucywgbGFiZWxzLCBhbmQgbW9uaXRvcnMgZXBpc29kZXMiCiAgICAgICAgdXNlciAtPiBnZWxsb0hhcmR3YXJlICJDb250cm9scyByb2JvdCBqb2ludC1iYXNlZCBtb3ZlbWVudHMiCiAgICAgICAgdXNlciAtPiB0ZWxlb3BEZXZpY2VzICJDb250cm9scyByb2JvdCB2aWEgY3VzdG9tIGludGVyZmFjZSIKICAgICAgICB1c2VyIC0+IGZyM0R1b0xlYWRlciAiQ29udHJvbHMgbGVhZGVyIHJvYm90IgogICAgICAgIHVzZXIgLT4gc3RhdGlvbkNvbmZpZyAiU2V0cyBzdGF0aW9uLXNwZWNpZmljIGNvbmZpZ3VyYXRpb24iCgogICAgICAgIGRhdGFDb2xsZWN0aW9uVUkgLT4gZGF0YUNvbGxlY3Rpb25TZXJ2aWNlICJTdGFydC9zdG9wIHRlbGVvcCBhbmQgcmVjb3JkaW5nLCBhc3NpZ24gdGFza3MgYW5kIGVwaXNvZGUgbWFuYWdlbWVudCIKICAgICAgICBkYXRhQ29sbGVjdGlvblVJIC0+IGpvYkFwaSAiU3VibWl0cyBhbmQgZm9sbG93cyB0cmFpbmluZyBqb2JzIGZyb20gdGhlIFVJIgogICAgICAgIGRhdGFDb2xsZWN0aW9uVUkgLT4gaW5mZXJlbmNlT3JjaGVzdHJhdG9yICJMb2Fkcywgc3RhcnRzLCBwYXVzZXMgYW5kIHJlc2V0cyBwb2xpY2llcyIKICAgICAgICB1c2VyIC0+IGxhYnNUcmFpbiAiU3VibWl0cyBhbmQgZm9sbG93cyB0cmFpbmluZyBqb2JzIgogICAgICAgIGxhYnNUcmFpbiAtPiBqb2JBcGkgIkNhbGxzIHRoZSB0cmFpbmluZyBBUEkiCiAgICAgICAgZGF0YUNvbGxlY3Rpb25TZXJ2aWNlIC0+IGRhdGFDb2xsZWN0aW9uVUkgIlN0cmVhbXMgbGl2ZSBkZXZpY2UgaGVhbHRoIGFuZCBlcGlzb2RlIGV2ZW50IHVwZGF0ZXMiCgogICAgICAgICMgQ29yZSBzZXJ2aWNlIGludGVyYWN0aW9ucwogICAgICAgIGRhdGFDb2xsZWN0aW9uU2VydmljZSAtPiBzdGF0aW9uQ29uZmlnICJMb2FkcyBzdGF0aW9uIGNvbmZpZ3VyYXRpb24iCiAgICAgICAgZGF0YUNvbGxlY3Rpb25TZXJ2aWNlIC0+IHdvcmtmbG93U00gIkRyaXZlcyB3b3JrZmxvdyB0cmFuc2l0aW9ucyIKICAgICAgICBkYXRhQ29sbGVjdGlvblNlcnZpY2UgLT4gcmVjb3JkaW5nU00gIkRyaXZlcyByZWNvcmRpbmcgdHJhbnNpdGlvbnMiCiAgICAgICAgd29ya2Zsb3dTTSAtPiByZWNvcmRpbmdTTSAiQXV0by1zdG9wcyBhY3RpdmUgcmVjb3JkaW5nIHdoZW4gbGVhdmluZyBGT0xMT1dJTkcgKFJlY29yZGluZ0F1dG9TdG9wTGlzdGVuZXIpIgogICAgICAgIGRhdGFDb2xsZWN0aW9uU2VydmljZSAtPiBkYXRhUmVjb3JkZXJTZXJ2aWNlICJTdGFydC9zdG9wIHJlY29yZGluZyB2aWEgUkVTVCIKICAgICAgICBkYXRhUHJvY2Vzc29yU2VydmljZSAtPiBkYXRhQ29sbGVjdGlvblNlcnZpY2UgIlBvbGxzIGVwaXNvZGUgcHJvY2Vzc2VkIHN0YXR1cyIKICAgICAgICAvLyBkYXRhc2V0QnVpbGRlciAtPiBkYXRhQ29sbGVjdGlvblNlcnZpY2UgIkZldGNoZXMgbWFuaWZlc3RzICYgdGFncyIKCiAgICAgICAgIyBUZWxlb3BlcmF0aW9uICYgc2Vuc2luZyBkYXRhIGZsb3cKICAgICAgICAvLyBnZWxsb1NvZnR3YXJlIC0+IGRhdGFSZWNvcmRlclNlcnZpY2UgIlB1Ymxpc2hlcyBqb2ludCBzdGF0ZXMgKFJPUyAyIHRvcGljcykiCiAgICAgICAgLy8gZnIzVGVsZW9wIC0+IGRhdGFSZWNvcmRlclNlcnZpY2UgIlB1Ymxpc2hlcyBsZWFkZXIgcm9ib3Qgc3RhdGVzIgogICAgICAgIC8vIHRlbGVvcERyaXZlcnMgLT4gZGF0YVJlY29yZGVyU2VydmljZSAiUHVibGlzaGVzIGRldmljZS1zcGVjaWZpYyBjb21tYW5kcyIKICAgICAgICB0ZWxlb3BTeXN0ZW0gLT4gZGF0YVJlY29yZGVyU2VydmljZSAiUHVibGlzaGVzIGRldmljZSBzdGF0ZXMgYW5kIGNvbW1hbmRzIgogICAgICAgIGZyM1JvYm90IC0+IGRhdGFSZWNvcmRlclNlcnZpY2UgIlB1Ymxpc2hlcyByb2JvdCBzdGF0ZSAoUk9TIDIgdG9waWNzKSIKCiAgICAgICAgIyBDYW1lcmEgZGF0YSBmbG93CiAgICAgICAgLy8gaGVhZENhbWVyYSAtPiBkYXRhUmVjb3JkZXJTZXJ2aWNlICJQdWJsaXNoZXMgY2FtZXJhIGZlZWRzIgogICAgICAgIC8vIHdyaXN0Q2FtZXJhcyAtPiBkYXRhUmVjb3JkZXJTZXJ2aWNlICJQdWJsaXNoZXMgY2FtZXJhIGZlZWRzIgogICAgICAgIC8vIGJvZHlDYW1lcmEgLT4gZGF0YVJlY29yZGVyU2VydmljZSAiUHVibGlzaGVzIGNhbWVyYSBmZWVkcyIKICAgICAgICBjYW1lcmFEcml2ZXJzIC0+IGRhdGFSZWNvcmRlclNlcnZpY2UgIlB1Ymxpc2hlcyBjYW1lcmEgZmVlZHMiCgogICAgICAgICMgRXBpc29kZSBzdG9yYWdlICYgcHJvY2Vzc2luZwogICAgICAgIGRhdGFSZWNvcmRlclNlcnZpY2UgLT4gcmF3U3RvcmFnZSAiV3JpdGVzIHJhdyBST1MgMiBiYWcgZGF0YSIKICAgICAgICBkYXRhUHJvY2Vzc29yU2VydmljZSAtPiByYXdTdG9yYWdlICJSZWFkcyByYXcgUk9TIDIgYmFnIGRhdGEiCiAgICAgICAgZGF0YVByb2Nlc3NvclNlcnZpY2UgLT4gcHJvY2Vzc2VkU3RvcmFnZSAiV3JpdGVzIHByb2Nlc3NlZCBNQ0FQIGRhdGEiCiAgICAgICAgZGF0YXNldEJ1aWxkZXIgLT4gcHJvY2Vzc2VkU3RvcmFnZSAiUmVhZHMgcHJvY2Vzc2VkIGVwaXNvZGVzIgogICAgICAgIGRhdGFzZXRCdWlsZGVyIC0+IGRhdGFzZXRzICJXcml0ZXMgTGVSb2JvdCB2My4wIGRhdGFzZXRzIHdpdGggYSBtYW5pZmVzdCIKICAgICAgICBkYXRhc2V0QnVpbGRlciAtPiBodWdnaW5nZmFjZSAiUHVibGlzaGVzIHB1YmxpYyBkYXRhc2V0IHJlbGVhc2VzIgoKICAgICAgICAjIFRyYWluaW5nIGZsb3cKICAgICAgICBqb2JBcGkgLT4gb3JjaGVzdHJhdG9yICJTdWJtaXRzLCBkcnktcnVucyBhbmQgY2FuY2VscyBqb2JzIgogICAgICAgIG9yY2hlc3RyYXRvciAtPiByZWNpcGVSZWdpc3RyeSAiUmVzb2x2ZXMgaHlwZXJwYXJhbWV0ZXJzIGFuZCBhcmd2IgogICAgICAgIG9yY2hlc3RyYXRvciAtPiBhcnRpZmFjdFN0b3JlICJWZXJpZmllcyBkYXRhc2V0IGFuZCBiYXNlLW1vZGVsIHJlZnMiCiAgICAgICAgb3JjaGVzdHJhdG9yIC0+IGpvYlN0b3JlICJDcmVhdGVzIHRoZSBqb2IgcmVjb3JkIgogICAgICAgIG9yY2hlc3RyYXRvciAtPiBsb2NhbEJhY2tlbmQgIlN0YXJ0cyBsb2NhbCBqb2JzIgogICAgICAgIG9yY2hlc3RyYXRvciAtPiBiYXRjaEJhY2tlbmQgIlN0YXJ0cyBBV1MgQmF0Y2ggam9icyIKICAgICAgICByZWNvbmNpbGVyIC0+IGxvY2FsQmFja2VuZCAiUG9sbHMgc3RhdGUgYW5kIHByb2dyZXNzIgogICAgICAgIHJlY29uY2lsZXIgLT4gYmF0Y2hCYWNrZW5kICJQb2xscyBzdGF0ZSBhbmQgbG9ncyIKICAgICAgICByZWNvbmNpbGVyIC0+IGpvYlN0b3JlICJXcml0ZXMgc3RhdGUgYW5kIHByb2dyZXNzIgogICAgICAgIHJlY29uY2lsZXIgLT4gYXJ0aWZhY3RTdG9yZSAiUHVibGlzaGVzIGZpbmlzaGVkIG91dHB1dHMiCiAgICAgICAgam9iQXBpIC0+IGluZmVyZW5jZU9yY2hlc3RyYXRvciAiQXNrcyB3aGljaCBwdWJsaXNoZWQgb3V0cHV0cyBhcmUgc3RhZ2VkIG9yIGxvYWRlZCIKICAgICAgICBsb2NhbEJhY2tlbmQgLT4gdHJhaW5lckNvbnRhaW5lciAiUnVucyBvbiB0aGUgc3RhdGlvbiBHUFVzIChEb2NrZXIpIgogICAgICAgIGJhdGNoQmFja2VuZCAtPiBhd3NCYXRjaCAiUmVnaXN0ZXJzIGRlZmluaXRpb25zLCBzdWJtaXRzIGpvYnMiCiAgICAgICAgYXdzQmF0Y2ggLT4gdHJhaW5lckNvbnRhaW5lciAiUnVucyBvbiBHUFUgaW5zdGFuY2VzIgogICAgICAgIHRyYWluZXJDb250YWluZXIgLT4gZGF0YXNldHMgIlJlYWRzIHRoZSBkYXRhc2V0IChsb2NhbCkiCiAgICAgICAgdHJhaW5lckNvbnRhaW5lciAtPiBjaGVja3BvaW50cyAiQ29tbWl0cyBydW4gY2hlY2twb2ludHMgKGxvY2FsKSIKICAgICAgICB0cmFpbmVyQ29udGFpbmVyIC0+IHMzICJTdGFnZXMgaW5wdXRzIGFuZCBjb21taXRzIHJ1biBjaGVja3BvaW50cyAoQVdTKSIKICAgICAgICBhcnRpZmFjdFN0b3JlIC0+IGRhdGFzZXRzICJSZWFkcyBkYXRhc2V0IG1hbmlmZXN0cyIKICAgICAgICBhcnRpZmFjdFN0b3JlIC0+IGNoZWNrcG9pbnRzICJQdWJsaXNoZXMgbG9jYWwgb3V0cHV0cyIKICAgICAgICBhcnRpZmFjdFN0b3JlIC0+IHMzICJSZWFkcyBkYXRhc2V0IG1hbmlmZXN0cywgcHVibGlzaGVzIFMzIG91dHB1dHMiCiAgICAgICAgYXJ0aWZhY3RTdG9yZSAtPiBodWdnaW5nZmFjZSAiRmV0Y2hlcyBiYXNlIG1vZGVscyIKCiAgICAgICAgIyBJbmZlcmVuY2UgZmxvdwogICAgICAgIHBvbGljeUxvYWRlciAtPiBjaGVja3BvaW50cyAiU3RhZ2VzIGFuZCBsaXN0cyBjaGVja3BvaW50cyIKICAgICAgICBwb2xpY3lMb2FkZXIgLT4gaHVnZ2luZ2ZhY2UgIkRvd25sb2FkcyBodWI6IGNoZWNrcG9pbnRzIgogICAgICAgIHBvbGljeUxvYWRlciAtPiBzMyAiRG93bmxvYWRzIHMzOiBjaGVja3BvaW50cyIKICAgICAgICBwb2xpY3lSdW50aW1lIC0+IGNoZWNrcG9pbnRzICJSZWFkcyBzdGFnZWQgY2hlY2twb2ludHMgKHJlYWQtb25seSkiCiAgICAgICAgY2FtZXJhRHJpdmVycyAtPiBvYnNlcnZhdGlvbkFkYXB0ZXIgIlByb3ZpZGVzIHZpc3VhbCBpbnB1dCIKICAgICAgICBmcjNEdW9Sb2JvdCAtPiBvYnNlcnZhdGlvbkFkYXB0ZXIgIlJlcG9ydHMgY3VycmVudCBzdGF0ZSIKICAgICAgICBhY3Rpb25SZW1hcHBpbmcgLT4gZnIzRHVvUm9ib3QgIlB1Ymxpc2hlcyBmb2xsb3dlciB0YXJnZXRzIgogICAgICAgIGluZmVyZW5jZU9yY2hlc3RyYXRvciAtPiBmcjNEdW9Sb2JvdCAiRHJpdmVzIHRoZSBjb250cm9sbGVyLWNvb3JkaW5hdG9yIGhhbmRzaGFrZSIKICAgIH0KCiAgICB2aWV3cyB7CiAgICAgICAgc3lzdGVtTGFuZHNjYXBlICJTeXN0ZW1MYW5kc2NhcGUiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIC8vIG1hbnVhbCBsYXlvdXQgaW4gd29ya3NwYWNlLmpzb24gcmVhZHMgc3RvcmFnZSwgcGlwZWxpbmUgYW5kIHN0YXRpb24gaGFyZHdhcmUgYXMgdGhyZWUgcm93cwogICAgICAgIH0KCiAgICAgICAgc3lzdGVtQ29udGV4dCBkYXRhQ29sbGVjdGlvblBsYXRmb3JtICJEYXRhQ29sbGVjdGlvbi1Db250ZXh0IiB7CiAgICAgICAgICAgIGluY2x1ZGUgdXNlcgogICAgICAgICAgICBpbmNsdWRlIHN0b3JhZ2VTeXN0ZW0KICAgICAgICAgICAgaW5jbHVkZSB0ZWxlb3BTeXN0ZW0KICAgICAgICAgICAgaW5jbHVkZSBjYW1lcmFTeXN0ZW0KICAgICAgICAgICAgLy8gZXhjbHVkZWQgZnJhbmthUm9ib3RzIHNpbmNlIGl0IGlzIHBhcnRlZCBvZiB0aGUgaW5mZXJlbmNlIGNvbnRleHQsIGJ1dCBjb3VsZCBiZSBpbmNsdWRlZCBpZiBkZXNpcmVkCiAgICAgICAgICAgIGF1dG9MYXlvdXQgdGIKICAgICAgICB9CgogICAgICAgIHN5c3RlbUNvbnRleHQgaW5mZXJlbmNlICJJbmZlcmVuY2UtQ29udGV4dCIgewogICAgICAgICAgICBpbmNsdWRlICoKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgY29udGFpbmVyIGRhdGFDb2xsZWN0aW9uUGxhdGZvcm0gIkRhdGFDb2xsZWN0aW9uLUNvbnRhaW5lcnMiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGV4Y2x1ZGUgd29ya2Zsb3dTTQogICAgICAgICAgICBleGNsdWRlIHJlY29yZGluZ1NNCiAgICAgICAgICAgIC8vIG9uZSB2aWV3IHBlciBwaXBlbGluZTsgdGhlIGxhbmRzY2FwZSBzaG93cyBob3cgdGhleSBjb25uZWN0CiAgICAgICAgICAgIGV4Y2x1ZGUgdHJhaW5pbmcgaW5mZXJlbmNlCiAgICAgICAgICAgIC8vIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbnRhaW5lciBpbmZlcmVuY2UgIkluZmVyZW5jZS1Db250YWluZXJzIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBhdXRvTGF5b3V0IGxyCiAgICAgICAgfQoKICAgICAgICBjb250YWluZXIgdHJhaW5pbmcgIlRyYWluaW5nLUNvbnRhaW5lcnMiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCB0cmFpbmluZ1NlcnZpY2UgIlRyYWluaW5nLUNvbXBvbmVudHMiIHsKICAgICAgICAgICAgaW5jbHVkZSAqIHVzZXIKICAgICAgICAgICAgZXhjbHVkZSBpbmZlcmVuY2UgZGF0YUNvbGxlY3Rpb25QbGF0Zm9ybQogICAgICAgICAgICAvLyBtYW51YWwgbGF5b3V0IGluIHdvcmtzcGFjZS5qc29uIGtlZXBzIEFXUyBvdXRzaWRlIHRoZSBUcmFpbmluZyBib3VuZGFyeQogICAgICAgIH0KCiAgICAgICAgY29tcG9uZW50IGRhdGFDb2xsZWN0aW9uU2VydmljZSAiRGF0YUNvbGxlY3Rpb25TZXJ2aWNlLUNvbXBvbmVudHMiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCB3b3JrZmxvd1NNICJXb3JrZmxvd1N0YXRlTWFjaGluZSIgIldvcmtmbG93IHN0YXRlIG1hY2hpbmUiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIC8vIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCByZWNvcmRpbmdTTSAiUmVjb3JkaW5nU3RhdGVNYWNoaW5lIiAiUmVjb3JkaW5nIHN0YXRlIG1hY2hpbmUiIHsKICAgICAgICAgICAgaW5jbHVkZSAqCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGNvbXBvbmVudCBpbmZlcmVuY2VFbmdpbmUgIkluZmVyZW5jZS1Db21wb25lbnRzIiB7CiAgICAgICAgICAgIGluY2x1ZGUgKgogICAgICAgICAgICBleGNsdWRlIHRyYWluaW5nIGRhdGFDb2xsZWN0aW9uUGxhdGZvcm0KICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgZHluYW1pYyBkYXRhQ29sbGVjdGlvblBsYXRmb3JtICJEYXRhUmVjb3JkaW5nLUZsb3ciICJEYXRhIHJlY29yZGluZyB3b3JrZmxvdyIgewogICAgICAgICAgICB1c2VyIC0+IGRhdGFDb2xsZWN0aW9uVUkgIlBsYW5zIHNlc3Npb24gYW5kIHJlcXVlc3RzIHJlY29yZGluZyIKICAgICAgICAgICAgZGF0YUNvbGxlY3Rpb25VSSAtPiBkYXRhQ29sbGVjdGlvblNlcnZpY2UgIlNlbmRzIHN0YXJ0IHJlY29yZGluZyBjb21tYW5kIgogICAgICAgICAgICBkYXRhQ29sbGVjdGlvblNlcnZpY2UgLT4gZGF0YVJlY29yZGVyU2VydmljZSAiSXNzdWVzIHN0YXJ0IHRvIFJPUyBiYWcgc2VydmljZSIKICAgICAgICAgICAgZGF0YVJlY29yZGVyU2VydmljZSAtPiByYXdTdG9yYWdlICJXcml0ZXMgUk9TIDIgYmFnIGRhdGEgKyBtZXRhZGF0YSIKICAgICAgICAgICAgZGF0YVByb2Nlc3NvclNlcnZpY2UgLT4gcmF3U3RvcmFnZSAiUHVsbHMgcmF3IFJPUyAyIGJhZyBkYXRhIgogICAgICAgICAgICBkYXRhUHJvY2Vzc29yU2VydmljZSAtPiBwcm9jZXNzZWRTdG9yYWdlICJTdG9yZXMgcHJvY2Vzc2VkIFJPUyAyIGJhZyBkYXRhIgogICAgICAgICAgICBkYXRhc2V0QnVpbGRlciAtPiBwcm9jZXNzZWRTdG9yYWdlICJSZWFkcyBwcm9jZXNzZWQgZXBpc29kZSBidW5kbGUiCiAgICAgICAgICAgIGRhdGFzZXRCdWlsZGVyIC0+IGRhdGFzZXRzICJVcGxvYWRzIGN1cmF0ZWQgZGF0YXNldCIKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgZHluYW1pYyB0cmFpbmluZyAiVHJhaW5pbmctRmxvdyIgIk1vZGVsIHRyYWluaW5nIHdvcmtmbG93IiB7CiAgICAgICAgICAgIGRhdGFDb2xsZWN0aW9uVUkgLT4gdHJhaW5pbmdTZXJ2aWNlICJTdWJtaXRzIGEgam9iIgogICAgICAgICAgICB0cmFpbmluZ1NlcnZpY2UgLT4gZGF0YXNldHMgIlZlcmlmaWVzIHRoZSBkYXRhc2V0IG1hbmlmZXN0IgogICAgICAgICAgICB0cmFpbmluZ1NlcnZpY2UgLT4gdHJhaW5lckNvbnRhaW5lciAiU3RhcnRzIHRoZSB0cmFpbmVyIgogICAgICAgICAgICB0cmFpbmVyQ29udGFpbmVyIC0+IGRhdGFzZXRzICJSZWFkcyB0aGUgZGF0YXNldCIKICAgICAgICAgICAgdHJhaW5lckNvbnRhaW5lciAtPiBjaGVja3BvaW50cyAiQ29tbWl0cyBjaGVja3BvaW50cyIKICAgICAgICAgICAgdHJhaW5pbmdTZXJ2aWNlIC0+IGNoZWNrcG9pbnRzICJQdWJsaXNoZXMgdGhlIG91dHB1dCB3aXRoIGEgbWFuaWZlc3QiCiAgICAgICAgICAgIGF1dG9MYXlvdXQgbHIKICAgICAgICB9CgogICAgICAgIGR5bmFtaWMgaW5mZXJlbmNlICJJbmZlcmVuY2UtRmxvdyIgIkF1dG9ub21vdXMgZXhlY3V0aW9uIHdvcmtmbG93IiB7CiAgICAgICAgICAgIGluZmVyZW5jZUVuZ2luZSAtPiBjaGVja3BvaW50cyAiU3RhZ2VzIHRoZSBwdWJsaXNoZWQgY2hlY2twb2ludCIKICAgICAgICAgICAgaW5mZXJlbmNlRW5naW5lIC0+IHBvbGljeVJ1bnRpbWUgIkxvYWRzIHRoZSBwb2xpY3kiCiAgICAgICAgICAgIGNhbWVyYURyaXZlcnMgLT4gaW5mZXJlbmNlRW5naW5lICJQcm92aWRlcyB2aXN1YWwgaW5wdXQiCiAgICAgICAgICAgIGZyM0R1b1JvYm90IC0+IGluZmVyZW5jZUVuZ2luZSAiUmVwb3J0cyBjdXJyZW50IHN0YXRlIgogICAgICAgICAgICBpbmZlcmVuY2VFbmdpbmUgLT4gcG9saWN5UnVudGltZSAiUHJlZGljdHMgYW4gYWN0aW9uIGNodW5rIgogICAgICAgICAgICBpbmZlcmVuY2VFbmdpbmUgLT4gZnIzRHVvUm9ib3QgIkV4ZWN1dGVzIGFjdGlvbiIKICAgICAgICAgICAgYXV0b0xheW91dCBscgogICAgICAgIH0KCiAgICAgICAgc3R5bGVzIHsKICAgICAgICAgICAgZWxlbWVudCAiUGVyc29uIiB7CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMwODQyN2IKICAgICAgICAgICAgICAgIHNoYXBlIFBlcnNvbgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlNvZnR3YXJlIFN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMTE2OGJkCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29udGFpbmVyIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICM0MzhkZDUKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJDb21wb25lbnQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzg1YmJmMAogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIldlYkFwcCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMmQ4OGVmCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU2VydmljZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMWIyZjM2CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiVG9vbGluZyIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNjA3ZDhiCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29uZmlnIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNhYmRkYTQKICAgICAgICAgICAgICAgIGNvbG9yICMwMDAwMDAKICAgICAgICAgICAgfQogICAgICAgICAgICAKICAgICAgICAgICAgIyBIYXJkd2FyZSBlbGVtZW50cwogICAgICAgICAgICBlbGVtZW50ICJQaHlzaWNhbFJvYm90IiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMxYjJmMzYKICAgICAgICAgICAgICAgIHNoYXBlIFJvYm90CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiSGFwdGljRGV2aWNlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMxZjc3YjQKICAgICAgICAgICAgICAgIHNoYXBlIENvbXBvbmVudAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkNhbWVyYUhhcmR3YXJlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMyOWI2ZjYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJJbnB1dERldmljZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZGVlM2UzCiAgICAgICAgICAgICAgICBjb2xvciAjMWY3N2I0CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ3VzdG9tRGV2aWNlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNkZWUzZTMKICAgICAgICAgICAgICAgIGNvbG9yICMxZjc3YjQKICAgICAgICAgICAgfQogICAgICAgICAgICAKICAgICAgICAgICAgIyBTb2Z0d2FyZSBlbGVtZW50cwogICAgICAgICAgICBlbGVtZW50ICJST1NQYWNrYWdlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMyMzI5NGUKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJST1NOb2RlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMyMzI5NGUKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJST1NEcml2ZXIiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzIzMjk0ZQogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlJPU0ludGVyZmFjZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMjMyOTRlCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiQ29uZmlnTGlicmFyeSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNTI2MEI2CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgLy8gZWxlbWVudCAiQ29udHJvbEludGVyZmFjZSIgewogICAgICAgICAgICAvLyAgICAgYmFja2dyb3VuZCAjMjZjNmRhCiAgICAgICAgICAgIC8vICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIC8vIH0KICAgICAgICAgICAgLy8gZWxlbWVudCAiSW5mZXJlbmNlTm9kZSIgewogICAgICAgICAgICAvLyAgICAgYmFja2dyb3VuZCAjNWFhZTYxCiAgICAgICAgICAgIC8vICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIC8vIH0KICAgICAgICAgICAgCiAgICAgICAgICAgICMgQUkvTUwgZWxlbWVudHMKICAgICAgICAgICAgZWxlbWVudCAiQUlNb2RlbCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZmY3MDQzCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBzaGFwZSBDb21wb25lbnQKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJWTEEiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2ZmNzA0MwogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlRyYWluaW5nRnJhbWV3b3JrIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNmZjcwNDMKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJUcmFpbmluZ1NjcmlwdCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZmY3MDQzCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiTW9kZWxMb2FkZXIiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2ZmNzA0MwogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlRoaW5DbGllbnQiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgIzc4OTA5YwogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkFjdGlvblF1ZXVlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNmZjcwNDMKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICAKICAgICAgICAgICAgIyBDb25maWd1cmF0aW9uIGVsZW1lbnRzCiAgICAgICAgICAgIGVsZW1lbnQgIkNvbmZpZ0NvbXBvbmVudCIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjYWJkZGE0CiAgICAgICAgICAgICAgICBjb2xvciAjMDAwMDAwCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiRGF0YUhhbmRsZXIiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2FiZGRhNAogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkludGVyZmFjZUxpYnJhcnkiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2FiZGRhNAogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICB9CiAgICAgICAgICAgIAogICAgICAgICAgICAjIFN0b3JhZ2UgZWxlbWVudHMKICAgICAgICAgICAgZWxlbWVudCAiRmlsZVN0b3JhZ2UiIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2NjY2NjYwogICAgICAgICAgICAgICAgY29sb3IgIzAwMDAwMAogICAgICAgICAgICAgICAgc2hhcGUgQ3lsaW5kZXIKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJIdWdnaW5nRmFjZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZmRiZDE5CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBzaGFwZSBDeWxpbmRlcgogICAgICAgICAgICB9CiAgICAgICAgICAgIAogICAgICAgICAgICAjIFN5c3RlbSBjYXRlZ29yaWVzCiAgICAgICAgICAgIGVsZW1lbnQgIlRlbGVvcERldmljZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMWY3N2I0CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiUm9ib3RTeXN0ZW0iIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2RlZTNlMwogICAgICAgICAgICAgICAgY29sb3IgIzFiMmYzNgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIkZyYW5rYVNXU3lzdGVtIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMxYjJmMzYKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJBSVN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjZmY3MDQzCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU3RvcmFnZVN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjNDU1QTY0CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBzaGFwZSBDeWxpbmRlcgogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlNlbnNvclN5c3RlbSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMjliNmY2CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgICMgU3RhdGUgbWFjaGluZSBjb250YWluZXJzCiAgICAgICAgICAgIGVsZW1lbnQgIlN0YXRlTWFjaGluZSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjMzc0NzRmCiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgIH0KCiAgICAgICAgICAgICMgU3RhdGUgbWFjaGluZSBzdGF0ZXMKICAgICAgICAgICAgZWxlbWVudCAiU3RhdGVJZGxlIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICNlY2VmZjEKICAgICAgICAgICAgICAgIGNvbG9yICM0NTVhNjQKICAgICAgICAgICAgICAgIHNoYXBlIFJvdW5kZWRCb3gKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTdGF0ZVJlYWR5IiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMxNTY1YzAKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgICAgIHNoYXBlIFJvdW5kZWRCb3gKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTdGF0ZVN5bmNpbmciIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2Y1N2MwMAogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICAgICAgc2hhcGUgUm91bmRlZEJveAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlN0YXRlRm9sbG93aW5nIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICMyZTdkMzIKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgICAgIHNoYXBlIFJvdW5kZWRCb3gKICAgICAgICAgICAgfQogICAgICAgICAgICBlbGVtZW50ICJTdGF0ZUF1dG9yZWNvdmVyeSIgewogICAgICAgICAgICAgICAgYmFja2dyb3VuZCAjYzYyODI4CiAgICAgICAgICAgICAgICBjb2xvciAjZmZmZmZmCiAgICAgICAgICAgICAgICBzaGFwZSBSb3VuZGVkQm94CiAgICAgICAgICAgIH0KICAgICAgICAgICAgZWxlbWVudCAiU3RhdGVSZWNvcmRpbmciIHsKICAgICAgICAgICAgICAgIGJhY2tncm91bmQgI2FkMTQ1NwogICAgICAgICAgICAgICAgY29sb3IgI2ZmZmZmZgogICAgICAgICAgICAgICAgc2hhcGUgUm91bmRlZEJveAogICAgICAgICAgICB9CiAgICAgICAgICAgIGVsZW1lbnQgIlN0YXRlUmV2aWV3aW5nIiB7CiAgICAgICAgICAgICAgICBiYWNrZ3JvdW5kICM2YTFiOWEKICAgICAgICAgICAgICAgIGNvbG9yICNmZmZmZmYKICAgICAgICAgICAgICAgIHNoYXBlIFJvdW5kZWRCb3gKICAgICAgICAgICAgfQogICAgICAgIH0KICAgIH0KfQ==",
     "structurizr.inspection.info": "0",
     "structurizr.inspection.ignore": "0",
     "structurizr.inspection.warning": "0"
@@ -1324,6 +2016,149 @@
   "views": {
     "componentViews": [
       {
+        "containerId": "58",
+        "dimensions": {
+          "height": 3100,
+          "width": 6530
+        },
+        "elements": [
+          {
+            "id": "1",
+            "x": 199,
+            "y": 972
+          },
+          {
+            "id": "59",
+            "x": 1829,
+            "y": 1022
+          },
+          {
+            "id": "60",
+            "x": 2619,
+            "y": 1022
+          },
+          {
+            "id": "61",
+            "x": 3809,
+            "y": 259
+          },
+          {
+            "id": "62",
+            "x": 3809,
+            "y": 609
+          },
+          {
+            "id": "63",
+            "x": 3809,
+            "y": 1027
+          },
+          {
+            "id": "64",
+            "x": 2619,
+            "y": 1423
+          },
+          {
+            "id": "65",
+            "x": 3809,
+            "y": 1409
+          },
+          {
+            "id": "66",
+            "x": 3809,
+            "y": 1805
+          },
+          {
+            "id": "67",
+            "x": 5039,
+            "y": 724
+          },
+          {
+            "id": "68",
+            "x": 989,
+            "y": 1022
+          },
+          {
+            "id": "86",
+            "x": 4449,
+            "y": 2550
+          },
+          {
+            "id": "89",
+            "x": 5879,
+            "y": 955
+          }
+        ],
+        "externalContainerBoundariesVisible": false,
+        "key": "Training-Components",
+        "name": "Component View: Training - Training Service",
+        "order": 7,
+        "relationships": [
+          {
+            "id": "113"
+          },
+          {
+            "id": "115"
+          },
+          {
+            "id": "144"
+          },
+          {
+            "id": "145"
+          },
+          {
+            "id": "146",
+            "position": 78
+          },
+          {
+            "id": "147"
+          },
+          {
+            "id": "148",
+            "position": 45
+          },
+          {
+            "id": "149",
+            "position": 40
+          },
+          {
+            "id": "150",
+            "position": 75
+          },
+          {
+            "id": "151",
+            "position": 72
+          },
+          {
+            "id": "152",
+            "position": 40
+          },
+          {
+            "id": "153"
+          },
+          {
+            "id": "163"
+          },
+          {
+            "id": "166"
+          },
+          {
+            "id": "173"
+          },
+          {
+            "id": "176"
+          },
+          {
+            "id": "182"
+          },
+          {
+            "id": "185"
+          },
+          {
+            "id": "191"
+          }
+        ]
+      },
+      {
         "automaticLayout": {
           "edgeSeparation": 50,
           "nodeSeparation": 50,
@@ -1331,153 +2166,97 @@
           "rankSeparation": 100,
           "vertices": true
         },
-        "containerId": "17",
+        "containerId": "20",
         "elements": [
           {
-            "id": "18",
+            "id": "21",
             "x": 0,
             "y": 0
           },
           {
-            "id": "19",
+            "id": "22",
             "x": 0,
             "y": 0
           }
         ],
         "externalContainerBoundariesVisible": false,
         "key": "DataCollectionService-Components",
-        "name": "Component View: LABS - Data Collection Service",
-        "order": 7
+        "name": "Component View: Data Collection - Data Collection Service",
+        "order": 8
       },
       {
-        "containerId": "20",
+        "containerId": "23",
         "description": "Workflow state machine",
-        "dimensions": {
-          "height": 1277,
-          "width": 4210
-        },
         "elements": [
           {
-            "id": "21",
-            "x": 330,
-            "y": 565
-          },
-          {
-            "id": "22",
-            "x": 1118,
-            "y": 565
-          },
-          {
-            "id": "23",
-            "x": 1906,
-            "y": 565
-          },
-          {
             "id": "24",
-            "x": 2695,
-            "y": 565
+            "x": 0,
+            "y": 0
           },
           {
             "id": "25",
-            "x": 1910,
-            "y": 130
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "26",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "27",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "28",
+            "x": 0,
+            "y": 0
           }
         ],
         "externalContainerBoundariesVisible": false,
         "key": "WorkflowStateMachine",
-        "name": "Component View: LABS - Workflow State Machine",
-        "order": 8,
+        "name": "Component View: Data Collection - Workflow State Machine",
+        "order": 9,
         "relationships": [
           {
-            "id": "26",
-            "vertices": [
-              {
-                "x": 940,
-                "y": 680
-              }
-            ]
+            "id": "29"
           },
           {
-            "id": "27",
-            "vertices": [
-              {
-                "x": 1740,
-                "y": 665
-              }
-            ]
+            "id": "30"
           },
           {
-            "id": "28"
+            "id": "31"
           },
           {
-            "id": "29",
-            "vertices": [
-              {
-                "x": 2425,
-                "y": 940
-              },
-              {
-                "x": 1855,
-                "y": 940
-              }
-            ]
-          },
-          {
-            "id": "30",
-            "vertices": [
-              {
-                "x": 1735,
-                "y": 760
-              }
-            ]
-          },
-          {
-            "id": "31",
-            "vertices": [
-              {
-                "x": 955,
-                "y": 760
-              }
-            ]
-          },
-          {
-            "id": "32",
-            "vertices": [
-              {
-                "x": 2920,
-                "y": 280
-              }
-            ]
+            "id": "32"
           },
           {
             "id": "33"
           },
           {
-            "id": "34",
-            "vertices": [
-              {
-                "x": 1770,
-                "y": 530
-              }
-            ]
+            "id": "34"
           },
           {
-            "id": "35",
-            "vertices": [
-              {
-                "x": 1665,
-                "y": 430
-              }
-            ]
+            "id": "35"
           },
           {
-            "id": "36",
-            "vertices": [
-              {
-                "x": 555,
-                "y": 280
-              }
-            ]
+            "id": "36"
+          },
+          {
+            "id": "37"
+          },
+          {
+            "id": "38"
+          },
+          {
+            "id": "39"
+          },
+          {
+            "id": "40"
+          },
+          {
+            "id": "41"
           }
         ]
       },
@@ -1489,102 +2268,169 @@
           "rankSeparation": 100,
           "vertices": true
         },
-        "containerId": "37",
+        "containerId": "42",
         "description": "Recording state machine",
         "elements": [
           {
-            "id": "38",
+            "id": "43",
             "x": 0,
             "y": 0
           },
           {
-            "id": "39",
+            "id": "44",
             "x": 0,
             "y": 0
           },
           {
-            "id": "40",
+            "id": "45",
             "x": 0,
             "y": 0
           }
         ],
         "externalContainerBoundariesVisible": false,
         "key": "RecordingStateMachine",
-        "name": "Component View: LABS - Recording State Machine",
-        "order": 9,
+        "name": "Component View: Data Collection - Recording State Machine",
+        "order": 10,
         "relationships": [
           {
-            "id": "41"
+            "id": "46"
           },
           {
-            "id": "42"
+            "id": "47"
           },
           {
-            "id": "43"
+            "id": "48"
           },
           {
-            "id": "44"
+            "id": "49"
           },
           {
-            "id": "45"
+            "id": "50"
           }
         ]
       },
       {
-        "automaticLayout": {
-          "edgeSeparation": 50,
-          "nodeSeparation": 50,
-          "rankDirection": "LeftRight",
-          "rankSeparation": 100,
-          "vertices": true
-        },
-        "containerId": "64",
+        "containerId": "71",
         "elements": [
           {
             "id": "10",
-            "x": 0,
-            "y": 0
+            "x": 900,
+            "y": 100
           },
           {
-            "id": "59",
-            "x": 0,
-            "y": 0
+            "id": "15",
+            "x": 2650,
+            "y": 100
           },
           {
-            "id": "65",
-            "x": 0,
-            "y": 0
+            "id": "70",
+            "x": 1650,
+            "y": 1800
           },
           {
-            "id": "66",
-            "x": 0,
-            "y": 0
+            "id": "72",
+            "x": 200,
+            "y": 700
           },
           {
-            "id": "67",
-            "x": 0,
-            "y": 0
+            "id": "73",
+            "x": 900,
+            "y": 1250
+          },
+          {
+            "id": "74",
+            "x": 900,
+            "y": 700
+          },
+          {
+            "id": "75",
+            "x": 1600,
+            "y": 700
+          },
+          {
+            "id": "76",
+            "x": 2300,
+            "y": 700
+          },
+          {
+            "id": "77",
+            "x": 3000,
+            "y": 700
+          },
+          {
+            "id": "86",
+            "x": 400,
+            "y": 2400
+          },
+          {
+            "id": "89",
+            "x": 1300,
+            "y": 2400
           }
         ],
         "externalContainerBoundariesVisible": false,
         "key": "Inference-Components",
-        "name": "Component View: Franka Inference - franka_learning_vla",
-        "order": 10,
+        "name": "Component View: Inference - Inference Engine",
+        "order": 11,
         "relationships": [
           {
-            "id": "126"
+            "id": "197"
           },
           {
-            "id": "132"
+            "id": "206"
           },
           {
-            "id": "135"
+            "id": "212",
+            "position": 30
+          },
+          {
+            "id": "216"
+          },
+          {
+            "id": "222"
+          },
+          {
+            "id": "226"
+          },
+          {
+            "id": "232",
+            "vertices": [
+              {
+                "x": 425,
+                "y": 550
+              }
+            ]
+          },
+          {
+            "id": "78"
+          },
+          {
+            "id": "79"
+          },
+          {
+            "id": "80"
+          },
+          {
+            "id": "81"
+          },
+          {
+            "id": "82"
+          },
+          {
+            "id": "84"
+          },
+          {
+            "id": "85"
           }
-        ]
+        ],
+        "dimensions": {
+          "width": 3700,
+          "height": 2900
+        }
       }
     ],
     "configuration": {
-      "lastSavedView": "WorkflowStateMachine",
+      "lastSavedView": "Inference-Components",
       "styles": {
         "elements": [
           {
@@ -1792,9 +2638,9 @@
             "tag": "TeleopDevice"
           },
           {
-            "background": "#762a83",
+            "background": "#78909c",
             "color": "#ffffff",
-            "tag": "TensorRT"
+            "tag": "ThinClient"
           },
           {
             "background": "#607d8b",
@@ -1848,123 +2694,123 @@
             "y": 770
           },
           {
-            "id": "16",
+            "id": "15",
+            "x": 554,
+            "y": 445
+          },
+          {
+            "id": "19",
             "x": 1414,
             "y": 1685
           },
           {
-            "id": "17",
+            "id": "20",
             "x": 2174,
             "y": 1010
           },
           {
-            "id": "46",
+            "id": "51",
             "x": 2174,
             "y": 570
           },
           {
-            "id": "47",
+            "id": "52",
             "x": 2159,
             "y": 1450
           },
           {
-            "id": "48",
+            "id": "53",
             "x": 2164,
             "y": 1890
           },
           {
-            "id": "49",
+            "id": "54",
             "x": 1449,
             "y": 1010
           },
           {
-            "id": "50",
+            "id": "55",
             "x": 2999,
             "y": 1265
           },
           {
-            "id": "51",
+            "id": "56",
             "x": 3004,
             "y": 1660
           },
           {
-            "id": "59",
+            "id": "89",
             "x": 2174,
             "y": 2380
-          },
-          {
-            "id": "68",
-            "x": 554,
-            "y": 445
           }
         ],
         "externalSoftwareSystemBoundariesVisible": false,
         "key": "DataCollection-Containers",
-        "name": "Container View: LABS",
+        "name": "Container View: Data Collection",
         "order": 4,
         "relationships": [
           {
-            "id": "101"
+            "id": "100"
           },
           {
-            "id": "71"
-          },
-          {
-            "id": "74"
-          },
-          {
-            "id": "77"
-          },
-          {
-            "id": "78"
-          },
-          {
-            "id": "79",
+            "id": "117",
             "vertices": [
               {
                 "x": 1639,
-                "y": 1450
+                "y": 1448
               }
             ]
           },
           {
-            "id": "80"
+            "id": "118"
           },
           {
-            "id": "84"
+            "id": "122"
           },
           {
-            "id": "85"
+            "id": "123"
           },
           {
-            "id": "86",
+            "id": "124",
             "vertices": [
               {
-                "x": 1294,
-                "y": 990
+                "x": 1300,
+                "y": 989
               }
             ]
           },
           {
-            "id": "90"
+            "id": "128"
           },
           {
-            "id": "94"
+            "id": "132"
+          },
+          {
+            "id": "134"
+          },
+          {
+            "id": "135"
+          },
+          {
+            "id": "136"
+          },
+          {
+            "id": "137"
+          },
+          {
+            "id": "139"
+          },
+          {
+            "id": "93"
           },
           {
             "id": "96"
           },
           {
-            "id": "97"
-          },
-          {
-            "id": "98"
-          },
-          {
             "id": "99"
           }
         ],
-        "softwareSystemId": "15"
+        "softwareSystemId": "18"
       },
       {
         "automaticLayout": {
@@ -1981,40 +2827,96 @@
             "y": 0
           },
           {
-            "id": "59",
+            "id": "15",
             "x": 0,
             "y": 0
           },
           {
-            "id": "64",
+            "id": "18",
             "x": 0,
             "y": 0
           },
           {
-            "id": "68",
+            "id": "57",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "70",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "71",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "86",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "89",
             "x": 0,
             "y": 0
           }
         ],
         "externalSoftwareSystemBoundariesVisible": false,
         "key": "Inference-Containers",
-        "name": "Container View: Franka Inference",
+        "name": "Container View: Inference",
         "order": 5,
         "relationships": [
           {
-            "id": "127"
+            "id": "106"
+          },
+          {
+            "id": "111"
+          },
+          {
+            "id": "129"
           },
           {
             "id": "133"
           },
           {
-            "id": "138"
+            "id": "141"
           },
           {
-            "id": "141"
+            "id": "161"
+          },
+          {
+            "id": "170"
+          },
+          {
+            "id": "174"
+          },
+          {
+            "id": "178"
+          },
+          {
+            "id": "199"
+          },
+          {
+            "id": "208"
+          },
+          {
+            "id": "212"
+          },
+          {
+            "id": "217"
+          },
+          {
+            "id": "223"
+          },
+          {
+            "id": "228"
+          },
+          {
+            "id": "83"
           }
         ],
-        "softwareSystemId": "63"
+        "softwareSystemId": "69"
       },
       {
         "automaticLayout": {
@@ -2026,12 +2928,12 @@
         },
         "elements": [
           {
-            "id": "53",
+            "id": "1",
             "x": 0,
             "y": 0
           },
           {
-            "id": "57",
+            "id": "18",
             "x": 0,
             "y": 0
           },
@@ -2041,27 +2943,83 @@
             "y": 0
           },
           {
-            "id": "59",
+            "id": "67",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "68",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "69",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "86",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "89",
             "x": 0,
             "y": 0
           }
         ],
         "externalSoftwareSystemBoundariesVisible": false,
         "key": "Training-Containers",
-        "name": "Container View: Model Training",
+        "name": "Container View: Training",
         "order": 6,
         "relationships": [
           {
-            "id": "110"
+            "id": "105"
+          },
+          {
+            "id": "112"
+          },
+          {
+            "id": "113"
           },
           {
             "id": "116"
           },
           {
-            "id": "122"
+            "id": "141"
+          },
+          {
+            "id": "159"
+          },
+          {
+            "id": "164"
+          },
+          {
+            "id": "168"
+          },
+          {
+            "id": "173"
+          },
+          {
+            "id": "176"
+          },
+          {
+            "id": "182"
+          },
+          {
+            "id": "187"
+          },
+          {
+            "id": "201"
+          },
+          {
+            "id": "210"
+          },
+          {
+            "id": "94"
           }
         ],
-        "softwareSystemId": "52"
+        "softwareSystemId": "57"
       }
     ],
     "dynamicViews": [
@@ -2074,7 +3032,7 @@
           "vertices": true
         },
         "description": "Data recording workflow",
-        "elementId": "15",
+        "elementId": "18",
         "elements": [
           {
             "id": "1",
@@ -2082,32 +3040,12 @@
             "y": 0
           },
           {
-            "id": "16",
+            "id": "19",
             "x": 0,
             "y": 0
           },
           {
-            "id": "17",
-            "x": 0,
-            "y": 0
-          },
-          {
-            "id": "46",
-            "x": 0,
-            "y": 0
-          },
-          {
-            "id": "47",
-            "x": 0,
-            "y": 0
-          },
-          {
-            "id": "48",
-            "x": 0,
-            "y": 0
-          },
-          {
-            "id": "50",
+            "id": "20",
             "x": 0,
             "y": 0
           },
@@ -2117,61 +3055,81 @@
             "y": 0
           },
           {
-            "id": "60",
+            "id": "52",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "53",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "55",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "56",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "90",
             "x": 0,
             "y": 0
           }
         ],
         "externalBoundariesVisible": false,
         "key": "DataRecording-Flow",
-        "name": "Dynamic View: LABS",
-        "order": 11,
+        "name": "Dynamic View: Data Collection",
+        "order": 12,
         "relationships": [
           {
             "description": "Plans session and requests recording",
-            "id": "71",
+            "id": "93",
             "order": "1",
             "response": false
           },
           {
             "description": "Sends start recording command",
-            "id": "78",
+            "id": "100",
             "order": "2",
             "response": false
           },
           {
             "description": "Issues start to ROS bag service",
-            "id": "84",
+            "id": "122",
             "order": "3",
             "response": false
           },
           {
             "description": "Writes ROS 2 bag data + metadata",
-            "id": "96",
+            "id": "134",
             "order": "4",
             "response": false
           },
           {
             "description": "Pulls raw ROS 2 bag data",
-            "id": "97",
+            "id": "135",
             "order": "5",
             "response": false
           },
           {
             "description": "Stores processed ROS 2 bag data",
-            "id": "98",
+            "id": "136",
             "order": "6",
             "response": false
           },
           {
             "description": "Reads processed episode bundle",
-            "id": "99",
+            "id": "137",
             "order": "7",
             "response": false
           },
           {
             "description": "Uploads curated dataset",
-            "id": "100",
+            "id": "138",
             "order": "8",
             "response": false
           }
@@ -2186,10 +3144,10 @@
           "vertices": true
         },
         "description": "Model training workflow",
-        "elementId": "52",
+        "elementId": "57",
         "elements": [
           {
-            "id": "53",
+            "id": "19",
             "x": 0,
             "y": 0
           },
@@ -2199,37 +3157,60 @@
             "y": 0
           },
           {
-            "id": "60",
+            "id": "67",
             "x": 0,
             "y": 0
           },
           {
-            "id": "61",
+            "id": "90",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "91",
             "x": 0,
             "y": 0
           }
         ],
         "externalBoundariesVisible": false,
         "key": "Training-Flow",
-        "name": "Dynamic View: Model Training",
-        "order": 12,
+        "name": "Dynamic View: Training",
+        "order": 13,
         "relationships": [
           {
-            "description": "Loads demonstration data",
-            "id": "107",
+            "description": "Submits a job",
+            "id": "102",
             "order": "1",
             "response": false
           },
           {
-            "description": "Saves fine-tuned model",
-            "id": "115",
+            "description": "Verifies the dataset manifest",
+            "id": "186",
             "order": "2",
             "response": false
           },
           {
-            "description": "Optimizes for inference",
-            "id": "120",
+            "description": "Starts the trainer",
+            "id": "164",
             "order": "3",
+            "response": false
+          },
+          {
+            "description": "Reads the dataset",
+            "id": "175",
+            "order": "4",
+            "response": false
+          },
+          {
+            "description": "Commits checkpoints",
+            "id": "179",
+            "order": "5",
+            "response": false
+          },
+          {
+            "description": "Publishes the output with a manifest",
+            "id": "189",
+            "order": "6",
             "response": false
           }
         ]
@@ -2243,7 +3224,7 @@
           "vertices": true
         },
         "description": "Autonomous execution workflow",
-        "elementId": "63",
+        "elementId": "69",
         "elements": [
           {
             "id": "14",
@@ -2251,12 +3232,7 @@
             "y": 0
           },
           {
-            "id": "61",
-            "x": 0,
-            "y": 0
-          },
-          {
-            "id": "64",
+            "id": "17",
             "x": 0,
             "y": 0
           },
@@ -2264,35 +3240,57 @@
             "id": "70",
             "x": 0,
             "y": 0
+          },
+          {
+            "id": "71",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "91",
+            "x": 0,
+            "y": 0
           }
         ],
         "externalBoundariesVisible": false,
         "key": "Inference-Flow",
-        "name": "Dynamic View: Franka Inference",
-        "order": 13,
+        "name": "Dynamic View: Inference",
+        "order": 14,
         "relationships": [
           {
-            "description": "Loads fine-tuned policy",
-            "id": "124",
+            "description": "Stages the published checkpoint",
+            "id": "198",
             "order": "1",
             "response": false
           },
           {
-            "description": "Provides visual input",
-            "id": "130",
+            "description": "Loads the policy",
+            "id": "83",
             "order": "2",
             "response": false
           },
           {
-            "description": "Reports current state",
-            "id": "136",
+            "description": "Provides visual input",
+            "id": "214",
             "order": "3",
             "response": false
           },
           {
-            "description": "Executes action",
-            "id": "140",
+            "description": "Reports current state",
+            "id": "220",
             "order": "4",
+            "response": false
+          },
+          {
+            "description": "Predicts an action chunk",
+            "id": "83",
+            "order": "5",
+            "response": false
+          },
+          {
+            "description": "Executes action",
+            "id": "227",
+            "order": "6",
             "response": false
           }
         ]
@@ -2324,38 +3322,38 @@
             "y": 0
           },
           {
-            "id": "15",
+            "id": "18",
             "x": 0,
             "y": 0
           },
           {
-            "id": "59",
+            "id": "89",
             "x": 0,
             "y": 0
           }
         ],
         "enterpriseBoundaryVisible": true,
         "key": "DataCollection-Context",
-        "name": "System Context View: LABS",
+        "name": "System Context View: Data Collection",
         "order": 2,
         "relationships": [
           {
-            "id": "103"
+            "id": "125"
           },
           {
-            "id": "72"
+            "id": "133"
           },
           {
-            "id": "74"
+            "id": "141"
           },
           {
-            "id": "87"
+            "id": "94"
           },
           {
-            "id": "95"
+            "id": "96"
           }
         ],
-        "softwareSystemId": "15"
+        "softwareSystemId": "18"
       },
       {
         "automaticLayout": {
@@ -2372,91 +3370,138 @@
             "y": 0
           },
           {
-            "id": "59",
+            "id": "15",
             "x": 0,
             "y": 0
           },
           {
-            "id": "63",
+            "id": "18",
             "x": 0,
             "y": 0
           },
           {
-            "id": "68",
+            "id": "57",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "69",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "86",
+            "x": 0,
+            "y": 0
+          },
+          {
+            "id": "89",
             "x": 0,
             "y": 0
           }
         ],
         "enterpriseBoundaryVisible": true,
         "key": "Inference-Context",
-        "name": "System Context View: Franka Inference",
+        "name": "System Context View: Inference",
         "order": 3,
         "relationships": [
           {
-            "id": "128"
+            "id": "106"
           },
           {
-            "id": "134"
+            "id": "112"
           },
           {
-            "id": "139"
+            "id": "129"
           },
           {
-            "id": "143"
+            "id": "133"
+          },
+          {
+            "id": "141"
+          },
+          {
+            "id": "162"
+          },
+          {
+            "id": "170"
+          },
+          {
+            "id": "174"
+          },
+          {
+            "id": "178"
+          },
+          {
+            "id": "201"
+          },
+          {
+            "id": "210"
+          },
+          {
+            "id": "218"
+          },
+          {
+            "id": "224"
+          },
+          {
+            "id": "230"
           }
         ],
-        "softwareSystemId": "63"
+        "softwareSystemId": "69"
       }
     ],
     "systemLandscapeViews": [
       {
-        "automaticLayout": {
-          "edgeSeparation": 50,
-          "nodeSeparation": 50,
-          "rankDirection": "TopBottom",
-          "rankSeparation": 100,
-          "vertices": true
+        "dimensions": {
+          "height": 2300,
+          "width": 4100
         },
         "elements": [
           {
             "id": "1",
-            "x": 0,
-            "y": 0
+            "x": 200,
+            "y": 100
           },
           {
             "id": "2",
-            "x": 0,
-            "y": 0
+            "x": 200,
+            "y": 1750
           },
           {
             "id": "10",
-            "x": 0,
-            "y": 0
+            "x": 1500,
+            "y": 1750
           },
           {
             "id": "15",
-            "x": 0,
-            "y": 0
+            "x": 3100,
+            "y": 1750
           },
           {
-            "id": "52",
-            "x": 0,
-            "y": 0
+            "id": "18",
+            "x": 200,
+            "y": 900
           },
           {
-            "id": "59",
-            "x": 0,
-            "y": 0
+            "id": "57",
+            "x": 2000,
+            "y": 900
           },
           {
-            "id": "63",
-            "x": 0,
-            "y": 0
+            "id": "69",
+            "x": 3500,
+            "y": 900
           },
           {
-            "id": "68",
-            "x": 0,
-            "y": 0
+            "id": "86",
+            "x": 2500,
+            "y": 150
+          },
+          {
+            "id": "89",
+            "x": 1500,
+            "y": 150
           }
         ],
         "enterpriseBoundaryVisible": true,
@@ -2465,40 +3510,95 @@
         "order": 1,
         "relationships": [
           {
-            "id": "103"
+            "id": "106"
           },
           {
-            "id": "111"
+            "id": "112",
+            "vertices": [
+              {
+                "x": 1000,
+                "y": 1330
+              },
+              {
+                "x": 3200,
+                "y": 1330
+              }
+            ]
           },
           {
-            "id": "118"
+            "id": "114",
+            "position": 68
           },
           {
-            "id": "128"
+            "id": "125"
           },
           {
-            "id": "134"
+            "id": "129",
+            "position": 55
           },
           {
-            "id": "139"
+            "id": "133",
+            "position": 25
           },
           {
-            "id": "143"
+            "id": "141"
           },
           {
-            "id": "72"
+            "id": "162"
           },
           {
-            "id": "74"
+            "id": "170"
           },
           {
-            "id": "87"
+            "id": "174",
+            "vertices": [
+              {
+                "x": 2900,
+                "y": 800
+              }
+            ]
           },
           {
-            "id": "91"
+            "id": "178"
           },
           {
-            "id": "95"
+            "id": "201"
+          },
+          {
+            "id": "210"
+          },
+          {
+            "id": "218",
+            "position": 50
+          },
+          {
+            "id": "224",
+            "position": 25
+          },
+          {
+            "id": "230",
+            "vertices": [
+              {
+                "x": 3725,
+                "y": 1900
+              }
+            ]
+          },
+          {
+            "id": "94"
+          },
+          {
+            "id": "96",
+            "vertices": [
+              {
+                "x": 100,
+                "y": 450
+              },
+              {
+                "x": 100,
+                "y": 1650
+              }
+            ]
           }
         ]
       }

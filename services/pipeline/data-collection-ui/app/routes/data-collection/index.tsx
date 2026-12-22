@@ -26,7 +26,7 @@ export function meta() {
 
 export async function loader({
   request,
-  context: { DATA_COLLECTION_CLIENT: client, DATA_COLLECTION_URL: url },
+  context: { DATA_COLLECTION_CLIENT: client, DATA_COLLECTION_BROWSER_URL: url },
 }: Route.LoaderArgs) {
   const cookieScope = new CookieScope(request)
   // verify if the task cookie is correct

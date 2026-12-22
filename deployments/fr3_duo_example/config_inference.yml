@@ -1,0 +1,30 @@
+inference:
+  enabled: true
+  url: '127.0.0.1:3004'
+  # checkpoints_mount_dir comes from the CHECKPOINTS_MOUNT_DIR env (default /data/checkpoints)
+
+  # gRPC endpoints of the always-on model sidecars (host networking).
+  policy:
+    lerobot_endpoint: localhost:50252 # shared by the LeRobot tier
+    load_timeout_s: 600.0 # sidecar Load deadline; must outlast the slowest real load including download
+    predict_timeout_s: 5.0 # sidecar Predict deadline; a miss pauses the engine
+
+  extra_topics:
+    instruction_topic: /inference/task_description
+    default_instruction: 'Pick up the cube and place it into the box.' # initial value only
+    pause_topic: /inference/pause # Bool: true pauses; false is ignored (resume via HTTP)
+
+  checks:
+    topic_ready_timeout_s: 5.0
+    start_sync_timeout_s: 10.0
+    autorecovery_wait_s: 35.0
+    max_obs_age_s: 0.2
+
+  # Reset-to-home target
+  reset:
+    home:
+      left_arm: [0.5722881, 0.04280974, -0.4329999, -2.1180172, 0.8727037, 1.9508952, -0.76466876]
+      left_gripper: [1.0] # open fraction, 1 = fully open
+      right_arm: [-0.10793552, -0.06455321, -0.06696227, -2.1979477, -0.95629245, 1.9431654, 0.84980917]
+      right_gripper: [1.0]
+    sync_timeout_s: 10.0

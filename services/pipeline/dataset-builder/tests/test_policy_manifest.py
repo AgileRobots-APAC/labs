@@ -3,7 +3,7 @@ from pathlib import Path
 import pytest
 from pipeline_configs import PolicyContract
 
-from lerobot_conversion.policy_manifest import PolicyManifest, load_policy_manifest
+from episode_extraction.policy_manifest import PolicyManifest, load_policy_manifest
 
 
 def test_one_topic_feeds_every_segment_that_declares_it(manifest: PolicyManifest) -> None:

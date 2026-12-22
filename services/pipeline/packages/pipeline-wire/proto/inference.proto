@@ -1,0 +1,94 @@
+syntax = "proto3";
+
+// Minimal policy-server wire protocol for the inference prototype.
+//
+// NOTE: This is the prototype's own custom contract (Consideration 1, option B).
+// The design commits to converging on LeRobot's `async_inference` PolicyServer
+// protocol once the `lerobot` sidecar lands; keep the message surface small so
+// that migration is mechanical.
+//
+// Single source for the engine and every sidecar: each compiles its own stubs into
+// its `src/` at image build (or `make proto`), not committed.
+
+package inference;
+
+service PolicyService {
+  // Construct the underlying model client on the sidecar and open a session.
+  rpc Load(LoadRequest) returns (LoadReply);
+  // (Re)initialize server-side policy_state for a session (sticky session).
+  rpc Reset(ResetRequest) returns (ResetReply);
+  // Run one prediction; returns an action chunk keyed by action name.
+  rpc Predict(PredictRequest) returns (PredictReply);
+  // Drop a session; frees model-server resources (GPU) once the last one is gone.
+  rpc Unload(UnloadRequest) returns (UnloadReply);
+  // Drop every session. Used once at engine startup: a freshly started engine never legitimately
+  // owns a sidecar session, so anything still loaded is orphaned by a prior crash/restart.
+  // Assumes a single engine owns each sidecar
+  rpc UnloadAll(UnloadAllRequest) returns (UnloadAllReply);
+}
+
+// A dense numeric array carried as raw bytes plus shape/dtype so the client and
+// server agree on interpretation without a language-specific serializer.
+message NamedArray {
+  repeated int32 shape = 1;
+  string dtype = 2;   // numpy dtype string, e.g. "float32"
+  bytes data = 3;     // C-contiguous little-endian buffer
+}
+
+// A single camera frame shipped JPEG-compressed end-to-end so the per-tick hop
+// stays cheap. The sidecar decodes once when
+// building the model observation.
+message CameraFrame {
+  string name = 1;    // model-side camera key, e.g. "head_camera"
+  bytes jpeg = 2;
+}
+
+message LoadRequest {
+  string policy_type = 1;             // registry key, e.g. "gr00t"
+  string checkpoint = 2;              // opaque checkpoint ref
+  map<string, string> kwargs = 3;     // model-specific construction args
+}
+message LoadReply {
+  bool ok = 1;
+  string message = 2;
+  string session_id = 3;
+}
+
+message ResetRequest {
+  string session_id = 1;
+}
+message ResetReply {
+  bool ok = 1;
+  string message = 2;
+}
+
+message UnloadRequest {
+  string session_id = 1;
+}
+message UnloadReply {
+  bool ok = 1;
+  string message = 2;
+}
+
+message UnloadAllRequest {}
+message UnloadAllReply {
+  // false if any release failed; the sessions are dropped either way, so a retry is idempotent
+  // but cannot recover the leaked resource
+  bool ok = 1;
+  string message = 2;
+  // Sessions removed from the table, counted whether or not their release succeeded
+  int32 sessions_dropped = 3;
+}
+
+message PredictRequest {
+  string session_id = 1;
+  map<string, NamedArray> state = 2;  // named proprio arrays (left_arm, left_gripper, ...)
+  repeated CameraFrame images = 3;
+  string instruction = 4;
+}
+message PredictReply {
+  bool ok = 1;
+  string message = 2;
+  // Action chunk keyed by action name; each array is shaped (T, D).
+  map<string, NamedArray> action = 3;
+}
