@@ -37,8 +37,7 @@ ENV ROBOT_TYPE=${ROBOT_TYPE}
 # RUN mkdir -p /workspace/src/third_party && \
 #     cd /workspace/src/third_party && \
     #git clone https://github.com/AgileRobots-APAC/diana_ros2.git -b 0.1.0 && \
-RUN --mount=type=secret,id=gitlab_netrc,target=/root/.netrc,required=true \
-    mkdir -p /workspace/src/third_party && \
+RUN mkdir -p /workspace/src/third_party && \
     cd /workspace/src/third_party && \
     git clone https://github.com/AgileRobots-APAC/diana_ros2.git -b 0.2.1 && \
     vcs import --recursive diana_ros2 < diana_ros2/dependency.repos

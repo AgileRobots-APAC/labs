@@ -66,11 +66,6 @@ diana_build_args = dict(
 )
 
 
-netrc_secret = "id=gitlab_netrc,src=" + os.path.join(
-    os.getenv("HOME"), ".config", "labs", "gitlab.netrc"
-)
-
-
 def packages_context_custom_build(ref, context, dockerfile):
     # Some pipeline services COPY --from=packages, a buildx *named* build context
     # (services/pipeline/packages, shared by all pipeline services and declared in
@@ -156,7 +151,6 @@ docker_build(
     build_args=diana_build_args,
     target="dev",
     cache_from="registry.localhost/labs/diana-robot:latest",
-    secret=netrc_secret,
     # No live_update: purely a C++ ROS 2 service. Any source changes require a full image rebuild.
 )
 
@@ -168,7 +162,6 @@ docker_build(
     target="dev",
     cache_from="registry.localhost/labs/controller-coordinator:latest",
     network="host",
-    secret=netrc_secret,
 )
 
 docker_build(

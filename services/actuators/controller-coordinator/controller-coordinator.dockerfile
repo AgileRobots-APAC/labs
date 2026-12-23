@@ -21,8 +21,7 @@ WORKDIR /workspace
 SHELL ["/bin/bash", "-c"]
 
 # RUN mkdir -p \
-RUN --mount=type=secret,id=gitlab_netrc,target=/root/.netrc,required=true \
-    mkdir -p \
+RUN mkdir -p \
         /workspace/src/third_party/franka_ros2 \
         /workspace/src/third_party/diana_ros2 && \
     git clone --depth 1 --branch v3.6.1 \

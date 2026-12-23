@@ -5,8 +5,6 @@ services:
       context: .
       dockerfile: diana-robot.dockerfile
       target: "${BUILD_TARGET:-dev}"
-      secrets:
-        - gitlab_netrc
       args:
         ROS2_VERSION: ${ROS2_VERSION}
         BUILD_TARGET: ${BUILD_TARGET:-dev}
@@ -23,6 +21,3 @@ services:
     privileged: true
     volumes:
       - /etc/localtime:/etc/localtime:ro
-secrets:
-  gitlab_netrc:
-    file: ${HOME}/.config/labs/gitlab.netrc
